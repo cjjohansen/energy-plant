@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase 8b: a Python read side (Strandvig Energi IT/OT)</title>
+<style>
+  :root { --ink:#1d2433; --soft:#5b6478; --line:#d9dee8; --bg:#f6f7fa; --card:#fff;
+          --event:#ffb04d; --event-b:#e8830c; --pub:#fff07a; --pub-b:#cfae00; --cmd:#8fd0f6; --view:#9fe0a6; --proc:#e4e7ee; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:linear-gradient(135deg,#0f172a,#134e4a); color:#fff; padding:40px 16px 32px; }
+  header .wrap, main { max-width:920px; margin:auto; }
+  header small { letter-spacing:.12em; text-transform:uppercase; opacity:.75; }
+  header h1 { margin:.2em 0 .3em; font-size:2rem; }
+  header a { color:#fff; }
+  main { padding:16px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px; margin:18px 0; overflow-x:auto; }
+  h2 { margin-top:0; font-size:1.3rem; }
+  .tldr { border-left:5px solid var(--event-b); background:#fff8eb; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+  .card { border:1px solid var(--line); border-radius:10px; padding:14px; background:#fbfcfe; }
+  table { border-collapse:collapse; width:100%; font-size:.92rem; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#f1f4f9; }
+  code { background:#f1f4f9; padding:1px 5px; border-radius:4px; font-size:.9em; }
+  pre { background:#0f172a; color:#e2e8f0; padding:12px 14px; border-radius:8px; font-size:.85rem; overflow-x:auto; }
+  svg { width:100%; min-width:600px; height:auto; display:block; }
+  figure { margin:12px 0; }
+  figure img { width:100%; border:1px solid var(--line); border-radius:8px; display:block; }
+  figcaption { color:var(--soft); font-size:.88rem; margin-top:6px; }
+  .chip { display:inline-block; padding:0 8px; border-radius:6px; border:1px solid; font-size:.85rem; }
+  .chip.view { background:var(--view); border-color:#4caf50; }
+  .chip.event { background:var(--event); border-color:var(--event-b); }
+  .chip.cmd { background:var(--cmd); border-color:#3b9fd8; }
+  footer { text-align:center; color:var(--soft); font-size:.85rem; padding:24px; }
+
+  /* Phase navigation bar (course rule: previous, Phase N of M, next; top and bottom) */
+  nav.phases { background:#fff; border-bottom:1px solid #d9dee8; font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  nav.phases .wrap { max-width:960px; margin:auto; padding:10px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  nav.phases a { color:#1d4ed8; font-weight:600; text-decoration:none; }
+  nav.phases a:hover { text-decoration:underline; }
+  nav.phases .here { font-weight:700; color:#1d2433; }
+  nav.phases .muted { color:#8b93a5; }
+  nav.phases.bottom { border-top:1px solid #d9dee8; border-bottom:none; margin-top:24px; }
+  /* Board pictures: cut from the rendered board by scripts/board-cuts.mjs (explainers/board-cuts.json) */
+  figure.board { margin:14px 0; }
+  figure.board > a { display:block; overflow-x:auto; }
+  figure.board img { max-width:100%; border:1px solid #d9dee8; border-radius:8px; display:block; }
+  figure.board.narrow img { max-width:min(100%, 460px); }
+  figure.board figcaption { color:#5b6478; font-size:.88rem; margin-top:6px; }
+</style>
+</head>
+<body>
+<nav class="phases" aria-label="Course phases"><div class="wrap">
+  <a href="phase-8-frontend.html">&larr; Phase 8: the frontend</a>
+  <span class="here">Phase 8b of 9</span>
+  <a href="phase-8c-nicegui.html">Phase 8c: a NiceGUI front end &rarr;</a>
+</div></nav>
+
+<header><div class="wrap">
+  <small>Course run emf-zh56e · energy run-000001 · Phase 8b of 9</small>
+  <h1>A Python read side, explained for beginners</h1>
+  <p>The C# app from phase 5 takes in alarms, findings and ERP answers and keeps them as events. Phase 8b adds a small
+  Python service that answers the same read questions from the same database, so a Python team can own the screens'
+  data without touching the event store.</p>
+  <p style="margin-top:12px"><a href="../python-read-side/README.md">Open the Python project README →</a> &nbsp;
+  <a href="../model/strandvig.board.html">Open the event-model board →</a></p>
+</div></header>
+<main>
+
+<section class="tldr">
+  <h2>In one sentence</h2>
+  <p>We wrote <b>25 read routes in Python</b> (FastAPI, SQLAlchemy, Pydantic), one router per query slice of the event
+  model, and one test started Postgres and the C# app, seeded <b>105 scenarios</b> and found <b>the same JSON</b> on both
+  sides for <b>499 calls</b>. After the role change (phase 5c) the read side grew from 12 to 25 routes: each role has
+  its own copy of the views on its screens.</p>
+  <p><b>Who made what.</b> The factory generated the C# app deterministically from templates: endpoints, listeners,
+  views and tests. An LLM agent wrote the deciders; the model's given/when/then tests decide whether that code is
+  accepted. An LLM agent also wrote this Python read side, and the contract test against the C# endpoints decides
+  whether it is accepted.</p>
+</section>
+
+<section>
+  <h2>1. Write side and read side</h2>
+  <p>An event-sourced system has two halves. The <b>write side</b> decides: it takes a command, checks the rules and
+  stores an event. The <b>read side</b> answers questions: "which tags have no asset?", "which work requests failed?".
+  Marten, the C# event store library, folds the events into <b>views</b>: ready-made rows, one table per view. Reading a
+  view is a plain database read, so any language can do it.</p>
+  <svg viewBox="0 0 900 240" role="img" aria-label="The C# app writes events; Marten builds view tables; the C# app and the Python service both read them">
+    <g font-family="system-ui" font-size="13" text-anchor="middle">
+      <rect x="20" y="90" width="150" height="60" rx="10" fill="#fff" stroke="#1d2433" stroke-width="1.5"/>
+      <text x="95" y="116">SCADA, CM, ERP</text><text x="95" y="134" font-size="11" fill="#5b6478">messages in</text>
+      <rect x="220" y="90" width="150" height="60" rx="10" fill="#fff" stroke="#1d2433" stroke-width="1.5"/>
+      <text x="295" y="116">C# app</text><text x="295" y="134" font-size="11" fill="#5b6478">write side (decides)</text>
+      <rect x="420" y="90" width="140" height="60" rx="10" fill="#f1f4f9" stroke="#1d2433" stroke-width="1.5"/>
+      <text x="490" y="116">mt_events</text><text x="490" y="134" font-size="11" fill="#5b6478">Postgres table</text>
+      <rect x="610" y="90" width="150" height="60" rx="10" fill="#9fe0a6" stroke="#4caf50" stroke-width="1.5"/>
+      <text x="685" y="116">mt_doc_* tables</text><text x="685" y="134" font-size="11">the views (JSONB)</text>
+      <rect x="610" y="10" width="150" height="50" rx="10" fill="#fff" stroke="#1d2433" stroke-width="1.5"/>
+      <text x="685" y="40">C# GET routes</text>
+      <rect x="610" y="180" width="150" height="50" rx="10" fill="#134e4a" stroke="#134e4a"/>
+      <text x="685" y="210" fill="#fff">Python GET routes</text>
+      <g stroke="#1d2433" stroke-width="1.5" fill="none" marker-end="url(#a)">
+        <line x1="170" y1="120" x2="216" y2="120"/><line x1="370" y1="120" x2="416" y2="120"/>
+        <line x1="560" y1="120" x2="606" y2="120"/><line x1="685" y1="90" x2="685" y2="64"/>
+        <line x1="685" y1="150" x2="685" y2="176"/>
+      </g>
+      <text x="583" y="110" font-size="11" fill="#5b6478">daemon</text><text x="583" y="140" font-size="11" fill="#5b6478">folds</text>
+      <text x="790" y="125" text-anchor="start" font-size="12" fill="#5b6478">same rows,</text>
+      <text x="790" y="141" text-anchor="start" font-size="12" fill="#5b6478">same JSON</text>
+    </g>
+    <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2433"/></marker></defs>
+  </svg>
+</section>
+
+<section>
+  <h2>2. The query slices on the board</h2>
+  <p>In the event model, a <b>query slice</b> is a column that holds one or more <span class="chip view">views</span>
+  and the <span class="chip event">events</span> each view reads. Thirteen query slices hold the 25 views. Each became
+  one C# file in phase 5 and one Python file now. Since the role change, each role's screen has its own copy of a
+  view (slices do not share views): the asset manager's <code>TagsForAssetManager</code> holds the same rows as the
+  control engineer's <code>Tags</code>, in its own table. The pictures below are cut from the real board
+  (<a href="../model/strandvig.board.html">model/strandvig.board.html</a>), one per chapter.</p>
+  <figure>
+    <img src="phase-8b-board-ch1-tags-and-assets.png" alt="Board, chapter Tags and assets: the query slices OtTags, TagsWaitingForAnAsset, AssetManagerTags (with TagMappingChanges), AssetManagerTagsToMap, ItAssets, PlannerAssets and AssetManagerAssets">
+    <figcaption>Chapter "Tags and assets": OtTags, TagsWaitingForAnAsset, AssetManagerTags, AssetManagerTagsToMap, ItAssets, PlannerAssets and AssetManagerAssets (the translation TakeInItAsset sits between them). Python: <code>ot_tags.py</code>, <code>tags_waiting_for_an_asset.py</code>, <code>asset_manager_tags.py</code>, <code>asset_manager_tags_to_map.py</code>, <code>it_assets.py</code>, <code>planner_assets.py</code>, <code>asset_manager_assets.py</code>.</figcaption>
+  </figure>
+  <figure>
+    <img src="phase-8b-board-ch2-signals-from-ot.png" alt="Board, chapter Signals from OT: the query slices MaintenanceSignals (views Signals, SignalDetail), EngineerSignals (views SignalsForEngineer, SignalDetailForEngineer) and ParkedSignalList (view ParkedSignals), with two automations between them">
+    <figcaption>Chapter "Signals from OT": MaintenanceSignals, EngineerSignals and ParkedSignalList. The automations between them keep their own to-do lists; those lists are not routes. Python: <code>maintenance_signals.py</code>, <code>engineer_signals.py</code>, <code>parked_signal_list.py</code>.</figcaption>
+  </figure>
+  <figure>
+    <img src="phase-8b-board-ch3-work-requests.png" alt="Board, chapter Work requests and the ERP: the query slices WorkRequests (views WorkRequestRows, WorkRequestDetail), NeedsAttention (views FailedWorkRequests, ParkedSignalsForPlanner) and EngineerNeedsAttention (view FailedWorkRequestsForEngineer), with the automations and the command RetryParkedSignalAsPlanner between them">
+    <figcaption>Chapter "Work requests and the ERP": WorkRequests, NeedsAttention and EngineerNeedsAttention. Python: <code>work_requests.py</code>, <code>needs_attention.py</code>, <code>engineer_needs_attention.py</code>.</figcaption>
+  </figure>
+  <table>
+    <tr><th>query slice</th><th>views → routes (GET)</th><th>role</th></tr>
+    <tr><td>OtTags</td><td>Tags <code>/signal-mapping/tags</code>, MappedAssetStatus <code>/signal-mapping/mapped-asset-status</code>, TagDetail <code>/signal-mapping/tag-detail/{tagId}</code></td><td>ot-engineer</td></tr>
+    <tr><td>TagsWaitingForAnAsset</td><td>TagsWithoutAsset <code>/signal-mapping/tags-without-asset</code></td><td>ot-engineer</td></tr>
+    <tr><td>ItAssets</td><td>Assets <code>/signal-mapping/assets</code>, AssetDetail <code>/signal-mapping/asset-detail/{assetId}</code></td><td>ot-engineer</td></tr>
+    <tr><td>MaintenanceSignals</td><td>Signals <code>/maintenance/signals</code>, SignalDetail <code>/maintenance/signal-detail/{signalId}</code></td><td>maintenance-planner</td></tr>
+    <tr><td>ParkedSignalList</td><td>ParkedSignals <code>/maintenance/parked-signals</code></td><td>ot-engineer</td></tr>
+    <tr><td>WorkRequests</td><td>WorkRequestRows <code>/maintenance/work-request-rows</code>, WorkRequestDetail <code>/maintenance/work-request-detail/{workRequestId}</code></td><td>maintenance-planner</td></tr>
+    <tr><td>NeedsAttention</td><td>FailedWorkRequests <code>/maintenance/failed-work-requests</code>, ParkedSignalsForPlanner <code>/maintenance/parked-signals-for-planner</code></td><td>maintenance-planner</td></tr>
+    <tr><td>AssetManagerTags</td><td>TagsForAssetManager <code>/signal-mapping/tags-for-asset-manager</code>, MappedAssetStatusForAssetManager <code>/signal-mapping/mapped-asset-status-for-asset-manager</code>, TagDetailForAssetManager <code>/signal-mapping/tag-detail-for-asset-manager/{tagId}</code>, TagMappingChanges <code>/signal-mapping/tag-mapping-changes</code></td><td>asset-manager</td></tr>
+    <tr><td>AssetManagerTagsToMap</td><td>TagsWithoutAssetForAssetManager <code>/signal-mapping/tags-without-asset-for-asset-manager</code></td><td>asset-manager</td></tr>
+    <tr><td>AssetManagerAssets</td><td>AssetsForAssetManager <code>/signal-mapping/assets-for-asset-manager</code>, AssetDetailForAssetManager <code>/signal-mapping/asset-detail-for-asset-manager/{assetId}</code></td><td>asset-manager</td></tr>
+    <tr><td>PlannerAssets</td><td>AssetsForPlanner <code>/signal-mapping/assets-for-planner</code>, AssetDetailForPlanner <code>/signal-mapping/asset-detail-for-planner/{assetId}</code></td><td>maintenance-planner</td></tr>
+    <tr><td>EngineerSignals</td><td>SignalsForEngineer <code>/maintenance/signals-for-engineer</code>, SignalDetailForEngineer <code>/maintenance/signal-detail-for-engineer/{signalId}</code></td><td>ot-engineer</td></tr>
+    <tr><td>EngineerNeedsAttention</td><td>FailedWorkRequestsForEngineer <code>/maintenance/failed-work-requests-for-engineer</code></td><td>ot-engineer</td></tr>
+  </table>
+  <p>In <code>models.py</code> a role's copy subclasses the first model (<code>class AssetsForPlannerRow(AssetsRow)</code>),
+  so the two can never get different fields.</p>
+</section>
+
+<section>
+  <h2>3. Four small layers in Python</h2>
+  <p>A request goes down through four layers and the answer comes back up. Each layer has one job, so each can be
+  tested alone.</p>
+  <svg viewBox="0 0 900 230" role="img" aria-label="Python layers: router, auth and filters, Pydantic model, store, Postgres">
+    <g font-family="system-ui" font-size="13">
+      <g text-anchor="middle">
+        <rect x="20" y="20" width="190" height="80" rx="10" fill="#fff" stroke="#134e4a" stroke-width="2"/>
+        <text x="115" y="48" font-weight="600">Router (per slice)</text>
+        <text x="115" y="68" font-size="11" fill="#5b6478">slices/maintenance_signals.py</text>
+        <text x="115" y="86" font-size="11" fill="#5b6478">path, query parameters</text>
+        <rect x="240" y="20" width="190" height="80" rx="10" fill="#fff" stroke="#134e4a" stroke-width="2"/>
+        <text x="335" y="48" font-weight="600">Auth and filters</text>
+        <text x="335" y="68" font-size="11" fill="#5b6478">auth.py, filters.py</text>
+        <text x="335" y="86" font-size="11" fill="#5b6478">401, 403, 400</text>
+        <rect x="460" y="20" width="190" height="80" rx="10" fill="#fff" stroke="#134e4a" stroke-width="2"/>
+        <text x="555" y="48" font-weight="600">Store</text>
+        <text x="555" y="68" font-size="11" fill="#5b6478">store.py (SQLAlchemy Core)</text>
+        <text x="555" y="86" font-size="11" fill="#5b6478">the only SQL</text>
+        <rect x="680" y="20" width="200" height="80" rx="10" fill="#9fe0a6" stroke="#4caf50" stroke-width="2"/>
+        <text x="780" y="48" font-weight="600">mt_doc_signalsrow</text>
+        <text x="780" y="68" font-size="11">id uuid, data jsonb</text>
+        <text x="780" y="86" font-size="11">{"SignalId": ..., "TagName": ...}</text>
+        <rect x="240" y="140" width="410" height="70" rx="10" fill="#fff" stroke="#134e4a" stroke-width="2"/>
+        <text x="445" y="168" font-weight="600">Pydantic model (models.py): SignalsRow</text>
+        <text x="445" y="190" font-size="11" fill="#5b6478">reads SignalId, TagName ... writes signalId, tagName ... (the C# JSON)</text>
+      </g>
+      <g stroke="#1d2433" stroke-width="1.5" fill="none" marker-end="url(#b)">
+        <line x1="210" y1="60" x2="236" y2="60"/><line x1="430" y1="60" x2="456" y2="60"/><line x1="650" y1="60" x2="676" y2="60"/>
+        <path d="M780,100 L780,175 L654,175"/><path d="M240,175 L115,175 L115,104"/>
+      </g>
+      <text x="20" y="200" font-size="12" fill="#5b6478">answer: JSON list</text>
+    </g>
+    <defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2433"/></marker></defs>
+  </svg>
+  <div class="grid">
+    <div class="card"><b>Names change on the way.</b> Marten stores the C# names (<code>SignalId</code>); the C# routes
+    answer in camelCase (<code>signalId</code>). Each Pydantic model reads one and writes the other.</div>
+    <div class="card"><b>Times stay text.</b> The C# app writes <code>2026-12-03T06:42:10Z</code>. Python keeps the
+    string, so no rounding can make the two answers differ.</div>
+    <div class="card"><b>Same rules.</b> A filter that is not a uuid is 400, an unknown id is 404 with no body, no
+    caller is 401, a wrong role is 403.</div>
+  </div>
+</section>
+
+<section>
+  <h2>4. How we know both sides agree</h2>
+  <p>Three kinds of tests, from fast to slow:</p>
+  <table>
+    <tr><th>test</th><th>what it proves</th><th>needs</th><th>result</th></tr>
+    <tr><td>unit tests per slice</td><td>each route: rows, filters, 400, 401, 403, 404 (a fake store in memory)</td><td>nothing</td><td>106 pass with the OpenAPI test and the start test, about 10 s</td></tr>
+    <tr><td>OpenAPI match</td><td>the same 25 GET operations, parameters and row properties as <code>contracts/openapi.json</code></td><td>nothing</td><td>in the 106 above</td></tr>
+    <tr><td>contract test</td><td>the C# app and Python answer the same JSON from the same database</td><td>a container engine and .NET</td><td>3 pass, about 50 s</td></tr>
+  </table>
+  <svg viewBox="0 0 900 200" role="img" aria-label="Contract test: Postgres container, C# app seeded with 105 scenarios, both apps asked the same questions, answers compared">
+    <g font-family="system-ui" font-size="13" text-anchor="middle">
+      <rect x="20" y="70" width="150" height="60" rx="10" fill="#f1f4f9" stroke="#1d2433" stroke-width="1.5"/>
+      <text x="95" y="96">Postgres</text><text x="95" y="114" font-size="11" fill="#5b6478">container (Podman)</text>
+      <rect x="220" y="70" width="170" height="60" rx="10" fill="#fff" stroke="#1d2433" stroke-width="1.5"/>
+      <text x="305" y="96">C# app starts</text><text x="305" y="114" font-size="11" fill="#5b6478">seeds 105 scenarios</text>
+      <rect x="440" y="70" width="150" height="60" rx="10" fill="#9fe0a6" stroke="#4caf50" stroke-width="1.5"/>
+      <text x="515" y="96">views built</text><text x="515" y="114" font-size="11">wait for the daemon</text>
+      <rect x="640" y="15" width="130" height="50" rx="10" fill="#fff" stroke="#1d2433" stroke-width="1.5"/>
+      <text x="705" y="45">ask C#</text>
+      <rect x="640" y="135" width="130" height="50" rx="10" fill="#134e4a"/>
+      <text x="705" y="165" fill="#fff">ask Python</text>
+      <rect x="800" y="70" width="90" height="60" rx="10" fill="#fff" stroke="#134e4a" stroke-width="2"/>
+      <text x="845" y="96">equal?</text><text x="845" y="114" font-size="11" fill="#5b6478">499 calls</text>
+      <g stroke="#1d2433" stroke-width="1.5" fill="none" marker-end="url(#c)">
+        <line x1="170" y1="100" x2="216" y2="100"/><line x1="390" y1="100" x2="436" y2="100"/>
+        <path d="M590,100 L615,100 L615,40 L636,40"/><path d="M615,100 L615,160 L636,160"/>
+        <path d="M770,40 L845,40 L845,66"/><path d="M770,160 L845,160 L845,134"/>
+      </g>
+    </g>
+    <defs><marker id="c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2433"/></marker></defs>
+  </svg>
+  <p>The scenarios are the tests of the event model: each gives some events, for example an alarm on a tag with no
+  asset. The C# app's automations run too, so the views also hold what they decided (a parked signal, an opened work
+  request). Then the test asks each list, each list with each id as a filter, and each detail row, on both apps.</p>
+  <pre>uv run pytest -m contract -s
+contract: 105 scenarios seeded, 499 GET calls compared, 202 detail rows; empty lists: none
+3 passed</pre>
+</section>
+
+<section>
+  <h2>5. What is not in the Python service</h2>
+  <ul>
+    <li><b>Commands</b> (the eight POST routes, such as Map tag and Retry signal) stay in the C# app. Python only reads.</li>
+    <li><b>Tokens from an identity provider</b> (OIDC): Python accepts the development headers and shared-key tokens
+    as <code>dotnet user-jwts</code> makes them, not provider tokens with JWKS keys yet.</li>
+    <li><b>Live updates</b> (the SignalR hub) and the API-key fallback.</li>
+    <li>The <b>text</b> of a 400 answer: the status and the shape match, the sentence is Python's own.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>6. Words used on this page</h2>
+  <table>
+    <tr><th>word</th><th>meaning</th></tr>
+    <tr><td>view (projection)</td><td>a table of ready answers that Marten builds from events</td></tr>
+    <tr><td>query slice</td><td>a column of the event model that holds views and the events they read</td></tr>
+    <tr><td>FastAPI</td><td>a Python web framework: a function with a decorator becomes a route</td></tr>
+    <tr><td>Pydantic</td><td>Python classes that check data and turn it into JSON</td></tr>
+    <tr><td>SQLAlchemy</td><td>a Python library that builds and runs SQL</td></tr>
+    <tr><td>contract test</td><td>a test that proves two programs keep the same promise (here: the same JSON)</td></tr>
+  </table>
+</section>
+
+</main>
+<nav class="phases bottom" aria-label="Course phases"><div class="wrap">
+  <a href="phase-8-frontend.html">&larr; Phase 8: the frontend</a>
+  <span class="here">Phase 8b of 9</span>
+  <a href="phase-8c-nicegui.html">Phase 8c: a NiceGUI front end &rarr;</a>
+</div></nav>
+<footer>Strandvig Energi IT/OT course run · phase 8b · bead emf-zh56e.16</footer>
+</body>
+</html>

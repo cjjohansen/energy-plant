@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strandvig Energi IT/OT: UX wireframes (Phase 7)</title>
+<style>
+  :root { --ink:#1d2433; --soft:#5b6478; --line:#d9dee8; --bg:#f4f5f8; --brand:#134e4a; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:linear-gradient(135deg,#0f172a,#134e4a); color:#fff; padding:28px 24px; }
+  header .wrap, main { max-width:1100px; margin:auto; }
+  header a { color:#fff; } header code { background:#ffffff22; color:#fff; }
+  main { padding:20px 24px 60px; }
+  h1 { margin:0 0 4px; } header p { margin:0; opacity:.88; max-width:860px; }
+  h2 { margin:38px 0 6px; } h2 small { font-weight:400; color:var(--soft); font-size:.9rem; }
+  .note { color:var(--soft); margin:0 0 14px; max-width:860px; }
+  .row { display:flex; gap:22px; flex-wrap:wrap; align-items:flex-start; }
+  .frame { background:#fff; border:1px solid var(--line); border-radius:12px; box-shadow:0 1px 3px rgba(0,0,0,.05); padding:10px; }
+  .frame h3 { margin:2px 6px 8px; font-size:.95rem; } .frame h3 code { font-weight:400; color:var(--soft); font-size:.78rem; display:block; }
+  .frame p { margin:6px 6px 2px; font-size:.85rem; color:var(--soft); }
+  .desk { width:1060px; max-width:100%; } .tablet { width:430px; max-width:100%; }
+  svg { display:block; width:100%; height:auto; font-family:system-ui,sans-serif; }
+  .legend { display:flex; gap:16px; flex-wrap:wrap; font-size:.85rem; color:var(--soft); margin:8px 0 0; }
+  .legend i { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
+  table { border-collapse:collapse; width:100%; font-size:.88rem; background:#fff; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#eef1f5; }
+  code { background:#eef1f5; padding:1px 4px; border-radius:4px; font-size:.88em; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Strandvig Energi IT/OT: wireframes</h1>
+  <p>Phase 7 of course run emf-zh56e (energy run-000001). Drawn from <code>model/strandvig.tessera.yml</code>. The 14 Tessera
+  proposals still wait for CJ's review (TESSERA-REVIEW-phase-6.md); these wireframes use them as they are. Each frame names the
+  Tessera surface or task it shows. The model's own mockups, one per Kairos screen, are on the board:
+  <a href="../model/strandvig.board.html">model/strandvig.board.html</a>.</p>
+</div></header>
+<main>
+<div class="legend">
+  <span><i style="background:#ccfbf1;border:1px solid #0f766e"></i>main action</span>
+  <span><i style="background:#fef3c7;border:1px solid #f59e0b"></i>pending (waits for the view to catch up)</span>
+  <span><i style="background:#fee2e2;border:1px solid #ef4444"></i>refusal from the server, in the Tessera words</span>
+  <span><i style="background:#f1f5f9;border:1px dashed #94a3b8"></i>on demand (opens with the row)</span>
+</div>
+
+<!-- ============================================================ METTE ============================================================ -->
+<h2>1 · Mette, control engineer <small>tablet on the plant floor · standard budget · home: Tags</small></h2>
+<p class="note">Mette maps a tag when she moves a sensor or replaces a pump, standing beside it (persona proposal 1). The tablet has
+a bottom bar with her four screens (navigation, derived). Rows are big enough for a gloved finger. Every form opens as a drawer
+over the list, so the list stays in view (proposal 5). Nothing is optimistic: after a save the row turns amber until the view
+catches up (proposal 6).</p>
+
+<div class="row">
+<div class="frame tablet"><h3>Tags, with the tag opened <code>surface TagList · view:Tags + view:TagDetail · tabs Tags / Asset status (proposal 4)</code></h3>
+<svg viewBox="0 0 410 590">
+  <rect width="410" height="590" rx="18" fill="#f8fafc" stroke="#1d2433" stroke-width="2"/>
+  <rect x="1" y="1" width="408" height="44" rx="17" fill="#134e4a"/><rect x="1" y="26" width="408" height="19" fill="#134e4a"/>
+  <text x="16" y="29" fill="#fff" font-weight="700" font-size="14">Strandvig · Tags</text><text x="350" y="29" fill="#fff" font-size="12">Mette ▾</text>
+  <rect x="16" y="58" width="378" height="30" rx="8" fill="#e2e8f0"/>
+  <rect x="18" y="60" width="187" height="26" rx="7" fill="#fff"/><text x="111" y="78" font-size="12" font-weight="700" text-anchor="middle">Tags</text>
+  <text x="300" y="78" font-size="12" text-anchor="middle" fill="#5b6478">Asset status</text>
+  <rect x="16" y="98" width="378" height="30" rx="8" fill="#fff" stroke="#cbd5e1"/><text x="28" y="118" font-size="12" fill="#94a3b8">Search tag or asset</text>
+  <g font-size="12">
+    <rect x="16" y="138" width="378" height="50" rx="8" fill="#f0fdfa" stroke="#0f766e"/>
+    <text x="28" y="158" font-weight="700">KV2.P03.VT301</text><rect x="150" y="146" width="58" height="18" rx="9" fill="#ccfbf1"/><text x="160" y="159" font-size="11">mapped</text>
+    <text x="28" y="178" fill="#5b6478" font-size="11">10023417 DH pump 3 motor · KV2</text><text x="372" y="166" font-size="16">⋯</text>
+    <rect x="16" y="194" width="378" height="50" rx="8" fill="#fff" stroke="#e2e8f0"/>
+    <text x="28" y="214" font-weight="700">KV2.P03.TT302</text><rect x="150" y="202" width="58" height="18" rx="9" fill="#ccfbf1"/><text x="160" y="215" font-size="11">mapped</text>
+    <text x="28" y="234" fill="#5b6478" font-size="11">10023417 DH pump 3 motor · KV2</text><text x="372" y="222" font-size="16">⋯</text>
+    <rect x="16" y="250" width="378" height="50" rx="8" fill="#fff" stroke="#e2e8f0"/>
+    <text x="28" y="270" font-weight="700">KV2.K01.TT299</text><rect x="150" y="258" width="78" height="18" rx="9" fill="#f1f5f9"/><text x="160" y="271" font-size="11">not mapped</text>
+    <text x="28" y="290" fill="#5b6478" font-size="11">no asset · KV2</text><text x="250" y="276" font-size="10" fill="#94a3b8">no ⋯: nothing to remove</text>
+  </g>
+  <rect x="16" y="312" width="378" height="222" rx="12" fill="#fff" stroke="#94a3b8"/>
+  <text x="30" y="336" font-weight="700" font-size="14">KV2.P03.VT301</text><rect x="160" y="323" width="58" height="18" rx="9" fill="#ccfbf1"/><text x="170" y="336" font-size="11">mapped</text>
+  <g font-size="11.5"><text x="30" y="358" fill="#5b6478">DH pump 3 motor bearing vibration, drive end</text>
+    <text x="30" y="380" fill="#5b6478">Asset</text><text x="120" y="380">10023417 · DH pump 3 motor</text>
+    <text x="30" y="398" fill="#5b6478">Plant</text><text x="120" y="398">KV2</text></g>
+  <rect x="26" y="410" width="358" height="76" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-dasharray="4 3"/>
+  <g font-size="11"><text x="36" y="428" fill="#5b6478">on demand: unit mm/s · functional location KV2-FJV-P03-M</text>
+    <text x="36" y="446" fill="#5b6478">mapped by Mette Holm, 2026-11-21 09:30</text>
+    <text x="36" y="464" fill="#5b6478">note: Sensor sits on the motor, not on the pump casing.</text>
+    <text x="36" y="480" fill="#94a3b8">(unmap reason, by, at: hidden while mapped, proposal 13)</text></g>
+  <rect x="26" y="496" width="170" height="30" rx="8" fill="#fff" stroke="#0f766e"/><text x="111" y="516" font-size="12" text-anchor="middle">Remove the mapping</text>
+  <rect x="1" y="546" width="408" height="43" fill="#fff" stroke="#e2e8f0"/>
+  <g font-size="11" text-anchor="middle"><text x="55" y="572" font-weight="700" fill="#134e4a">Tags</text><text x="155" y="572">Tags to map (2)</text><text x="260" y="572">Assets</text><text x="355" y="572">Parked (2)</text></g>
+</svg>
+<p>The list answers "which asset, and is it still in service?". Who mapped it and why show only when the tag is opened (load proposal 11).</p></div>
+
+<div class="frame tablet"><h3>Tags to map, with Map tag to asset open <code>surface TagsToMap · task MapTagToAsset (drawer) · refusal AssetIsDecommissioned</code></h3>
+<svg viewBox="0 0 410 590">
+  <rect width="410" height="590" rx="18" fill="#f8fafc" stroke="#1d2433" stroke-width="2"/>
+  <rect x="1" y="1" width="408" height="44" rx="17" fill="#134e4a"/><rect x="1" y="26" width="408" height="19" fill="#134e4a"/>
+  <text x="16" y="29" fill="#fff" font-weight="700" font-size="14">Strandvig · Tags to map</text>
+  <g font-size="12">
+    <rect x="16" y="58" width="378" height="44" rx="8" fill="#fff" stroke="#e2e8f0"/><text x="28" y="85" font-weight="700">KV2.K01.TT299</text><text x="160" y="85" fill="#5b6478" font-size="11">KV2 · since 2026-12-02</text>
+    <rect x="16" y="108" width="378" height="44" rx="8" fill="#fef3c7" stroke="#f59e0b"/><text x="28" y="135" font-weight="700">KV2.P03.VT309</text><text x="160" y="135" fill="#92400e" font-size="11">mapping… waits for the server</text>
+  </g>
+  <rect x="0" y="45" width="410" height="545" fill="#0f172a" opacity=".25"/>
+  <rect x="120" y="45" width="289" height="544" fill="#fff"/>
+  <text x="136" y="76" font-size="15" font-weight="700">Map tag to asset</text><text x="388" y="76" font-size="14" fill="#5b6478">✕</text>
+  <g font-size="11.5">
+    <text x="136" y="104" fill="#5b6478">Tag</text>
+    <rect x="136" y="110" width="256" height="30" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/><text x="146" y="130">KV2.K01.TT299 (from the row)</text>
+    <text x="136" y="160" fill="#5b6478">Asset</text>
+    <rect x="136" y="166" width="256" height="30" rx="6" fill="#fff" stroke="#ef4444"/><text x="146" y="186">10011890 · DH pump 2 motor (old) ▾</text>
+    <rect x="136" y="204" width="256" height="62" rx="6" fill="#fee2e2" stroke="#ef4444"/>
+    <text x="146" y="222" fill="#991b1b" font-weight="700">The ERP took this asset out of</text>
+    <text x="146" y="238" fill="#991b1b" font-weight="700">service.</text>
+    <text x="146" y="256" fill="#991b1b">Pick an asset that is in service.</text>
+    <text x="136" y="290" fill="#5b6478">Note (optional)</text>
+    <rect x="136" y="296" width="256" height="56" rx="6" fill="#fff" stroke="#cbd5e1"/><text x="146" y="316" fill="#94a3b8">Why this asset?</text>
+  </g>
+  <rect x="136" y="368" width="256" height="38" rx="8" fill="#ccfbf1" stroke="#0f766e"/><text x="264" y="392" font-size="13" font-weight="700" text-anchor="middle">Map</text>
+  <g font-size="10.5" fill="#5b6478"><text x="136" y="432">The form stays open after a refusal (recovery:</text><text x="136" y="446">stay on the task). Plant codes show on both</text><text x="136" y="460">lists, so "different plants" is easy to fix.</text></g>
+  <rect x="1" y="546" width="408" height="43" fill="#fff" stroke="#e2e8f0" opacity=".5"/>
+</svg>
+<p>After Map, the tag leaves this list and its Tags row shows <i>mapped</i> (outcome, proposal 14). The amber row is a save in progress.</p></div>
+</div>
+
+<div class="row" style="margin-top:22px">
+<div class="frame tablet"><h3>Remove the mapping <code>task UnmapTag (drawer, launched from a mapped Tags row) · refusal TagNotMapped</code></h3>
+<svg viewBox="0 0 410 330">
+  <rect width="410" height="330" rx="18" fill="#f8fafc" stroke="#1d2433" stroke-width="2"/>
+  <rect x="0" y="0" width="410" height="330" rx="18" fill="#0f172a" opacity=".2"/>
+  <rect x="120" y="2" width="288" height="326" fill="#fff"/>
+  <text x="136" y="32" font-size="15" font-weight="700">Remove the mapping</text>
+  <g font-size="11.5"><text x="136" y="60" fill="#5b6478">Tag</text>
+    <rect x="136" y="66" width="256" height="30" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/><text x="146" y="86">KV2.P03.VT301 → 10023417</text>
+    <text x="136" y="116" fill="#5b6478">Reason</text>
+    <rect x="136" y="122" width="256" height="56" rx="6" fill="#fff" stroke="#cbd5e1"/><text x="146" y="142">Sensor removed when the bearing</text><text x="146" y="158">housing was replaced.</text></g>
+  <rect x="136" y="194" width="256" height="38" rx="8" fill="#fff" stroke="#0f766e"/><text x="264" y="218" font-size="13" font-weight="700" text-anchor="middle">Remove</text>
+  <g font-size="10.5" fill="#5b6478"><text x="136" y="256">Afterwards: the tag shows "not mapped" on Tags</text><text x="136" y="272">and comes back on Tags to map, where the</text><text x="136" y="288">engineer lands (afterSuccess: TagsToMap).</text></g>
+</svg></div>
+
+<div class="frame tablet"><h3>Parked signals <code>surface ParkedSignals · tasks RetryParkedSignal (one tap) and DismissParkedSignal (drawer)</code></h3>
+<svg viewBox="0 0 410 330">
+  <rect width="410" height="330" rx="18" fill="#f8fafc" stroke="#1d2433" stroke-width="2"/>
+  <rect x="1" y="1" width="408" height="44" rx="17" fill="#134e4a"/><rect x="1" y="26" width="408" height="19" fill="#134e4a"/>
+  <text x="16" y="29" fill="#fff" font-weight="700" font-size="14">Strandvig · Parked signals</text>
+  <g font-size="12">
+    <rect x="16" y="56" width="378" height="78" rx="8" fill="#fff" stroke="#e2e8f0"/>
+    <text x="28" y="76" font-weight="700">KV2.K01.TT205</text><text x="140" y="76" font-size="11" fill="#5b6478">HI · priority 3 · alarm</text>
+    <text x="28" y="94" font-size="11">Boiler 1 flue gas temperature high</text><text x="28" y="110" font-size="10.5" fill="#5b6478">observed 2026-12-04 22:15 · parked 22:15</text>
+    <rect x="200" y="100" width="88" height="26" rx="7" fill="#ccfbf1" stroke="#0f766e"/><text x="244" y="118" font-size="11.5" text-anchor="middle">Retry signal</text>
+    <rect x="296" y="100" width="88" height="26" rx="7" fill="#fff" stroke="#94a3b8"/><text x="340" y="118" font-size="11.5" text-anchor="middle">Dismiss…</text>
+    <rect x="16" y="142" width="378" height="56" rx="8" fill="#fef3c7" stroke="#f59e0b"/>
+    <text x="28" y="162" font-weight="700">KV2.P03.VT309</text><text x="28" y="182" font-size="11" fill="#92400e">retrying… the row leaves when the server confirms</text>
+    <rect x="16" y="206" width="378" height="62" rx="8" fill="#fee2e2" stroke="#ef4444"/>
+    <text x="28" y="226" font-size="11" fill="#991b1b" font-weight="700">This signal is no longer parked: someone retried</text>
+    <text x="28" y="242" font-size="11" fill="#991b1b" font-weight="700">or dismissed it already.</text><text x="28" y="258" font-size="11" fill="#991b1b">The list shows its state now.</text>
+  </g>
+  <text x="16" y="292" font-size="10.5" fill="#5b6478">Retry signal needs no input, so it is one tap with no form (TaskButton).</text>
+  <text x="16" y="308" font-size="10.5" fill="#5b6478">Dismiss asks for a reason in a drawer like Remove the mapping.</text>
+</svg></div>
+</div>
+
+<!-- ============================================================ IT ASSET MANAGER ============================================================ -->
+<h2>2 · The IT asset manager <small>desktop in the IT office · standard budget · persona linked to the control engineer (proposal 3)</small></h2>
+<p class="note">This person checks which assets carry tags and finds tags still mapped to assets the ERP took out of service. The model
+has no actor for this person (gap G1), so the persona borrows the control engineer's screens. On a desktop the same surfaces
+show as list + detail side by side. The Map buttons are drawn dashed: they show only because of the borrowed actor, and the
+persona's job says this person does not map tags.</p>
+<div class="row">
+<div class="frame desk"><h3>Assets, with one asset opened <code>surface AssetList · view:Assets + view:AssetDetail · task MapTagToAsset hidden on a decommissioned row (proposal 13)</code></h3>
+<svg viewBox="0 0 1040 360">
+  <rect width="1040" height="40" fill="#134e4a"/><text x="16" y="25" fill="#fff" font-weight="700">Strandvig</text>
+  <g font-size="13" fill="#99f6e4"><text x="120" y="25">Tags</text><text x="180" y="25">Tags to map</text><text x="290" y="25" fill="#fff" text-decoration="underline">Assets</text><text x="360" y="25">Parked signals</text></g>
+  <text x="16" y="72" font-size="18" font-weight="700">Assets</text>
+  <rect x="120" y="54" width="120" height="26" rx="13" fill="#fee2e2" stroke="#ef4444"/><text x="134" y="72" font-size="12">Decommissioned</text>
+  <rect x="250" y="54" width="60" height="26" rx="13" fill="#fff" stroke="#cbd5e1"/><text x="266" y="72" font-size="12">All</text>
+  <g font-size="12">
+    <rect x="16" y="92" width="660" height="30" fill="#eef1f5"/>
+    <g font-weight="700"><text x="26" y="112">Asset</text><text x="110" y="112">State</text><text x="230" y="112">Name</text><text x="390" y="112">Functional location</text><text x="530" y="112">Class</text><text x="586" y="112">Plant</text></g>
+    <rect x="16" y="122" width="660" height="36" fill="#fff" stroke="#e2e8f0"/><text x="26" y="145">10023417</text><text x="110" y="145" fill="#0f766e">in service</text><text x="230" y="145">DH pump 3 motor</text><text x="390" y="145">KV2-FJV-P03-M</text><text x="530" y="145">MOTOR</text><text x="586" y="145">KV2</text>
+    <rect x="620" y="128" width="50" height="24" rx="6" fill="#fff" stroke="#94a3b8" stroke-dasharray="4 3"/><text x="645" y="145" text-anchor="middle" font-size="11">Map</text>
+    <rect x="16" y="158" width="660" height="36" fill="#fff" stroke="#e2e8f0"/><text x="26" y="181">10021002</text><text x="110" y="181" fill="#0f766e">in service</text><text x="230" y="181">Steam turbine 1</text><text x="390" y="181">KV2-TUR-T01</text><text x="530" y="181">TURBINE</text><text x="586" y="181">KV2</text>
+    <rect x="620" y="164" width="50" height="24" rx="6" fill="#fff" stroke="#94a3b8" stroke-dasharray="4 3"/><text x="645" y="181" text-anchor="middle" font-size="11">Map</text>
+    <rect x="16" y="194" width="660" height="36" fill="#fff7f7" stroke="#ef4444"/><text x="26" y="217" font-weight="700">10011890</text><rect x="106" y="204" width="110" height="18" rx="9" fill="#fee2e2"/><text x="114" y="217" font-size="11">decommissioned</text><text x="230" y="217">DH pump 2 motor (old)</text><text x="390" y="217">KV2-FJV-P02-M</text><text x="530" y="217">MOTOR</text><text x="586" y="217">KV2</text>
+    <text x="616" y="217" font-size="10" fill="#94a3b8">no Map</text>
+  </g>
+  <rect x="696" y="56" width="328" height="290" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="712" y="84" font-weight="700" font-size="15">10011890</text>
+  <g font-size="12"><text x="712" y="114" fill="#5b6478">Name</text><text x="830" y="114">DH pump 2 motor (old)</text>
+    <text x="712" y="136" fill="#5b6478">Functional loc.</text><text x="830" y="136">KV2-FJV-P02-M</text>
+    <text x="712" y="158" fill="#5b6478">Class · plant</text><text x="830" y="158">MOTOR · KV2</text>
+    <text x="712" y="180" fill="#5b6478">Registered on</text><text x="830" y="180">2019-04-02</text>
+    <text x="712" y="202" fill="#5b6478">Decommissioned</text><text x="830" y="202" fill="#991b1b">2026-10-30</text></g>
+  <text x="712" y="240" font-size="11" fill="#5b6478">The asset detail does not list the tags</text>
+  <text x="712" y="256" font-size="11" fill="#5b6478">mapped to it; the Asset status tab of Tags</text>
+  <text x="712" y="272" font-size="11" fill="#5b6478">flags them (see below, gap G3).</text>
+  <text x="16" y="262" font-size="11" fill="#5b6478">Dashed Map: visible only because the persona is linked to the control engineer actor (gap G1). With its own read-only actor it goes.</text>
+</svg></div>
+</div>
+<div class="row" style="margin-top:22px">
+<div class="frame desk"><h3>Tags, Asset status tab <code>surface TagList · region list-mapped-asset-status · view:MappedAssetStatus (ListCard) · proposal 4</code></h3>
+<svg viewBox="0 0 1040 220">
+  <rect width="1040" height="40" fill="#134e4a"/><text x="16" y="25" fill="#fff" font-weight="700">Strandvig</text>
+  <g font-size="13" fill="#99f6e4"><text x="120" y="25" fill="#fff" text-decoration="underline">Tags</text><text x="180" y="25">Tags to map</text><text x="290" y="25">Assets</text><text x="360" y="25">Parked signals</text></g>
+  <text x="16" y="72" font-size="18" font-weight="700">Tags</text>
+  <rect x="80" y="54" width="300" height="28" rx="8" fill="#e2e8f0"/><text x="150" y="73" font-size="12" text-anchor="middle" fill="#5b6478">Tags</text>
+  <rect x="232" y="56" width="146" height="24" rx="7" fill="#fff"/><text x="305" y="73" font-size="12" font-weight="700" text-anchor="middle">Asset status</text>
+  <g font-size="12">
+    <rect x="16" y="96" width="240" height="50" rx="8" fill="#fff" stroke="#e2e8f0"/><text x="28" y="126" font-weight="700">10023417</text><rect x="120" y="113" width="74" height="18" rx="9" fill="#ccfbf1"/><text x="130" y="126" font-size="11">in service</text>
+    <rect x="270" y="96" width="240" height="50" rx="8" fill="#fff" stroke="#e2e8f0"/><text x="282" y="126" font-weight="700">10021002</text><rect x="374" y="113" width="74" height="18" rx="9" fill="#ccfbf1"/><text x="384" y="126" font-size="11">in service</text>
+    <rect x="524" y="96" width="240" height="50" rx="8" fill="#fff7f7" stroke="#ef4444"/><text x="536" y="126" font-weight="700">10011890</text><rect x="628" y="113" width="110" height="18" rx="9" fill="#fee2e2"/><text x="636" y="126" font-size="11">decommissioned</text>
+  </g>
+  <text x="16" y="176" font-size="11.5" fill="#5b6478">One card per asset that carries a tag. The card cannot name the tag: Tessera cannot put a field of another list on a row (gap G3), so the flag sits</text>
+  <text x="16" y="194" font-size="11.5" fill="#5b6478">on this second tab and the person filters the Tags tab by the asset number. Reverse when the factory builds the matched read the phase 5b decision names.</text>
+</svg></div>
+</div>
+
+<!-- ============================================================ JONAS ============================================================ -->
+<h2>3 · Jonas, maintenance planner <small>desktop in the maintenance office · dense budget · home: Signals</small></h2>
+<p class="note">Jonas reads long tables at his desk every morning, next to the ERP (persona proposal 2). Dense tables, one row per
+line, the selected row in full on the right. He changes nothing on Signals and Work requests; his two tasks live on Needs
+attention.</p>
+<div class="row">
+<div class="frame desk"><h3>Signals, an alarm opened <code>surface SignalList · view:Signals + view:SignalDetail · show rules by kind and outcome (proposal 13)</code></h3>
+<svg viewBox="0 0 1040 330">
+  <rect width="1040" height="40" fill="#134e4a"/><text x="16" y="25" fill="#fff" font-weight="700">Strandvig</text>
+  <g font-size="13" fill="#99f6e4"><text x="120" y="25" fill="#fff" text-decoration="underline">Signals</text><text x="190" y="25">Work requests</text><text x="310" y="25">Needs attention (2)</text></g>
+  <text x="980" y="25" fill="#fff" font-size="12">Jonas ▾</text>
+  <text x="16" y="70" font-size="18" font-weight="700">Signals</text>
+  <g font-size="11.5">
+    <rect x="16" y="84" width="680" height="26" fill="#eef1f5"/>
+    <g font-weight="700"><text x="24" y="102">Tag</text><text x="128" y="102">Problem</text><text x="236" y="102">Prio</text><text x="272" y="102">Outcome</text><text x="440" y="102">Kind</text><text x="490" y="102">Title</text></g>
+    <rect x="16" y="110" width="680" height="26" fill="#f0fdfa" stroke="#0f766e"/><text x="24" y="128" font-weight="700">KV2.P03.VT301</text><text x="128" y="128">HIHI</text><text x="236" y="128">1</text><text x="272" y="128">opened a work request</text><text x="440" y="128" fill="#5b6478">alarm</text><text x="490" y="128" fill="#5b6478">DH pump 3 vibration very high</text>
+    <rect x="16" y="136" width="680" height="26" fill="#fff" stroke="#e2e8f0"/><text x="24" y="154" font-weight="700">KV2.P03.VT301</text><text x="128" y="154">BRG-OUTER-RACE</text><text x="236" y="154">2</text><text x="272" y="154">joined an open work request</text><text x="440" y="154" fill="#5b6478">finding</text><text x="490" y="154" fill="#5b6478">Outer race defect on the drive-end…</text>
+    <rect x="16" y="162" width="680" height="26" fill="#fff" stroke="#e2e8f0"/><text x="24" y="180" font-weight="700">KV2.P03.TT302</text><text x="128" y="180">HI</text><text x="236" y="180">2</text><text x="272" y="180">waiting for triage</text><text x="440" y="180" fill="#5b6478">alarm</text><text x="490" y="180" fill="#5b6478">DH pump 3 bearing temperature high</text>
+    <rect x="16" y="188" width="680" height="26" fill="#fff" stroke="#e2e8f0"/><text x="24" y="206" font-weight="700">KV2.K01.TT205</text><text x="128" y="206">HI</text><text x="236" y="206">3</text><text x="272" y="206" fill="#92400e">parked: the tag has no asset</text><text x="440" y="206" fill="#5b6478">alarm</text><text x="490" y="206" fill="#5b6478">Boiler 1 flue gas temperature high</text>
+    <rect x="16" y="214" width="680" height="26" fill="#fff" stroke="#e2e8f0"/><text x="24" y="232" font-weight="700">KV2.P03.VT309</text><text x="128" y="232">LO</text><text x="236" y="232">4</text><text x="272" y="232" fill="#5b6478">dismissed</text><text x="440" y="232" fill="#5b6478">alarm</text><text x="490" y="232" fill="#5b6478">Spare tag vibration low</text>
+  </g>
+  <text x="16" y="266" font-size="11" fill="#5b6478">Primary: tag, problem, priority, outcome. Secondary: kind, title, observed, asset. The rest: on demand.</text>
+  <rect x="712" y="56" width="312" height="262" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="728" y="82" font-weight="700" font-size="14">Alarm · KV2.P03.VT301</text>
+  <g font-size="11.5"><text x="728" y="104" fill="#5b6478">HIHI · priority 1 · opened a work request</text>
+    <text x="728" y="124" fill="#5b6478">observed 2026-12-03 06:42:10</text></g>
+  <rect x="722" y="136" width="292" height="70" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-dasharray="4 3"/>
+  <g font-size="12"><text x="732" y="156" fill="#5b6478">Measured</text><text x="840" y="156" font-weight="700">11.2 mm/s</text>
+    <text x="732" y="176" fill="#5b6478">Limit</text><text x="840" y="176">9.0 mm/s</text>
+    <text x="732" y="196" fill="#5b6478">Source</text><text x="840" y="196">historian alarm ref</text></g>
+  <g font-size="10.5" fill="#5b6478"><text x="728" y="230">Alarm only: measured value, unit, limit.</text>
+    <text x="728" y="246">A finding shows zone, recommendation and</text><text x="728" y="262">analyst instead (Lars Kjær, zone C).</text>
+    <text x="728" y="278">Dismiss reason: only when dismissed.</text></g>
+</svg></div>
+</div>
+
+<div class="row" style="margin-top:22px">
+<div class="frame desk"><h3>Work requests, a declined request opened <code>surface WorkRequestList · view:WorkRequestRows + view:WorkRequestDetail · reasons by status (proposal 13)</code></h3>
+<svg viewBox="0 0 1040 300">
+  <rect width="1040" height="40" fill="#134e4a"/><text x="16" y="25" fill="#fff" font-weight="700">Strandvig</text>
+  <g font-size="13" fill="#99f6e4"><text x="120" y="25">Signals</text><text x="190" y="25" fill="#fff" text-decoration="underline">Work requests</text><text x="310" y="25">Needs attention (2)</text></g>
+  <text x="16" y="70" font-size="18" font-weight="700">Work requests</text>
+  <g font-size="11.5">
+    <rect x="16" y="84" width="680" height="26" fill="#eef1f5"/>
+    <g font-weight="700"><text x="24" y="102">Asset</text><text x="100" y="102">Times</text><text x="148" y="102">Send</text><text x="194" y="102">Status</text><text x="360" y="102">Tag</text><text x="470" y="102">Problem</text><text x="560" y="102">Work order</text></g>
+    <rect x="16" y="110" width="680" height="26" fill="#fff" stroke="#e2e8f0"/><text x="24" y="128" font-weight="700">10023417</text><text x="100" y="128">×3</text><text x="148" y="128">1</text><text x="194" y="128" fill="#0f766e">work order created</text><text x="360" y="128">KV2.P03.VT301</text><text x="470" y="128">HIHI</text><text x="560" y="128">4100023451</text>
+    <rect x="16" y="136" width="680" height="26" fill="#fff" stroke="#e2e8f0"/><text x="24" y="154" font-weight="700">10020551</text><text x="100" y="154">×1</text><text x="148" y="154">2</text><text x="194" y="154" fill="#92400e">waiting for the ERP</text><text x="360" y="154">KV2.K01.TT205</text><text x="470" y="154">HI</text><text x="560" y="154">—</text>
+    <rect x="16" y="162" width="680" height="26" fill="#f0fdfa" stroke="#0f766e"/><text x="24" y="180" font-weight="700">10023416</text><text x="100" y="180">×1</text><text x="148" y="180">1</text><text x="194" y="180" fill="#991b1b">declined by the ERP</text><text x="360" y="180">KV2.P03.TT302</text><text x="470" y="180">HI</text><text x="560" y="180">—</text>
+    <rect x="16" y="188" width="680" height="26" fill="#fff" stroke="#e2e8f0"/><text x="24" y="206" font-weight="700">10021002</text><text x="100" y="206">×1</text><text x="148" y="206">1</text><text x="194" y="206" fill="#5b6478">withdrawn</text><text x="360" y="206">KV2.T01.PT101</text><text x="470" y="206">HI</text><text x="560" y="206">—</text>
+  </g>
+  <text x="16" y="240" font-size="11" fill="#5b6478">Primary: asset, times (occurrences), send (attempt), status. A repeat alarm on the same asset raises "times", not a new row.</text>
+  <rect x="712" y="56" width="312" height="230" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="728" y="82" font-weight="700" font-size="14">Alarm · 10023416</text>
+  <g font-size="11.5"><text x="728" y="104" fill="#5b6478">×1 · send 1 · declined by the ERP</text>
+    <text x="728" y="126" fill="#5b6478">KV2-FJV-P03 · KV2.P03.TT302 · HI · priority 2</text>
+    <text x="728" y="146" fill="#5b6478">opened 2026-12-04 07:10</text></g>
+  <rect x="722" y="160" width="292" height="50" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-dasharray="4 3"/>
+  <text x="732" y="180" font-size="11.5" fill="#5b6478">Decline reason</text><text x="732" y="198" font-size="12" font-weight="700">Functional location blocked</text>
+  <g font-size="10.5" fill="#5b6478"><text x="728" y="232">Withdraw reason: only when withdrawn.</text><text x="728" y="248">Closing words and closed work order:</text><text x="728" y="264">only when closed.</text></g>
+</svg></div>
+</div>
+
+<div class="row" style="margin-top:22px">
+<div class="frame desk"><h3>Needs attention, with Withdraw work request open <code>surface NeedsAttention · tasks RetryWorkRequest (one click) and WithdrawWorkRequest (drawer) · refusal WorkRequestNotFailed</code></h3>
+<svg viewBox="0 0 1040 330">
+  <rect width="1040" height="40" fill="#134e4a"/><text x="16" y="25" fill="#fff" font-weight="700">Strandvig</text>
+  <g font-size="13" fill="#99f6e4"><text x="120" y="25">Signals</text><text x="190" y="25">Work requests</text><text x="310" y="25" fill="#fff" text-decoration="underline">Needs attention (2)</text></g>
+  <text x="16" y="70" font-size="18" font-weight="700">Needs attention</text>
+  <g font-size="11.5">
+    <rect x="16" y="84" width="680" height="26" fill="#eef1f5"/>
+    <g font-weight="700"><text x="24" y="102">Tag</text><text x="128" y="102">Problem</text><text x="196" y="102">Asset</text><text x="270" y="102">Why</text><text x="480" y="102">Since</text></g>
+    <rect x="16" y="110" width="680" height="44" fill="#fff" stroke="#e2e8f0"/><text x="24" y="128" font-weight="700">KV2.K01.TT205</text><text x="128" y="128">HI</text><text x="196" y="128">10020551</text><text x="270" y="128">no answer from the ERP after three sends</text><text x="480" y="128">2026-12-05 11:05</text>
+    <rect x="575" y="116" width="52" height="24" rx="6" fill="#ccfbf1" stroke="#0f766e"/><text x="601" y="133" text-anchor="middle">Retry</text>
+    <rect x="632" y="116" width="60" height="24" rx="6" fill="#fff" stroke="#94a3b8"/><text x="662" y="133" text-anchor="middle" font-size="10.5">Withdraw…</text>
+    <text x="24" y="148" font-size="10.5" fill="#5b6478">reason code: none</text>
+    <rect x="16" y="154" width="680" height="44" fill="#f0fdfa" stroke="#0f766e"/><text x="24" y="172" font-weight="700">KV2.P03.VT301</text><text x="128" y="172">HIHI</text><text x="196" y="172">10023417</text><text x="270" y="172">declined by the ERP</text><text x="480" y="172">2026-12-04 07:12</text>
+    <text x="24" y="192" font-size="10.5" fill="#5b6478">reason code: ASSET-BLOCKED</text>
+    <rect x="16" y="198" width="680" height="34" fill="#fef3c7" stroke="#f59e0b"/><text x="24" y="219" font-weight="700">KV2.P03.TT302</text><text x="128" y="219" fill="#92400e">retrying… the row leaves when the request waits for the ERP again (send 1)</text>
+  </g>
+  <rect x="712" y="40" width="327" height="289" fill="#fff" stroke="#cbd5e1"/>
+  <text x="728" y="70" font-size="15" font-weight="700">Withdraw work request</text><text x="1018" y="70" font-size="14" fill="#5b6478">✕</text>
+  <g font-size="11.5"><text x="728" y="94" fill="#5b6478">Work request</text>
+    <rect x="728" y="100" width="296" height="28" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/><text x="738" y="119">KV2.P03.VT301 (from the row)</text>
+    <text x="728" y="146" fill="#5b6478">Reason</text>
+    <rect x="728" y="152" width="296" height="40" rx="6" fill="#fff" stroke="#cbd5e1"/><text x="738" y="176">Created the work order by hand in the ERP.</text>
+    <rect x="728" y="200" width="296" height="66" rx="6" fill="#fee2e2" stroke="#ef4444"/>
+    <text x="738" y="218" fill="#991b1b" font-weight="700">This work request is no longer failed or</text>
+    <text x="738" y="234" fill="#991b1b" font-weight="700">declined: someone retried or withdrew it,</text>
+    <text x="738" y="250" fill="#991b1b">or the ERP answered. The list shows its state now.</text></g>
+  <rect x="728" y="278" width="140" height="34" rx="8" fill="#ccfbf1" stroke="#0f766e"/><text x="798" y="300" font-size="13" font-weight="700" text-anchor="middle">Withdraw</text>
+  <text x="16" y="262" font-size="11" fill="#5b6478">Retry needs no input: one click, then the row turns amber. Withdraw asks for a reason. Two planners can act on one row, so the</text>
+  <text x="16" y="280" font-size="11" fill="#5b6478">refusal explains a row that moved on. After either task the row leaves this list; Work requests shows send 1, waiting, or withdrawn.</text>
+</svg></div>
+</div>
+
+<!-- ============================================================ TRACE ============================================================ -->
+<h2>Trace: wireframes to Tessera, Kairos screens and the brief</h2>
+<p class="note">"Board mockup" is the Kairos screen whose mockup <code>dsl/kairos/tools/mockups.mjs</code> drew into
+<code>model/assets/</code> and listed in <code>model/strandvig.kairos.assets.yml</code>; the board shows it on that screen's card.</p>
+<table>
+  <tr><th>Wireframe</th><th>Persona · device</th><th>Tessera surface or task</th><th>Board mockup (Kairos screen)</th><th>Brief screen</th><th>Decided by</th></tr>
+  <tr><td>Tags, tag opened</td><td>Mette · tablet</td><td>surface TagList (regions list, detail)</td><td>TagList</td><td>S1, S2</td><td>derived list-detail; proposals 1, 4, 11, 13</td></tr>
+  <tr><td>Tags to map + Map tag to asset</td><td>Mette · tablet</td><td>surface TagsToMap; task MapTagToAsset (drawer)</td><td>TagsToMap, MapTag</td><td>S3, S4</td><td>proposals 5, 6, 7, 14</td></tr>
+  <tr><td>Remove the mapping</td><td>Mette · tablet</td><td>task UnmapTag (drawer, launched from TagList)</td><td>UnmapTag</td><td>S5</td><td>proposals 5, 13, 14; afterSuccess derived</td></tr>
+  <tr><td>Parked signals</td><td>Mette · tablet</td><td>surface ParkedSignals; tasks RetryParkedSignal, DismissParkedSignal</td><td>ParkedSignals, RetrySignal, DismissSignal</td><td>S9 (parked part)</td><td>proposals 5, 6, 7, 14</td></tr>
+  <tr><td>Assets, asset opened</td><td>IT asset manager · desktop</td><td>surface AssetList; task MapTagToAsset hidden when decommissioned</td><td>AssetList</td><td>S6</td><td>proposals 3, 13; gap G1</td></tr>
+  <tr><td>Tags, Asset status tab</td><td>IT asset manager · desktop</td><td>surface TagList, region list-mapped-asset-status</td><td>TagList</td><td>S1 (decommissioned flag)</td><td>proposal 4; gap G3</td></tr>
+  <tr><td>Signals, alarm opened</td><td>Jonas · desktop</td><td>surface SignalList</td><td>SignalList</td><td>S7</td><td>proposals 2, 11, 13</td></tr>
+  <tr><td>Work requests, declined opened</td><td>Jonas · desktop</td><td>surface WorkRequestList</td><td>WorkRequestList</td><td>S8</td><td>proposals 11, 13</td></tr>
+  <tr><td>Needs attention + Withdraw</td><td>Jonas · desktop</td><td>surface NeedsAttention; tasks RetryWorkRequest, WithdrawWorkRequest</td><td>NeedsAttention, RetryRequest, WithdrawRequest</td><td>S9 (failed part)</td><td>proposals 5, 6, 7, 14</td></tr>
+</table>
+
+<h2>Gaps found while drawing (the models are unchanged)</h2>
+<table>
+  <tr><th>Gap</th><th>What the wireframe does now</th><th>Who decides</th></tr>
+  <tr><td>G1: no actor for the IT asset manager</td><td>Borrows the control engineer's screens; Map buttons drawn dashed.</td><td>CJ: "does the IT asset manager get an actor of their own" (emf-zh56e.14)</td></tr>
+  <tr><td>G2: screens shared by two roles in the brief (S6, S7, S9)</td><td>Mette has no Signals screen; Jonas has no Assets or Parked signals screen.</td><td>CJ: "do the OT engineer and the planner each get their own lists" (emf-zh56e.15)</td></tr>
+  <tr><td>G3: decommissioned flag cannot sit on the tag row</td><td>Second tab "Asset status" on Tags; the card shows the asset, not the tag.</td><td>Reverse after the factory's matched read (phase 5b decision)</td></tr>
+  <tr><td>Tags to map lists no task, but Map launches from its rows</td><td>The wireframe shows the Map drawer on Tags to map, as proposal 5 says.</td><td>Noted in TESSERA-REVIEW-phase-6.md</td></tr>
+</table>
+</main>
+</body>
+</html>

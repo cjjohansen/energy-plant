@@ -1,0 +1,2 @@
+# A local factory checkout, for the scripts that load yaml and ajv from it (see README.md).
+/factory/

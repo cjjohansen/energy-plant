@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:strandvig:contracts:ConditionMonitoring.FindingReported:v1",
+  "title": "ConditionMonitoring.FindingReported v1",
+  "description": "A vibration analyst reported a finding about the machine behind a tag.",
+  "x-kairos": {
+    "model": "strandvig.kairos.yml",
+    "context": "ConditionMonitoring",
+    "message": "FindingReported",
+    "version": 1,
+    "owner": "ot-condition-monitoring",
+    "publishedBy": "ConditionMonitoring (foreign)",
+    "receivedBy": [
+      "TakeInFinding"
+    ],
+    "compatibility": "FULL"
+  },
+  "type": "object",
+  "properties": {
+    "cmFindingId": {
+      "type": "string"
+    },
+    "tagName": {
+      "type": "string"
+    },
+    "diagnosisCode": {
+      "type": "string"
+    },
+    "diagnosis": {
+      "type": "string"
+    },
+    "severityZone": {
+      "type": "string"
+    },
+    "recommendation": {
+      "type": "string"
+    },
+    "analyst": {
+      "type": "string"
+    },
+    "reportedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "cmFindingId",
+    "tagName",
+    "diagnosisCode",
+    "diagnosis",
+    "severityZone",
+    "recommendation",
+    "analyst",
+    "reportedAt"
+  ],
+  "additionalProperties": true,
+  "examples": [
+    {
+      "cmFindingId": "CM-2026-0412",
+      "tagName": "KV2.P03.VT301",
+      "diagnosisCode": "BRG-OUTER-RACE",
+      "diagnosis": "Outer race defect on the drive-end motor bearing",
+      "severityZone": "C",
+      "recommendation": "Replace the drive-end bearing within four weeks.",
+      "analyst": "Lars Kjær",
+      "reportedAt": "2026-12-02T14:20:00Z"
+    }
+  ]
+}

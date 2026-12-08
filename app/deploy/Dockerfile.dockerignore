@@ -1,0 +1,13 @@
+# For deploy/Dockerfile only (BuildKit): the build context is the app/ folder of the energy-plant repo (emf-qq2tf).
+**/bin/
+**/obj/
+**/node_modules/
+web/dist/
+web/tsconfig.tsbuildinfo
+web-shots/
+tests/
+**/*.user
+proof-report.html
+# Never bake a local env file (VITE_TOKEN, secrets) into the image.
+**/.env
+**/.env.*

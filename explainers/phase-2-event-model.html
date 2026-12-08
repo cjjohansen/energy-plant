@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase 2: the event model (Strandvig Energi IT/OT)</title>
+<style>
+  :root { --ink:#1d2433; --soft:#5b6478; --line:#d9dee8; --bg:#f6f7fa; --card:#fff; --event:#ffb04d; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:linear-gradient(135deg,#0f172a,#134e4a); color:#fff; padding:40px 16px 32px; }
+  header .wrap, main { max-width:960px; margin:auto; }
+  header small { letter-spacing:.12em; text-transform:uppercase; opacity:.75; }
+  header h1 { margin:.2em 0 .3em; font-size:2rem; }
+  header a { color:#fff; }
+  main { padding:16px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px; margin:18px 0; overflow-x:auto; }
+  h2 { margin-top:0; font-size:1.3rem; }
+  .tldr { border-left:5px solid var(--event); background:#fff8eb; }
+  table { border-collapse:collapse; width:100%; font-size:.92rem; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#f1f4f9; }
+  code { background:#f1f4f9; padding:1px 5px; border-radius:4px; font-size:.9em; }
+  svg { width:100%; min-width:640px; height:auto; display:block; }
+  .legend span { display:inline-block; padding:1px 8px; border-radius:6px; margin-right:6px; font-size:.85rem; }
+  footer { text-align:center; color:var(--soft); font-size:.85rem; padding:24px; }
+
+  /* Phase navigation bar (course rule: previous, Phase N of M, next; top and bottom) */
+  nav.phases { background:#fff; border-bottom:1px solid #d9dee8; font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  nav.phases .wrap { max-width:960px; margin:auto; padding:10px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  nav.phases a { color:#1d4ed8; font-weight:600; text-decoration:none; }
+  nav.phases a:hover { text-decoration:underline; }
+  nav.phases .here { font-weight:700; color:#1d2433; }
+  nav.phases .muted { color:#8b93a5; }
+  nav.phases.bottom { border-top:1px solid #d9dee8; border-bottom:none; margin-top:24px; }
+  /* Board pictures: cut from the rendered board by scripts/board-cuts.mjs (explainers/board-cuts.json) */
+  figure.board { margin:14px 0; }
+  figure.board > a { display:block; overflow-x:auto; }
+  figure.board img { max-width:100%; border:1px solid #d9dee8; border-radius:8px; display:block; }
+  figure.board.narrow img { max-width:min(100%, 460px); }
+  figure.board figcaption { color:#5b6478; font-size:.88rem; margin-top:6px; }
+</style>
+</head>
+<body>
+<nav class="phases" aria-label="Course phases"><div class="wrap">
+  <a href="phase-1b-glossary.html">&larr; Phase 1b: the glossary</a>
+  <span class="here">Phase 2 of 9</span>
+  <a href="phase-3-review.html">Phase 3: the review &rarr;</a>
+</div></nav>
+<header><div class="wrap">
+  <small>Course run emf-zh56e · energy run-000001 · Phase 2 of 9</small>
+  <h1>The event model, explained for beginners</h1>
+  <p>We turned the brief into a Kairos event model: first the facts (events), then the slices that make them,
+  then a test with real plant data for every slice. <a href="../model/strandvig.board.html">Open the board</a>.</p>
+</div></header>
+<main>
+
+<section class="tldr">
+  <h2>In one sentence</h2>
+  <p>The model has <b>21 events</b> in two contexts of our own, <b>31 slices</b> and <b>114 tests</b>; every value
+  that crosses between OT and IT does so as a <b>published event</b> that a <b>translation</b> turns into our own fact.</p>
+</section>
+
+<section>
+  <h2>1. Events first</h2>
+  <p>An event is a fact in the past tense that the business wants to remember: <code>TagMappedToAsset</code>,
+  <code>AlarmReceived</code>, <code>WorkRequestOpened</code>. We wrote every field of every event before we drew a
+  single screen, with an example value from Søholm: tag <code>KV2.P03.VT301</code>, asset <code>10023417</code>,
+  alarm <code>HIHI</code> at 11.2 mm/s.</p>
+  <p class="legend"><span style="background:#ffb04d;border:1px solid #e8830c">event</span><span style="background:#fff07a;border:1px solid #cfae00">published event</span><span style="background:#8fd0f6;border:1px solid #2a8fd0">command</span><span style="background:#9fe0a6;border:1px solid #3aa650">view</span><span style="background:#e4e7ee;border:1px solid #8b93a5">processor</span><span style="background:#fff;border:1px solid #8b93a5">screen</span></p>
+  <p>Below is the real board, rendered from the model, not a drawing. Click a picture to see it full size, or
+  <a href="../model/strandvig.board.html">open the board</a> to move around in it and open any card. The whole board first,
+  then one picture per chapter. The board shows the model as it is now, after the fixes of phases 4 and 5, so it
+  holds a few more slices and tests than phase 2 had.</p>
+  <figure class="board"><a href="board-all.png"><img src="board-all.png" alt="The whole Strandvig board: three chapters, 32 slices, lanes for the actors, the processors, our own events and the published events of OT and IT"></a>
+    <figcaption>The whole board: chapters <i>Tags and assets</i>, <i>Signals from OT</i> and <i>Work requests and the ERP</i>, left to right.</figcaption></figure>
+  <figure class="board"><a href="board-ch1-tags-and-assets.png"><img src="board-ch1-tags-and-assets.png" alt="Board, chapter Tags and assets: TagConfigured and AssetRegistered come in, become OtTagKnown and ItAssetKnown; MapTagToAsset records TagMappedToAsset, which is published to Maintenance"></a>
+    <figcaption>Chapter 1, <i>Tags and assets</i>: OT publishes its tags, IT its assets (yellow, bottom lanes); we record our own facts (orange); Mette maps a tag to an asset.</figcaption></figure>
+  <figure class="board"><a href="board-ch2-signals-from-ot.png"><img src="board-ch2-signals-from-ot.png" alt="Board, chapter Signals from OT: AlarmRaised and FindingReported come in as AlarmReceived and FindingReceived; three automations join, park or open a work request"></a>
+    <figcaption>Chapter 2, <i>Signals from OT</i>: alarms and vibration findings come in and are joined, parked or turned into a work request.</figcaption></figure>
+  <figure class="board"><a href="board-ch3-work-requests.png"><img src="board-ch3-work-requests.png" alt="Board, chapter Work requests and the ERP: WorkOrderRequested is published to the ERP; the ERP's answers come back; timed automations send again and fail"></a>
+    <figcaption>Chapter 3, <i>Work requests and the ERP</i>: we publish <code>WorkOrderRequested</code>; the ERP's answers come back as published events of its own.</figcaption></figure>
+  <p><b>Yellow</b> cards are <b>published events</b> (the board calls them messages): the only things that cross a boundary.
+  <b>Orange</b> cards are our own facts. Notice that the tag mapping itself crosses from SignalMapping to Maintenance as a
+  published event too, so Maintenance keeps its own copy and never asks SignalMapping at run time.</p>
+</section>
+
+<section>
+  <h2>2. Five kinds of slice</h2>
+  <table>
+    <tr><th>kind</th><th>what it does</th><th>example here</th></tr>
+    <tr><td>translation</td><td>another system published something; we record our own fact</td><td>TakeInAlarm: <code>AlarmRaised</code> → <code>AlarmReceived</code></td></tr>
+    <tr><td>command</td><td>a person decides something on a screen</td><td>MapTagToAsset: Mette links <code>KV2.P03.VT301</code> to <code>10023417</code></td></tr>
+    <tr><td>query</td><td>a person looks at a list or a detail</td><td>WorkRequests: occurrences, sends, work order number</td></tr>
+    <tr><td>automation</td><td>the system works through a to-do list by itself</td><td>SendWorkRequestAgain: no answer after one hour</td></tr>
+    <tr><td>publication</td><td>we publish one of our facts for others</td><td>PublishWorkOrderRequested → the ERP</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>3. Deduplication: who handles a signal?</h2>
+  <p>Every alarm or finding lands on a to-do list. Three automations look at it, in a fixed order of priority.
+  Exactly one of them records a fact; the other two ignore the row.</p>
+  <svg viewBox="0 0 900 220" role="img" aria-label="Triage decision for a signal">
+    <defs><marker id="t" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#475569"/></marker></defs>
+    <g font-family="system-ui" font-size="12.5">
+      <rect x="10" y="85" width="150" height="50" rx="8" fill="#ffb04d" stroke="#e8830c"/><text x="85" y="106" text-anchor="middle">AlarmReceived</text><text x="85" y="123" text-anchor="middle">or FindingReceived</text>
+      <polygon points="270,110 330,70 390,110 330,150" fill="#e0f2fe" stroke="#0369a1"/><text x="330" y="106" text-anchor="middle">open request,</text><text x="330" y="121" text-anchor="middle">same problem?</text>
+      <polygon points="520,110 580,70 640,110 580,150" fill="#e0f2fe" stroke="#0369a1"/><text x="580" y="106" text-anchor="middle">tag has</text><text x="580" y="121" text-anchor="middle">an asset?</text>
+      <rect x="250" y="175" width="160" height="34" rx="6" fill="#ffb04d" stroke="#e8830c"/><text x="330" y="197" text-anchor="middle">SignalJoinedWorkRequest</text>
+      <rect x="700" y="20" width="180" height="34" rx="6" fill="#ffb04d" stroke="#e8830c"/><text x="790" y="42" text-anchor="middle">WorkRequestOpened</text>
+      <rect x="700" y="160" width="180" height="34" rx="6" fill="#ffb04d" stroke="#e8830c"/><text x="790" y="182" text-anchor="middle">SignalParked</text>
+      <g stroke="#475569" stroke-width="1.6" fill="none" marker-end="url(#t)">
+        <path d="M160 110 H268"/><path d="M330 150 V173"/><path d="M390 110 H518"/><path d="M640 100 C 670 60, 680 40, 698 37"/><path d="M640 120 C 670 160, 680 177, 698 177"/></g>
+      <text x="340" y="165" fill="#047857">yes</text><text x="440" y="103" fill="#b91c1c">no</text><text x="655" y="62" fill="#047857">yes</text><text x="655" y="165" fill="#b91c1c">no</text>
+    </g>
+  </svg>
+  <p>On the board, the first two steps are two automations side by side, each with its own to-do list and its own event.
+  The third, OpenWorkRequest, sits further along the chapter:</p>
+  <figure class="board narrow"><a href="board-signal-triage.png"><img src="board-signal-triage.png" alt="Board, chapter Signals from OT: the automations JoinOpenWorkRequest (to-do list SignalsToJoin, command JoinWorkRequest, event SignalJoinedWorkRequest) and ParkUnmappedSignal (to-do list SignalsToPark, command ParkSignal, event SignalParked)"></a>
+    <figcaption>JoinOpenWorkRequest and ParkUnmappedSignal, cut from the real board.</figcaption></figure>
+  <figure class="board narrow"><a href="board-open-work-request.png"><img src="board-open-work-request.png" alt="Board, chapter Signals from OT: the automation OpenWorkRequest with its to-do list, command and the event WorkRequestOpened"></a>
+    <figcaption>OpenWorkRequest, cut from the real board.</figcaption></figure>
+  <p>A chattering <code>HIHI</code> on pump 3 therefore gives one work request with <i>occurrences: 3</i>, not three work orders.
+  A broker that delivers the same message twice is stopped earlier: each translation ignores a SCADA event id it already took in.</p>
+</section>
+
+<section>
+  <h2>4. Retries without commands</h2>
+  <p>The service never calls the ERP. It publishes <code>WorkOrderRequested</code> and waits for the ERP to publish an
+  answer. If none comes within an hour, a timed automation records <code>WorkRequestSentAgain</code>, which publishes the
+  same request again (attempt 2). Then a third time. Then <code>WorkRequestFailed</code>, which puts it on the
+  planner's <b>Needs attention</b> list.</p>
+  <figure class="board"><a href="board-retries.png"><img src="board-retries.png" alt="Board, chapter Work requests and the ERP: the automations SendWorkRequestAgain, SendWorkRequestAThirdTime and FailUnansweredWorkRequest, each with a to-do list view, a timed processor, a command and the event WorkRequestSentAgain, WorkRequestSentAThirdTime or WorkRequestFailed"></a>
+    <figcaption>Cut from the real board (<a href="../model/strandvig.board.html">model/strandvig.board.html</a>): three automations in a row. Each has a to-do list (green), a processor that wakes up one hour after the last send (grey), a command (blue) and its event (orange).</figcaption></figure>
+</section>
+
+<section>
+  <h2>5. A test, read aloud</h2>
+  <p><b>OpensARequestForTheVibrationAlarmOnPump3.</b> <i>Given</i> Maintenance noted that tag <code>KV2.P03.VT301</code> belongs to
+  asset <code>10023417</code> (DH pump 3 motor, <code>KV2-FJV-P03-M</code>), and an alarm <code>HIHI</code> priority 1
+  <i>DH pump 3 vibration very high</i> came in at 06:42:10. <i>Then</i> a work request is opened for asset
+  <code>10023417</code> with that title and priority. A planner can read that and say "yes, that is right".</p>
+</section>
+
+<section>
+  <h2>6. What the checks said</h2>
+  <p>The Kairos validator: <b>0 errors, 0 warnings, 31 of 31 slices complete</b>. The software factory's own check
+  first refused 30 test shapes; 28 were fixed without changing what the tests mean. One remaining gap (a flag that
+  follows a second thing by its id) is the factory's to fix, not the model's.</p>
+</section>
+
+</main>
+<nav class="phases bottom" aria-label="Course phases"><div class="wrap">
+  <a href="phase-1b-glossary.html">&larr; Phase 1b: the glossary</a>
+  <span class="here">Phase 2 of 9</span>
+  <a href="phase-3-review.html">Phase 3: the review &rarr;</a>
+</div></nav>
+<footer>Model: workspaces/energy-examples/run-000001/model/strandvig.kairos.yml</footer>
+</body>
+</html>

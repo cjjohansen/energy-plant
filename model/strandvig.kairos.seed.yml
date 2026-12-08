@@ -1,0 +1,7 @@
+# Demo people of the Strandvig energy IT/OT model (ADR-0141): one sign-in per role, so the generated web's dev
+# picker offers them by name. Not part of the model. Phase 8 (emf-zh56e.11).
+seed: "0"
+people:
+  mette: { name: Mette Holm (control engineer), actor: ControlEngineer }
+  jonas: { name: Jonas Vestergaard (planner), actor: MaintenancePlanner }
+  sofie: { name: Sofie Lund (asset manager), actor: AssetManager }

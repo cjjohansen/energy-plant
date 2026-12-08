@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase 9: the flows end to end (Strandvig Energi IT/OT)</title>
+<style>
+  :root { --ink:#1d2433; --soft:#5b6478; --line:#d9dee8; --bg:#f6f7fa; --card:#fff;
+          --event:#ffb04d; --event-b:#e8830c; --pub:#fff07a; --pub-b:#cfae00; --cmd:#8fd0f6; --view:#9fe0a6; --proc:#e4e7ee; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:linear-gradient(135deg,#0f172a,#134e4a); color:#fff; padding:40px 16px 32px; }
+  header .wrap, main { max-width:920px; margin:auto; }
+  header small { letter-spacing:.12em; text-transform:uppercase; opacity:.75; }
+  header h1 { margin:.2em 0 .3em; font-size:2rem; }
+  header a { color:#fff; }
+  main { padding:16px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px; margin:18px 0; overflow-x:auto; }
+  h2 { margin-top:0; font-size:1.3rem; }
+  h3 { font-size:1.05rem; margin:18px 0 6px; }
+  .tldr { border-left:5px solid var(--event-b); background:#fff8eb; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; align-items:start; }
+  .card { border:1px solid var(--line); border-radius:10px; padding:14px; background:#fbfcfe; }
+  table { border-collapse:collapse; width:100%; font-size:.92rem; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#f1f4f9; }
+  td.ok { color:#166534; font-weight:600; } td.bad { color:#b91c1c; font-weight:600; }
+  p.bad { border-left:5px solid #b91c1c; background:#fef2f2; padding:10px 12px; border-radius:6px; }
+  code { background:#f1f4f9; padding:1px 5px; border-radius:4px; font-size:.9em; }
+  pre { background:#0f172a; color:#e2e8f0; padding:12px 14px; border-radius:8px; font-size:.85rem; overflow-x:auto; }
+  figure { margin:12px 0; }
+  figure img { width:100%; border:1px solid var(--line); border-radius:8px; display:block; background:#fff; }
+  figure.phone img { max-width:300px; }
+  figure.tablet img { max-width:420px; }
+  figcaption { color:var(--soft); font-size:.88rem; margin-top:6px; }
+  .chip { display:inline-block; padding:0 8px; border-radius:6px; border:1px solid; font-size:.85rem; }
+  .chip.view { background:var(--view); border-color:#4caf50; }
+  .chip.event { background:var(--event); border-color:var(--event-b); }
+  .chip.pub { background:var(--pub); border-color:var(--pub-b); }
+  .chip.cmd { background:var(--cmd); border-color:#3b9fd8; }
+  .chip.proc { background:var(--proc); border-color:#9aa3b5; }
+  .chip.screen { background:#fff; border-color:#1d2433; }
+  footer { text-align:center; color:var(--soft); font-size:.85rem; padding:24px; }
+
+  /* Phase navigation bar (course rule: previous, Phase N of M, next; top and bottom) */
+  nav.phases { background:#fff; border-bottom:1px solid #d9dee8; font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  nav.phases .wrap { max-width:960px; margin:auto; padding:10px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  nav.phases a { color:#1d4ed8; font-weight:600; text-decoration:none; }
+  nav.phases a:hover { text-decoration:underline; }
+  nav.phases .here { font-weight:700; color:#1d2433; }
+  nav.phases .muted { color:#8b93a5; }
+  nav.phases.bottom { border-top:1px solid #d9dee8; border-bottom:none; margin-top:24px; }
+
+  /* Board pictures: cut from the rendered board by scripts/board-cuts.mjs (explainers/board-cuts.json) */
+  figure.board { margin:14px 0; }
+  figure.board > a { display:block; overflow-x:auto; }
+  figure.board img { max-width:100%; border:1px solid #d9dee8; border-radius:8px; display:block; }
+  figure.board figcaption { color:#5b6478; font-size:.88rem; margin-top:6px; }
+</style>
+</head>
+<body>
+<nav class="phases" aria-label="Course phases"><div class="wrap">
+  <a href="phase-8c-nicegui.html">&larr; Phase 8c: a NiceGUI front end</a>
+  <span class="here">Phase 9 of 9</span>
+  <span class="muted">This is the last phase &rarr;</span>
+</div></nav>
+
+<header><div class="wrap">
+  <small>Course run emf-zh56e · energy run-000001 · Phase 9 of 9</small>
+  <h1>The flows end to end, explained for beginners</h1>
+  <p>Phase 8 photographed every screen. Phase 9 uses the app: the ERP, the historian, SCADA and condition monitoring send
+  their messages, and Mette, Jonas and Sofie click through the web. A script does each step and writes down if the app
+  did what the model says.</p>
+  <p style="margin-top:12px"><a href="../flows/PHASE-9-FLOWS.md">Open the step list with every result →</a> &nbsp;
+  <a href="../model/strandvig.board.html">Open the event-model board →</a></p>
+</div></header>
+<main>
+
+<section class="tldr">
+  <h2>In one sentence</h2>
+  <p>We ran <b>50 steps</b> through four flows against the live app; <b>46 passed</b>, and the <b>4 failures</b> come from
+  <b>3 causes</b>: two scenarios the model does not have yet, and published events that never leave the app.</p>
+  <p><b>Who made what.</b> There are two kinds of implementation in the app under test. The factory generated most of it
+  deterministically from templates: endpoints, message listeners, event store wiring, views, the web and every test. An
+  LLM agent wrote each slice's decider (the rules), and the model's given/when/then scenarios, run as the generated
+  tests, decided whether each one was accepted. Before this phase all 199 scenarios passed again (backend
+  <code>verify --test</code>: 477 of 477 tests). Phase 9 asks a different question: does the whole thing work when real
+  messages and real clicks come in, in an order no single scenario plays? An LLM agent wrote the flow script
+  (<code>flows/phase-9-flows.mjs</code>); it changes no app file.</p>
+</section>
+
+<section>
+  <h2>1. What "end to end" means here</h2>
+  <p>A scenario tests one slice: given some <span class="chip event">events</span>, when one
+  <span class="chip cmd">command</span> comes, then this event or this refusal. A flow goes through many slices in a
+  row, the way a morning at the plant does. Data comes in the two ways it comes in production:</p>
+  <div class="grid">
+    <div class="card"><b>The other systems publish <span class="chip pub">messages</span></b> on RabbitMQ, on the exchanges
+    of <code>strandvig.kairos.bindings.yml</code>: the ERP registers assets and answers work requests, the historian
+    configures tags, SCADA raises alarms and reports a return to normal, condition monitoring reports a finding.</div>
+    <div class="card"><b>The people act in the web</b> (a robot browser, Playwright, clicks the same buttons a person
+    would) or send <span class="chip cmd">commands</span> to the API with their sign-in. Each web step leaves a
+    screenshot.</div>
+    <div class="card"><b>The script then reads the <span class="chip view">views</span></b> as each person and compares
+    them with what the model says must happen. Pass or fail goes into <code>flows/results.json</code> and the step
+    list.</div>
+  </div>
+  <p><b>One shortcut.</b> The <span class="chip proc">automations</span> that send a work request again wait one hour
+  for the ERP. Nobody waits three hours in a test, so the script moves the due time of that one wake-up to "now". The
+  app's own code then runs exactly as it would after the hour.</p>
+</section>
+
+<section>
+  <h2>2. Flow A: tags and assets</h2>
+  <figure class="board"><a href="../model/strandvig.board.html"><img src="board-ch1-tags-and-assets.png" alt="Board, chapter Tags and assets: the screens of the control engineer and the asset manager, the command MapTagToAsset, the events and the Tags views"></a>
+    <figcaption>The real board, chapter "Tags and assets". Click to open the full board.</figcaption></figure>
+  <p>Mette maps a vibration tag to the pump 3 motor in the drawer, tries an asset of another plant (refused, with the
+  reason in words), removes a mapping and lands on "Tags to map". The ERP then takes the old pump 2 motor out of
+  service, and Sofie removes the link of its tag.</p>
+  <div class="grid">
+    <figure><img src="../flows/shots/02-mette-map-drawer.png" alt="Map tag to asset drawer: tag KV2.P03.VT301, asset 10023417, a note, the Map button">
+      <figcaption>Step A2, pass: Mette maps KV2.P03.VT301 to asset 10023417.</figcaption></figure>
+    <figure><img src="../flows/shots/03-mette-map-refused-other-plant.png" alt="The drawer shows the refusal: the tag and the asset belong to different plants">
+      <figcaption>Step A4, pass: an asset of another plant is refused, in Mette's words, not as an error code.</figcaption></figure>
+  </div>
+  <figure class="board"><a href="../model/strandvig.board.html"><img src="phase-5-board-unmap-decommissioned.png" alt="Board slices TakeInAssetDecommissioning and UnmapTagOfDecommissionedAsset"></a>
+    <figcaption>The two slices of Sofie's task: the ERP's message that an asset is out of service, and her removal of the link.</figcaption></figure>
+  <div class="grid">
+    <figure><img src="../flows/shots/05-sofie-tags.png" alt="Sofie's Tags list with an Unmap button on each mapped tag">
+      <figcaption>Step A12: Sofie's Tags list. Tessera offers Unmap on every mapped tag (CJ accepted this); the server
+      refuses a tag whose asset is still in service (step A14, pass).</figcaption></figure>
+    <figure><img src="../flows/shots/06-sofie-after-unmap.png" alt="Sofie's Tags list after the removal: KV2.P02.VT201 no longer mapped">
+      <figcaption>Step A13, pass: KV2.P02.VT201 is no longer linked; the change list names the removal and Sofie's reason.</figcaption></figure>
+  </div>
+  <p class="bad"><b>Failure (A7).</b> After Mette removes the mapping of KV2.T01.PT101, she cannot map it back to the
+  same asset: the app answers "The tag is already mapped to this asset". The decider of this slice only knows the
+  events its scenarios give it, and no scenario gives an unmap. So it still sees the old link. The fix belongs in the
+  model: one more scenario, "map a tag again after an unmap" (bead emf-4217f).</p>
+</section>
+
+<section>
+  <h2>3. Flow B: from alarm to work request</h2>
+  <figure class="board"><a href="../model/strandvig.board.html"><img src="board-open-work-request.png" alt="Board slice OpenWorkRequest"></a>
+    <figcaption>OpenWorkRequest: a signal on a mapped tag with no open request opens one.</figcaption></figure>
+  <figure class="board"><a href="../model/strandvig.board.html"><img src="board-retries.png" alt="Board slices SendWorkRequestAgain and FailUnansweredWorkRequest"></a>
+    <figcaption>Send again after one hour, a third time after two, give up after three.</figcaption></figure>
+  <p>SCADA raises a vibration alarm on pump 3: a work request opens. The same alarm comes again: it joins the open
+  request (2 occurrences, still one request). The ERP does not answer: the request is sent a second and a third time,
+  then marked "no answer from the ERP" and moved to Jonas's Needs attention. Jonas retries it (back to attempt 1); the
+  ERP creates a work order and later closes it. A second request fails and Jonas withdraws it with a reason; a third
+  is declined by the ERP and shows on Needs attention with the ERP's reason.</p>
+  <div class="grid">
+    <figure><img src="../flows/shots/09-jonas-needs-attention-failed.png" alt="Needs attention: one failed work request, no answer from the ERP after three sends">
+      <figcaption>Step B7, pass: the failed request on Jonas's Needs attention.</figcaption></figure>
+    <figure><img src="../flows/shots/10-confirm-retry-KV2.P03.VT301.png" alt="The Retry confirmation dialog for the failed work request">
+      <figcaption>Step B9, pass: Retry asks once, then sends; the request waits for the ERP again, attempt 1.</figcaption></figure>
+    <figure><img src="../flows/shots/11-jonas-withdraw-drawer.png" alt="Withdraw work request drawer with a reason">
+      <figcaption>Step B17, pass: Jonas withdraws a failed request; the reason is required.</figcaption></figure>
+    <figure><img src="../flows/shots/12-jonas-needs-attention-declined.png" alt="Needs attention with the declined request and the ERP reason code">
+      <figcaption>Step B19, pass: a request the ERP declined, with Retry and Withdraw.</figcaption></figure>
+  </div>
+  <figure class="board"><a href="../model/strandvig.board.html"><img src="board-withdraw-work-request.png" alt="Board slices NoteWorkOrderDeclined and WithdrawWorkRequest"></a>
+    <figcaption>The decline from the ERP and the planner's withdraw.</figcaption></figure>
+  <p class="bad"><b>Failure (B2 and A15).</b> The model says "the ERP learns of each work request as a published event
+  on the broker", and the bindings file names the exchange <code>dmz.maintenance.requests</code>. On the live broker
+  that exchange does not exist: the app never sends WorkOrderRequested, and it sends TagMapped and TagMappingRemoved
+  only inside itself. The factory has no way yet to send a <span class="chip pub">published event</span> out to a
+  broker exchange. So in this demo the work requests reach nobody outside the app (bead emf-zi8b0).</p>
+</section>
+
+<section>
+  <h2>4. Flow C: an alarm returns to normal</h2>
+  <figure class="board"><a href="../model/strandvig.board.html"><img src="phase-5-board-return-to-normal.png" alt="Board slice TakeInAlarmReturnToNormal"></a>
+    <figcaption>TakeInAlarmReturnToNormal: the return is recorded as information.</figcaption></figure>
+  <p>SCADA reports that the first pump 3 alarm is back to normal. The signal and its request now show when and at which
+  value, and nothing else changes: status, attempt and occurrences stay the same, and the sends go on (step C1, pass).
+  CJ decided this (card emf-zh56e.22): a value back under its limit does not mean the bearing is repaired. A return to
+  normal for an alarm the app never saw changes nothing (C2, pass).</p>
+  <figure><img src="../flows/shots/07-jonas-work-requests-returned-to-normal.png" alt="Work requests with the request still waiting for the ERP">
+    <figcaption>Step C3, pass: the request still waits for the ERP. The "returned to normal" time is on the row, but at
+    desktop width its column is past the right edge of the table (known: emf-xb3pi).</figcaption></figure>
+</section>
+
+<section>
+  <h2>5. Flow D: parked signals</h2>
+  <figure class="board"><a href="../model/strandvig.board.html"><img src="board-signal-triage.png" alt="Board slices JoinOpenWorkRequest and ParkUnmappedSignal"></a>
+    <figcaption>Triage: a signal joins an open request, or is parked when its tag has no asset.</figcaption></figure>
+  <p>An alarm on a spare input with no asset is parked; Mette dismisses it with a reason. An alarm on the boiler flue
+  gas tag is parked; Mette maps the tag and retries: it opens a work request. An alarm on the pump 2 tag (Sofie removed
+  its link) is parked; Mette maps it to the new motor and Jonas retries it from his Needs attention: it opens a request
+  for the new motor.</p>
+  <div class="grid">
+    <figure><img src="../flows/shots/13-mette-dismiss-drawer.png" alt="Dismiss signal drawer with a reason">
+      <figcaption>Step D2, pass: Mette dismisses the spare input alarm.</figcaption></figure>
+    <figure><img src="../flows/shots/18-jonas-needs-attention-parked.png" alt="Jonas's Needs attention with the parked pump 2 signal and a Retry button">
+      <figcaption>Step D8, pass: Jonas retries the parked pump 2 alarm after Mette mapped the tag.</figcaption></figure>
+  </div>
+  <figure class="board"><a href="../model/strandvig.board.html"><img src="phase-5-board-planner-retry.png" alt="Board slices NeedsAttention and RetryParkedSignalAsPlanner"></a>
+    <figcaption>The planner's retry of a parked signal.</figcaption></figure>
+  <p class="bad"><b>Failure (D4).</b> Mette retries a parked alarm before its tag has an asset. It should be parked
+  again. Instead it stays "waiting for triage" and is on no list. The screen even says "every signal found its asset",
+  which is not true (screenshot below). Same shape as A7: the parking decider knows only the events its scenarios
+  give, and no scenario gives a retry, so it thinks the signal is still parked and does nothing. Fix in the model: one
+  more scenario (bead emf-aew5l).</p>
+  <figure><img src="../flows/shots/15-mette-parked-after-early-retry.png" alt="Parked signals is empty although one signal waits for triage">
+    <figcaption>Step D4, fail: the retried alarm is lost from view.</figcaption></figure>
+</section>
+
+<section>
+  <h2>6. What the flows taught us</h2>
+  <table>
+    <tr><th>flow</th><th>steps</th><th>pass</th><th>fail</th><th>cause</th></tr>
+    <tr><td>Setup</td><td>1</td><td class="ok">1</td><td>0</td><td></td></tr>
+    <tr><td>A. Tags and assets</td><td>15</td><td class="ok">13</td><td class="bad">2</td><td>map again after an unmap (emf-4217f); no message to the DMZ (emf-zi8b0)</td></tr>
+    <tr><td>B. Alarm to work request</td><td>20</td><td class="ok">19</td><td class="bad">1</td><td>no WorkOrderRequested on the broker (emf-zi8b0)</td></tr>
+    <tr><td>C. Return to normal</td><td>3</td><td class="ok">3</td><td>0</td><td></td></tr>
+    <tr><td>D. Parked signals</td><td>11</td><td class="ok">10</td><td class="bad">1</td><td>retry before the tag has an asset (emf-aew5l)</td></tr>
+  </table>
+  <p>Two of the three causes have one shape: <b>a decider can only react to events that its scenarios show it</b>. A
+  slice passes all its scenarios and still fails in a flow when an event from another slice arrives first (an unmap,
+  a retry). The cure is in the model, not in the code: each command or automation needs a scenario for each event
+  that can end what it remembers. The third cause sits at the edge of the system: the app keeps its
+  <span class="chip pub">published events</span> to itself, so the ERP side of the story stays empty.</p>
+  <p>Every role check held: the planner cannot map, and the control engineer cannot retry or withdraw a work request or
+  use the planner's retry (403 each time).</p>
+</section>
+
+<section>
+  <h2>Words</h2>
+  <table>
+    <tr><th>word</th><th>meaning</th></tr>
+    <tr><td>flow</td><td>a run through many slices in a row, the way it happens at the plant</td></tr>
+    <tr><td>end to end</td><td>from a message on the broker or a click in the web, through the app, to what a person sees</td></tr>
+    <tr><td>Playwright</td><td>a robot browser that clicks and types like a person and takes screenshots</td></tr>
+    <tr><td>wake-up</td><td>a message the app schedules for later, here one hour after a send</td></tr>
+    <tr><td>triage</td><td>the automations that decide what a new signal becomes: parked, joined or a new work request</td></tr>
+    <tr><td>published event</td><td>an event the app tells other systems about, through the broker</td></tr>
+  </table>
+</section>
+
+</main>
+<nav class="phases bottom" aria-label="Course phases"><div class="wrap">
+  <a href="phase-8c-nicegui.html">&larr; Phase 8c: a NiceGUI front end</a>
+  <span class="here">Phase 9 of 9</span>
+  <span class="muted">This is the last phase &rarr;</span>
+</div></nav>
+<footer>Strandvig Energi IT/OT course run · phase 9 · bead emf-zh56e.12</footer>
+</body>
+</html>

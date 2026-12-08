@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase 8c: a NiceGUI front end (Strandvig Energi IT/OT)</title>
+<style>
+  :root { --ink:#1d2433; --soft:#5b6478; --line:#d9dee8; --bg:#f6f7fa; --card:#fff;
+          --event:#ffb04d; --event-b:#e8830c; --pub:#fff07a; --pub-b:#cfae00; --cmd:#8fd0f6; --view:#9fe0a6; --proc:#e4e7ee; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:linear-gradient(135deg,#0f172a,#134e4a); color:#fff; padding:40px 16px 32px; }
+  header .wrap, main { max-width:920px; margin:auto; }
+  header small { letter-spacing:.12em; text-transform:uppercase; opacity:.75; }
+  header h1 { margin:.2em 0 .3em; font-size:2rem; }
+  header a { color:#fff; }
+  main { padding:16px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px; margin:18px 0; overflow-x:auto; }
+  h2 { margin-top:0; font-size:1.3rem; }
+  .tldr { border-left:5px solid var(--event-b); background:#fff8eb; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+  .card { border:1px solid var(--line); border-radius:10px; padding:14px; background:#fbfcfe; }
+  table { border-collapse:collapse; width:100%; font-size:.92rem; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#f1f4f9; }
+  code { background:#f1f4f9; padding:1px 5px; border-radius:4px; font-size:.9em; }
+  pre { background:#0f172a; color:#e2e8f0; padding:12px 14px; border-radius:8px; font-size:.85rem; overflow-x:auto; }
+  svg { width:100%; min-width:600px; height:auto; display:block; }
+  figure { margin:12px 0; }
+  figure img { width:100%; border:1px solid var(--line); border-radius:8px; display:block; }
+  figcaption { color:var(--soft); font-size:.88rem; margin-top:6px; }
+  .chip { display:inline-block; padding:0 8px; border-radius:6px; border:1px solid; font-size:.85rem; }
+  .chip.view { background:var(--view); border-color:#4caf50; }
+  .chip.event { background:var(--event); border-color:var(--event-b); }
+  .chip.cmd { background:var(--cmd); border-color:#3b9fd8; }
+  footer { text-align:center; color:var(--soft); font-size:.85rem; padding:24px; }
+
+  /* Phase navigation bar (course rule: previous, Phase N of M, next; top and bottom) */
+  nav.phases { background:#fff; border-bottom:1px solid #d9dee8; font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  nav.phases .wrap { max-width:960px; margin:auto; padding:10px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  nav.phases a { color:#1d4ed8; font-weight:600; text-decoration:none; }
+  nav.phases a:hover { text-decoration:underline; }
+  nav.phases .here { font-weight:700; color:#1d2433; }
+  nav.phases .muted { color:#8b93a5; }
+  nav.phases.bottom { border-top:1px solid #d9dee8; border-bottom:none; margin-top:24px; }
+  /* Board pictures: cut from the rendered board by scripts/board-cuts.mjs (explainers/board-cuts.json) */
+  figure.board { margin:14px 0; }
+  figure.board > a { display:block; overflow-x:auto; }
+  figure.board img { max-width:100%; border:1px solid #d9dee8; border-radius:8px; display:block; }
+  figure.board.narrow img { max-width:min(100%, 460px); }
+  figure.board figcaption { color:#5b6478; font-size:.88rem; margin-top:6px; }
+</style>
+</head>
+<body>
+<nav class="phases" aria-label="Course phases"><div class="wrap">
+  <a href="phase-8b-python-read-side.html">&larr; Phase 8b: a Python read side</a>
+  <span class="here">Phase 8c of 9</span>
+  <a href="phase-9-flows.html">Phase 9: the flows end to end &rarr;</a>
+</div></nav>
+
+<header><div class="wrap">
+  <small>Course run emf-zh56e · energy run-000001 · Phase 8c of 9</small>
+  <h1>A NiceGUI front end, explained for beginners</h1>
+  <p>Phase 8 built the screens in React. Phase 8b added a Python service that reads the views. Phase 8c builds the
+  screens again in the customer's own stack: Python and NiceGUI. It reads through the Python read side and sends
+  every command to the C# app.</p>
+  <p style="margin-top:12px"><a href="../python-nicegui/README.md">Open the NiceGUI project README →</a> &nbsp;
+  <a href="../model/strandvig.board.html">Open the event-model board →</a></p>
+</div></header>
+<main>
+
+<section class="tldr">
+  <h2>In one sentence</h2>
+  <p>We built <b>25 screens for three people</b> (Mette, Jonas and Sofie) in about 2000 lines of Python. The app draws
+  every screen from the Tessera file, so the words, the buttons, the error texts and the show/hide rules are the ones
+  CJ accepted for the React web. Jonas starts on a <b>plant overview</b> with a map, the asset tree, KPI tiles and the
+  alarm overview, and a click on an asset opens its <b>asset page</b> with 24-hour trends and a timeline. The look
+  is the look of the Lovable prototype, read from one theme file. <b>70 tests</b> run the pages on NiceGUI's
+  simulated user in about 13 seconds, with no browser.</p>
+  <p><b>Who made what.</b> The factory generated the C# app deterministically from templates: endpoints, listeners,
+  views and tests. An LLM agent wrote the deciders; the model's given/when/then tests decide whether that code is
+  accepted. An LLM agent also wrote the Python read side (phase 8b) and this NiceGUI app. That work is stochastic but
+  controlled: the page tests, and two tests that hold every route the app calls to the committed OpenAPI contracts,
+  decide whether it is accepted.</p>
+</section>
+
+<section>
+  <h2>1. Three programs, one job each</h2>
+  <p>NiceGUI runs the page code in <b>Python on the server</b>. The browser only draws Vue/Quasar elements and sends
+  clicks back over a websocket. So the app calls the other two programs from Python: there is no CORS setup, and the
+  token never goes to the browser.</p>
+  <svg viewBox="0 0 900 250" role="img" aria-label="The browser talks to the NiceGUI server over a websocket; the NiceGUI server reads from the Python read side and sends commands to the C# app">
+    <g font-family="system-ui" font-size="13" text-anchor="middle">
+      <rect x="20" y="95" width="150" height="60" rx="10" fill="#fff" stroke="#1d2433" stroke-width="1.5"/>
+      <text x="95" y="121">Browser</text><text x="95" y="139" font-size="11" fill="#5b6478">draws, sends clicks</text>
+      <rect x="260" y="85" width="200" height="80" rx="10" fill="#134e4a" stroke="#134e4a"/>
+      <text x="360" y="115" fill="#fff">NiceGUI app (Python)</text>
+      <text x="360" y="135" font-size="11" fill="#cbe7e1">port 8080: screens from</text>
+      <text x="360" y="150" font-size="11" fill="#cbe7e1">strandvig.tessera.yml</text>
+      <rect x="600" y="20" width="230" height="70" rx="10" fill="#9fe0a6" stroke="#4caf50" stroke-width="1.5"/>
+      <text x="715" y="48">Python read side (FastAPI)</text><text x="715" y="68" font-size="11">port 5090: GET the views</text>
+      <rect x="600" y="160" width="230" height="70" rx="10" fill="#8fd0f6" stroke="#3b9fd8" stroke-width="1.5"/>
+      <text x="715" y="188">C# app (Wolverine)</text><text x="715" y="208" font-size="11">port 5080: POST the commands</text>
+      <g stroke="#1d2433" stroke-width="1.5" fill="none" marker-end="url(#a)">
+        <line x1="170" y1="125" x2="256" y2="125"/>
+        <line x1="460" y1="110" x2="596" y2="60"/>
+        <line x1="460" y1="140" x2="596" y2="190"/>
+      </g>
+      <text x="213" y="115" font-size="11" fill="#5b6478">websocket</text>
+      <text x="520" y="70" font-size="11" fill="#5b6478">reads (httpx)</text>
+      <text x="520" y="190" font-size="11" fill="#5b6478">writes (httpx)</text>
+    </g>
+    <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2433"/></marker></defs>
+  </svg>
+  <p>The colours are the board's: the read side serves <span class="chip view">views</span>, the C# app takes
+  <span class="chip cmd">commands</span> and stores <span class="chip event">events</span>. The C# app decides every
+  command; the NiceGUI app only sends it and shows the answer.</p>
+  <p><b>Why a separate app, not mounted in the read side.</b> NiceGUI 4.1 needs FastAPI 0.143 or newer. The read side
+  pins FastAPI 0.115.6, and its tests hold it to the C# contract. A separate app leaves the read side as it is, and it
+  is the shape the customer runs: a UI service that calls an API.</p>
+</section>
+
+<section>
+  <h2>2. The screens and buttons on the board</h2>
+  <p>Each screen shows the <span class="chip view">views</span> of one query slice. Each button sends the
+  <span class="chip cmd">command</span> of one command slice. The pictures below are cut from the real board
+  (<a href="../model/strandvig.board.html">model/strandvig.board.html</a>); click one to open the full board.</p>
+  <figure class="board"><a href="../model/strandvig.board.html"><img src="board-ch1-tags-and-assets.png" alt="Board, chapter Tags and assets: the screens of the tags and assets, the commands MapTagToAsset, UnmapTag and UnmapTagOfDecommissionedAsset, their events, and the views Tags, TagDetail, TagsWithoutAsset and Assets"></a>
+    <figcaption>Chapter "Tags and assets": the Tags, Tags to map and Assets screens, and the buttons Map tag to asset
+    and Remove the mapping.</figcaption></figure>
+  <figure class="board narrow"><a href="../model/strandvig.board.html"><img src="board-dismiss-parked-signal.png" alt="Board, chapter Signals from OT: the command slice DismissParkedSignal: screen, command DismissParkedSignal and event SignalDismissed"></a>
+    <figcaption>Dismiss signal on the Parked signals screen: the command DismissParkedSignal records SignalDismissed.</figcaption></figure>
+  <figure class="board"><a href="../model/strandvig.board.html"><img src="board-withdraw-work-request.png" alt="Board, chapter Work requests and the ERP: NeedsAttention lists FailedWorkRequests; RetryWorkRequest records WorkRequestRetried; WithdrawWorkRequest records WorkRequestWithdrawn"></a>
+    <figcaption>Retry and Withdraw work request on the Needs attention screen of Jonas.</figcaption></figure>
+  <figure class="board"><a href="../model/strandvig.board.html"><img src="phase-5-board-planner-retry.png" alt="Board cut: the query slice NeedsAttention with the views FailedWorkRequests and ParkedSignalsForPlanner, and the command slice RetryParkedSignalAsPlanner that records SignalRetriedByPlanner"></a>
+    <figcaption>Retry signal for the planner: the second list on Needs attention.</figcaption></figure>
+</section>
+
+<section>
+  <h2>3. The app, screen by screen</h2>
+  <p>These are real screenshots of the app against the running demo (C# app, read side and Postgres with the demo
+  data). The rich screens come first (section 3b has the rules behind them).</p>
+  <figure><img src="phase-8c-plant-overview.png" alt="The plant overview of Jonas: four KPI tiles (open work requests 3, closed work requests 1, assets in alarm 2, active alarms 4), an OpenStreetMap map of the Søholm plant with red, amber and grey asset pins and a dashed plant pin, the asset tree by functional location with red and amber dots, and the alarm overview: one LOLO alarm, two HI warnings, one advisory and two alarms that returned to normal">
+    <figcaption>The plant overview, Jonas's home. KPI tiles; one Leaflet map with OpenStreetMap tiles: the assets as
+    pins in the ISA-101 colour of their alarm status (red open alarm, amber open work request, grey normal) and the
+    plants as dashed squares; the asset tree by functional location, with the same status dots; the alarm overview:
+    active alarms by severity, and the alarms that returned to normal as information. A click on a pin, a tree node
+    or an alarm opens the asset page.</figcaption></figure>
+  <figure><img src="phase-8c-asset-page.png" alt="The asset page of DH pump 3 motor: header with the asset number, functional location, 2 active alarms, 2 open work requests and the status open alarm; two 24 hour trend charts (bearing vibration with HI 7.1 and HIHI 9 lines, winding temperature with HI 110 and HIHI 125 lines); the open work requests; and the timeline of work requests, signals and mapping changes, newest first">
+    <figcaption>The asset page (DH pump 3 motor). The header and its alarm status; a 24-hour ECharts trend per tag of
+    the asset, with the HI and HIHI limits as dashed amber and red lines; the open work requests; and one timeline of
+    everything that happened to the asset, newest first: work requests, signals and mapping changes.</figcaption></figure>
+  <figure><img src="phase-8c-trends.png" alt="The Tag trends screen of Jonas: the tag series table and one 24 hour trend card per tag, each with its limit lines">
+    <figcaption>Tag trends (Jonas): the series table, then one trend card per tag. The latest value turns amber or
+    red when it passes a limit.</figcaption></figure>
+  <figure><img src="phase-8c-mette-asset-alarms.png" alt="The Asset alarms screen of Mette: the map with coloured asset pins over the table, where the alarm status column has the same coloured dots">
+    <figcaption>Asset alarms (Mette): her own copy of the alarm map. The map sits over the table; the status column
+    has the same dots. An asset number opens her asset page.</figcaption></figure>
+  <figure><img src="phase-8c-sofie-asset-tree.png" alt="The Asset tree screen of Sofie: the functional location tree of all four plants over the asset table; the old and the new DH pump 2 motor both sit at KV2-FJV-P02-M">
+    <figcaption>Asset tree (Sofie): the functional locations of every plant. The replaced motor and its successor
+    sit at the same place, KV2-FJV-P02-M.</figcaption></figure>
+  <figure><img src="phase-8c-people.png" alt="The start page: three cards, Mette Holm, Jonas Vestergaard and Sofie Lund, each with a button to open their home screen">
+    <figcaption>The start page: pick a person. The person picker in the sidebar switches person on every screen.</figcaption></figure>
+  <figure><img src="phase-8c-tags.png" alt="The Tags screen of Mette: a table of eight tags with the button Map tag to asset on every row and Remove the mapping only on mapped tags, and the Mapped asset status list">
+    <figcaption>The Tags screen of Mette. <b>Remove the mapping</b> shows only on a mapped tag: the Tessera rule
+    <code>show: slice:UnmapTag: view:Tags.field:mapped</code>.</figcaption></figure>
+  <figure><img src="phase-8c-tag-detail.png" alt="The tag detail drawer for KV2.P02.VT201: mapped no, the asset, who mapped it and when, and the out of service unmap reason">
+    <figcaption>A click on a tag name opens its detail in a drawer, with the on-demand fields too. The unmap reason
+    shows only while the tag is not mapped.</figcaption></figure>
+  <figure><img src="phase-8c-unmap-form.png" alt="The Remove the mapping form in the drawer: the tag name and a Reason box">
+    <figcaption>Remove the mapping opens a form in the drawer (<code>presentation: drawer</code>). The row gives the
+    tag; Mette types only the reason.</figcaption></figure>
+  <figure><img src="phase-8c-refused.png" alt="Map tag to asset with the asset the tag already has: a notification says The tag is already mapped to this asset. Nothing changed.">
+    <figcaption>A refusal from the C# app: the problem title <code>AlreadyMappedToThisAsset</code> becomes the
+    Tessera recovery words "The tag is already mapped to this asset. Nothing changed." The C# app recorded
+    nothing. (This screenshot shows the earlier look, before the theme: taking it again would send a command to the
+    demo.)</figcaption></figure>
+  <figure><img src="phase-8c-parked-signals.png" alt="The Parked signals screen of Mette with one parked alarm and the buttons Retry signal and Dismiss signal">
+    <figcaption>Parked signals (Mette): Retry signal sends at once (a task button), Dismiss signal asks for a reason.</figcaption></figure>
+  <figure><img src="phase-8c-signals.png" alt="The Signals screen of Jonas: alarms and findings with priority and outcome">
+    <figcaption>Signals (Jonas): every alarm and finding and what became of it.</figcaption></figure>
+  <figure><img src="phase-8c-work-requests.png" alt="The Work requests screen of Jonas: each work request with its status">
+    <figcaption>Work requests (Jonas).</figcaption></figure>
+  <figure><img src="phase-8c-needs-attention.png" alt="The Needs attention screen of Jonas: a failed work request with Retry and Withdraw work request, and a parked signal with Retry signal">
+    <figcaption>Needs attention (Jonas): two lists, each with its own buttons.</figcaption></figure>
+</section>
+
+<section>
+  <h2>3b. The rich screens: rules, not screen names</h2>
+  <p>The Tessera file gives a region a <b>rich component</b> (<code>rich:</code>, ADR-0142) with slots that name fields
+  of the view: a <b>Map</b> (<code>latitude</code>, <code>longitude</code>, <code>label</code>, <code>status</code>),
+  a <b>Tree</b> (<code>path</code>, <code>label</code>), a <b>Timeline</b> (<code>time</code>, <code>title</code>,
+  <code>sort</code>), <b>KpiTile</b> (<code>tiles</code>) and a <b>TrendChart</b> (<code>time</code>,
+  <code>value</code>, <code>limits</code>, <code>sort</code>). The app draws each with a NiceGUI element:
+  <code>ui.leaflet</code>, <code>ui.tree</code>, <code>ui.echart</code>, and cards for the tiles and the timeline.</p>
+  <p>Tessera has one surface per screen today, so the plant overview of the model is spread over three screens
+  (Plant overview, Asset alarms, KPIs) and the asset page over three more (Asset timeline, Mapping changes, Trends).
+  The review called this gap G7 (bead emf-2tgiv). Until Tessera can say "one page from several screens", the app puts
+  them together by rules on the Tessera file, never by screen names:</p>
+  <table>
+    <tr><th>page</th><th>rule</th><th>Jonas gets</th></tr>
+    <tr><td>plant overview</td><td>the person's home, when it has a Map; it also draws the KpiTile regions and the
+      Maps with a <code>status</code> slot of the person's other screens, and the alarm overview from the Timeline
+      whose view says when an alarm returned to normal</td><td>KPI tiles, plants and coloured assets on one map, the
+      asset tree, the alarm overview</td></tr>
+    <tr><td>asset page</td><td>the first screen of the person's menu with a Timeline on a view keyed by
+      <code>assetId</code>; it reads every region for one asset (<code>?assetId=</code>), adds the Timelines of the
+      screens under its path, and the person's TrendChart</td><td>header, trends, open work requests, one timeline</td></tr>
+  </table>
+  <p>Each person gets only the regions of their own menu. So Mette has maps and an asset page but no KPI tiles and
+  no trends, and Sofie has the asset tree and an asset page without trends: the Tessera file decides, as it should.
+  The slices behind these screens (PlantOverview, AssetAlarms, MaintenanceKpis, AssetTimeline, TagTrends) are on the
+  <a href="../model/strandvig.board.html">event-model board</a>.</p>
+  <p><b>The look.</b> The colours, fonts and radius come from <code>model/strandvig.theme.css</code>: the theme of the
+  Lovable prototype in the shadcn/ui token names, with the ISA-101 status colours (grey is normal, colour means
+  abnormal). The app maps the tokens to Quasar's colours and fonts when a page opens. The same file is the input of
+  the factory web theme (ADR-0143, still a proposal).</p>
+  <p><b>Three things the model does not give yet</b>, so the app does a small step itself and a bead asks the model
+  for the real answer: the asset's tags for its trends come from the tag names on its own timeline (TagSeries has no
+  asset, emf-d1rqp); the alarm severity comes from the problem code, HIHI and LOLO above HI and LO (no priority on
+  AssetSignals, emf-fi5tv); and a limit of 0 is not drawn, because the demo data answers 0 where the tag has no
+  limit (emf-qznnk).</p>
+</section>
+
+<section>
+  <h2>4. How the Tessera file draws a screen</h2>
+  <p>The app reads <code>model/strandvig.tessera.yml</code> when it starts. No word, column or button is typed into
+  the Python code. Change the Tessera file, restart, and the screen follows.</p>
+  <table>
+    <tr><th>Tessera key</th><th>what you see</th></tr>
+    <tr><td><code>navigation</code></td><td>the menu on the left, per person, in this order; <code>home</code> is the first screen</td></tr>
+    <tr><td><code>words</code> (title, label, empty, path)</td><td>the page title, the menu label, the text of an empty list, the address (<code>/mette/tags</code>)</td></tr>
+    <tr><td><code>regions</code> with <code>role: main</code></td><td>one table per list; the columns are the title, the badges and the fields, without hidden and on-demand fields</td></tr>
+    <tr><td><code>regions</code> with <code>role: complementary</code></td><td>the detail drawer, with the on-demand fields too</td></tr>
+    <tr><td><code>show</code>, <code>offeredWhen</code></td><td>a button on a row, or a field in the detail, only while its condition holds</td></tr>
+    <tr><td><code>tasks</code>: launch, inputs, component</td><td>the buttons on each row; a task button sends at once, a task form opens in the drawer with the inputs the row does not give</td></tr>
+    <tr><td><code>tasks</code>: recovery</td><td>the words of a refusal, by the error name in the problem title</td></tr>
+    <tr><td><code>tasks</code>: afterSuccess</td><td>the screen the app opens after the command (Remove the mapping goes to Tags to map)</td></tr>
+    <tr><td><code>rich</code> (Map, Tree, Timeline, KpiTile, TrendChart)</td><td>a map over the table, a tree, a timeline newest first, KPI tiles, a trend per tag with its limit lines (section 3b)</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>5. Sign-in with no tokens by hand</h2>
+  <p>The read side can make a development token (<code>POST /dev/token</code>, phase 8b). It signs the token with
+  the key that <code>dotnet user-jwts</code> keeps for the C# project, so <b>both</b> apps accept it. The NiceGUI app
+  asks for one token per role and keeps it until it expires. If the read side has no key yet, the app sends the
+  development headers <code>X-Dev-User</code> and <code>X-Dev-Roles</code> instead. The header of every screen says
+  which one it uses.</p>
+  <table>
+    <tr><th>person</th><th>role</th><th>screens</th></tr>
+    <tr><td>Mette Holm, control engineer</td><td><code>ot-engineer</code></td><td>Tags, Tags to map, Assets, Signals, Parked signals, Needs attention, Asset alarms, Plants, Asset timeline, Mapping changes</td></tr>
+    <tr><td>Jonas Vestergaard, maintenance planner</td><td><code>maintenance-planner</code></td><td>Plant overview, Asset alarms, KPIs, Asset timeline, Trends, Mapping changes, Assets, Signals, Work requests, Needs attention</td></tr>
+    <tr><td>Sofie Lund, asset manager</td><td><code>asset-manager</code></td><td>Tags, Tags to map, Assets, Asset tree, Asset timeline</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>6. The tests</h2>
+  <p>NiceGUI has a <b>simulated user</b> (the <code>user</code> fixture): it opens a page, clicks and reads the
+  elements in the same Python process, with no browser. The tests give the app a fake read side and a faked C#
+  client, so they need no server.</p>
+  <table>
+    <tr><th>file</th><th>tests</th><th>what they prove</th></tr>
+    <tr><td><code>test_pages.py</code></td><td>12</td><td>a screen shows its rows and words; a button shows only when its condition holds; Retry sends the command and the row leaves; a refusal shows the recovery words; a form picks an asset and sends it</td></tr>
+    <tr><td><code>test_tessera.py</code></td><td>19</td><td>the app reads the Tessera file right; the conditions; every route the app calls is in the C# or the read side OpenAPI contract</td></tr>
+    <tr><td><code>test_rich_pages.py</code></td><td>15</td><td>the plant overview: KPI tiles, pins in the colour of the alarm status, the tree by functional location, the alarm overview, a click opens the asset page; the asset page: header, timeline newest first, open work requests, the trend with its limit lines; Mette's and Sofie's rich screens</td></tr>
+    <tr><td><code>test_overview.py</code></td><td>7</td><td>which regions make up the plant overview and the asset page of each person; two assets at one place in the tree</td></tr>
+    <tr><td><code>test_theme.py</code></td><td>11</td><td>the theme file has the shadcn and status tokens; its dark block is the Lovable theme; oklch becomes hex; the tokens map to the Quasar colours; the rich slots are read from the Tessera file</td></tr>
+    <tr><td><code>test_clients.py</code></td><td>6</td><td>the token from the read side and the fallback; problem details become a refusal with its title</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>7. Run it</h2>
+  <p>With the C# app on port 5080 and the read side on port 5090 (Development), from <code>python-nicegui</code>:</p>
+  <pre>uv run strandvig-ui</pre>
+  <p>Then open <a href="http://localhost:8080">http://localhost:8080</a>. Tests: <code>uv run pytest</code>.</p>
+</section>
+
+<section>
+  <h2>8. What is not in the NiceGUI app</h2>
+  <ul>
+    <li><b>Live updates</b> over SignalR: the app reads the lists again every 5 seconds instead.</li>
+    <li><b>Filters and sorting</b> of a list.</li>
+    <li><b>Retry and Withdraw on the asset page</b>: the open work requests link to the screen that has the buttons (bead emf-pk582).</li>
+    <li><b>A light look by default</b>: the app wears the dark block of the theme, as the Lovable app does; <code>STRANDVIG_THEME_MODE=light</code> picks the light block.</li>
+    <li><b>Tokens from an identity provider</b> (OIDC): only the development token or headers.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>9. Words used on this page</h2>
+  <table>
+    <tr><th>word</th><th>meaning</th></tr>
+    <tr><td>NiceGUI</td><td>a Python framework for web screens: the Python code runs on the server, the browser draws</td></tr>
+    <tr><td>Tessera file</td><td>the experience model: screens, words, buttons and their rules, beside the event model</td></tr>
+    <tr><td>problem details</td><td>the standard JSON shape of an HTTP error: a title, a status and a detail</td></tr>
+    <tr><td>simulated user</td><td>the NiceGUI test helper that clicks and reads a page with no browser</td></tr>
+    <tr><td>drawer</td><td>a panel that slides in from the side, so the list stays in view</td></tr>
+    <tr><td>rich component</td><td>a Tessera region drawn as more than a table: a map, a tree, a timeline, KPI tiles or a trend chart</td></tr>
+    <tr><td>theme file</td><td>the colours, fonts and radius of the app as CSS variables; here, the look of the Lovable prototype</td></tr>
+    <tr><td>ISA-101</td><td>the standard for operator screens: grey is normal, red alarm, amber warning</td></tr>
+    <tr><td>functional location</td><td>where an asset sits in the plant, as a code (KV2-FJV-P03-M); its prefixes make the tree</td></tr>
+  </table>
+</section>
+
+</main>
+<nav class="phases bottom" aria-label="Course phases"><div class="wrap">
+  <a href="phase-8b-python-read-side.html">&larr; Phase 8b: a Python read side</a>
+  <span class="here">Phase 8c of 9</span>
+  <a href="phase-9-flows.html">Phase 9: the flows end to end &rarr;</a>
+</div></nav>
+<footer>Strandvig Energi IT/OT course run · phase 8c · bead emf-zh56e.25</footer>
+</body>
+</html>

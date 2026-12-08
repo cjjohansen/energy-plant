@@ -1,0 +1,745 @@
+# Glossary sidecar for the Strandvig Energi IT/OT model (spec-v0 §2, kairos.glossary.schema.json, ADR-0164): a list
+# of terms, each with id, name, context, summary, description, plain, avoid and relatesTo.
+# Course run emf-zh56e, energy run-000001, phase 1b (bead emf-zh56e.24): written after the brief, from
+# ../brief/ (the "Words" table of 02-domain-expert-interview.md is its seed) and the model's own descriptions.
+# context: a context of strandvig.kairos.yml (SignalMapping, Maintenance, Measurements; the foreign Scada,
+# ConditionMonitoring, Erp), or Shared for the ISA-95 / Purdue frame that every context uses.
+# avoid: words that must not name this thing in the model (event, command, view, field, screen names).
+# A word in brackets after an avoid-word says why. Names that break this glossary today are listed as
+# proposals in ../review/GLOSSARY-phase-1b.md; CJ decides the renames (card emf-eztjs).
+# On screens (emf-bmh2k.16, CJ 2026-11-28: "comprehensible for non domain experts"): the Tessera file shows plain words
+# a newcomer reads, and "On screens -" in a description gives that word (`plain` holds it too). The avoid-lists still hold for the names in the
+# model; a screen title is not a model name, so a title may say "sensor" or "equipment".
+terms:
+
+  # --- The frame: ISA-95 and the Purdue model ---------------------------------------------------
+  - id: OT
+    context: Shared
+    summary: Operational technology; the plant systems at Purdue levels 0 to 3 (sensors, PLCs, SCADA, historian, condition monitoring).
+    description: OT only publishes; nothing in this service writes to it.
+    avoid: [plant IT, shop floor]
+  - id: IT
+    context: Shared
+    summary: The office systems at Purdue level 4; here the ERP with its asset register and plant maintenance.
+    avoid: [business systems, back office]
+  - id: PurdueLevel
+    name: Purdue level
+    context: Shared
+    summary: One layer of the ISA-95 / Purdue model, from 0 (sensors and actuators) to 4 (the ERP), with the DMZ between level 3 and level 4.
+    avoid: [layer, tier]
+  - id: DMZ
+    context: Shared
+    summary: The network zone between OT and IT where the broker and this integration service run.
+    avoid: [middle layer, gateway]
+  - id: Broker
+    context: Shared
+    summary: The message broker (RabbitMQ) in the DMZ that carries the published events; its channels are in the bindings sidecar, not in the model.
+    avoid: [bus, queue (a queue is a part of the broker)]
+  - id: PublishedEvent
+    name: Published event
+    context: Shared
+    summary: A fact one system publishes for the others on the broker; the only thing that crosses the IT/OT boundary.
+    description: The receiver decides what it means for itself.
+    avoid: [command, call, instruction (no side tells the other what to do)]
+    relatesTo:
+      messages: [SignalMapping.TagMapped, SignalMapping.TagMappingRemoved, Maintenance.WorkOrderRequested]
+      terms: [Broker]
+  - id: Plant
+    context: Shared
+    summary: One of the production sites of Strandvig Energi, Strandvig Kraftvarmeværk or Søholm Kraftvarmeværk (the course seed adds two heating stations of the Greater Copenhagen grid).
+    description: On screens - plant.
+    avoid: [site, station, facility]
+    relatesTo:
+      events: [PlantKnown]
+      commands: [RecordPlant]
+      views: [Plants, PlantDetail]
+      screens: [PlantMap, EngineerPlantMap]
+      tags: [plantId, plantCode]
+      messages: [Erp.PlantRegistered]
+      terms: [PlantKind, PlantCode]
+  - id: PlantKind
+    name: Plant kind
+    context: Shared
+    summary: "What a plant is, as the ERP codes it: CHP (a combined heat and power plant, Kraftvarmeværk, that makes power and district heat), HEAT_ONLY (a heat-only boiler station, Varmecentral) or PEAK_LOAD (a peak load boiler station, Spidslastcentral, that runs on the coldest days)."
+    description: The web shows an icon per kind. On screens - kind of plant.
+    plain: kind of plant
+    avoid: [plant type, site type]
+    relatesTo:
+      events: [PlantKnown]
+      terms: [Plant, Chp, HeatOnly, PeakLoad]
+  # The plant kinds: one term per value of PlantKind (context Shared, as PlantKind), each with its icon
+  # (ADR-0165; bead emf-mmx7d). Icon by: proposed, as the asset classes below.
+  - id: Chp
+    name: CHP
+    context: Shared
+    summary: A plant of kind CHP; a combined heat and power plant (Kraftvarmeværk) that makes power and district heat.
+    description: "Icon by: proposed (factory)."
+    kind: value
+    icon: factory
+    relatesTo:
+      terms: [PlantKind]
+  - id: HeatOnly
+    name: Heat only
+    context: Shared
+    summary: A plant of kind HEAT_ONLY; a heat-only boiler station (Varmecentral).
+    description: "Icon by: proposed (flame)."
+    kind: value
+    icon: flame
+    relatesTo:
+      terms: [PlantKind]
+  - id: PeakLoad
+    name: Peak load
+    context: Shared
+    summary: A plant of kind PEAK_LOAD; a peak load boiler station (Spidslastcentral) that runs on the coldest days.
+    description: "Icon by: proposed (snowflake)."
+    kind: value
+    icon: snowflake
+    relatesTo:
+      terms: [PlantKind]
+  - id: PlantCode
+    name: Plant code
+    context: Shared
+    summary: The short code of a plant, KV1 or KV2; the first part of a tag name.
+    avoid: [site code]
+    relatesTo:
+      tags: [plantCode]
+      terms: [Plant, TagName]
+
+  # --- OT systems (foreign contexts that publish) --------------------------------------------------
+  - id: SCADA
+    context: Scada
+    summary: The OT system with the operator screens and the alarm system (Purdue level 2); publishes the alarms that become active and return to normal.
+    avoid: [DCS, control system (too broad)]
+    relatesTo:
+      messages: [Scada.AlarmRaised, Scada.AlarmReturnedToNormal]
+      terms: [Alarm, Operator]
+  - id: Historian
+    context: Scada
+    summary: The OT system that keeps the time series of every tag (Purdue level 3); publishes each tag it has configured.
+    avoid: [data logger, time series database]
+    relatesTo:
+      messages: [Scada.TagConfigured, Scada.TagValueReported]
+      terms: [Tag, TagValue]
+  - id: ConditionMonitoring
+    name: Condition monitoring
+    context: ConditionMonitoring
+    summary: The OT tool in which the vibration analyst records findings from the monthly measuring route (Purdue level 3).
+    avoid: [CM tool, predictive maintenance]
+    relatesTo:
+      messages: [ConditionMonitoring.FindingReported]
+      terms: [Finding, VibrationAnalyst]
+  - id: VibrationAnalyst
+    name: Vibration analyst
+    context: ConditionMonitoring
+    summary: The person who measures and diagnoses vibration on a route and reports findings in condition monitoring; not a user of this service.
+    avoid: [inspector, technician]
+  - id: Operator
+    context: Scada
+    summary: A person in the control room who watches the SCADA screens and handles alarms there (acknowledge, shelve); not a user of this service.
+    avoid: [control engineer (that is someone else)]
+
+  # --- IT (foreign context that publishes) -----------------------------------------------------
+  - id: ERP
+    context: Erp
+    summary: The IT system that is the master of assets (the asset register) and owns plant maintenance (notifications, work orders, planning).
+    avoid: [CMMS (that is one module of the ERP), backend]
+    relatesTo:
+      messages: [Erp.PlantRegistered, Erp.AssetRegistered, Erp.AssetDecommissioned, Erp.WorkOrderCreated, Erp.WorkOrderRequestDeclined, Erp.WorkOrderClosed]
+      terms: [AssetRegister, WorkOrder]
+  - id: AssetRegister
+    name: Asset register
+    context: Erp
+    summary: The ERP's list of assets; publishes each asset it registers and each asset it decommissions.
+    avoid: [equipment list, asset database]
+    relatesTo:
+      messages: [Erp.AssetRegistered, Erp.AssetDecommissioned]
+      terms: [Asset, ERP]
+  - id: PlannerGroup
+    name: Planner group
+    context: Erp
+    summary: The ERP's group of planners that a new work order is assigned to; the ERP publishes it with the work order.
+    avoid: [team, department]
+
+  # --- Tags, assets and the mapping (SignalMapping) ---------------------------------------------
+  - id: Tag
+    context: SignalMapping
+    summary: A named measurement or state in the OT naming scheme that the historian publishes, for example KV2.P03.VT301 (plant KV2, system P03, instrument VT301).
+    description: A sensor can have several tags. Not a signal - a signal is an alarm or a finding on a tag. On screens - sensor (a sensor signal), with the tag name as its code.
+    plain: sensor
+    avoid: [point, sensor, OT tag (a tag is always OT)]
+    relatesTo:
+      events: [OtTagKnown]
+      commands: [RecordOtTag]
+      views: [Tags, TagDetail]
+      screens: [TagList]
+      tags: [tagId, tagName]
+      messages: [Scada.TagConfigured]
+      terms: [TagName, Mapping, Historian]
+  - id: TagName
+    name: Tag name
+    context: SignalMapping
+    summary: The OT name of a tag, KV2.P03.VT301; unique, given by OT.
+    description: The service's own tagId is a different value.
+    avoid: [tag code, tag label]
+    relatesTo:
+      tags: [tagName]
+      terms: [Tag]
+  - id: EngineeringUnit
+    name: Engineering unit
+    context: SignalMapping
+    summary: The unit of a tag's value, for example mm/s, °C, bar or m³/h; the same unit appears on each alarm of the tag.
+    avoid: [UoM, unit of measure]
+  - id: Asset
+    context: SignalMapping
+    summary: A piece of equipment that maintenance looks after, registered in the ERP with an asset number, a name, a functional location and an asset class.
+    description: On screens - equipment, with the asset number as its code.
+    plain: equipment
+    avoid: [equipment id, object, IT asset (an asset is always IT)]
+    relatesTo:
+      events: [ItAssetKnown, ItAssetDecommissioned]
+      commands: [RecordItAsset]
+      views: [Assets, AssetDetail]
+      screens: [AssetList, PlannerAssetList, AssetManagerAssetList]
+      tags: [assetId, assetNumber]
+      messages: [Erp.AssetRegistered]
+      terms: [AssetNumber, AssetClass, FunctionalLocation, Mapping]
+  - id: AssetNumber
+    name: Asset number
+    context: SignalMapping
+    summary: The ERP's number for an asset, for example 10023417; given by the ERP.
+    description: The service's own assetId is a different value.
+    avoid: [equipment number, ERP id]
+    relatesTo:
+      tags: [assetNumber]
+      terms: [Asset]
+  - id: FunctionalLocation
+    name: Functional location
+    context: SignalMapping
+    summary: The place in the plant where an asset sits, in the ERP's scheme, for example KV2-FJV-P03; the ERP declines a work request when it is wrong.
+    avoid: [position, place, site]
+  - id: AssetClass
+    name: Asset class
+    context: SignalMapping
+    summary: The ERP's kind of asset - PUMP, MOTOR, FAN, VALVE, BOILER, TURBINE, EXCHANGER (a heat exchanger), SENSOR or SYSTEM (a group of parts, such as a lube oil system).
+    description: The web shows an icon per kind. On screens - kind of equipment.
+    plain: kind of equipment
+    avoid: [asset type, category]
+    relatesTo:
+      terms: [Asset, Pump, Motor, Fan, Valve, Boiler, Turbine, HeatExchanger, Sensor, System]
+
+  # --- The asset classes: one term per value of AssetClass, each with its icon -----------------------
+  # ADR-0165: the web shows the icon of the term a value names. The field assetClass is the term AssetClass
+  # (context SignalMapping), so these terms sit in SignalMapping too, and each id, name or synonym folds to
+  # the ERP code (no case, spaces, hyphens or underscores). Icons are lucide names (bead emf-mmx7d).
+  # Icon by: proposed. CJ chose the glossary as the place of the kind icons (card emf-i8t6w, 2026-12-04);
+  # the icon of each kind is the bead's proposed mapping and waits for CJ's review.
+  - id: Pump
+    context: SignalMapping
+    summary: An asset of class PUMP; moves district heating water or another fluid, for example DH pump 3.
+    description: "Icon by: proposed (circle-gauge)."
+    kind: value
+    icon: circle-gauge
+    relatesTo:
+      terms: [AssetClass]
+  - id: Motor
+    context: SignalMapping
+    summary: An asset of class MOTOR; the electric motor that drives a pump, a fan or another machine.
+    description: "Icon by: proposed (cog)."
+    kind: value
+    icon: cog
+    relatesTo:
+      terms: [AssetClass]
+  - id: Fan
+    context: SignalMapping
+    summary: An asset of class FAN; moves air or flue gas, for example a boiler's draught fan.
+    description: "Icon by: proposed (wind)."
+    kind: value
+    icon: wind
+    relatesTo:
+      terms: [AssetClass]
+  - id: Valve
+    context: SignalMapping
+    summary: An asset of class VALVE; opens, closes or controls a flow in a pipe.
+    description: "Icon by: proposed (circle-dot; lucide has no valve icon)."
+    kind: value
+    icon: circle-dot
+    relatesTo:
+      terms: [AssetClass]
+  - id: Boiler
+    context: SignalMapping
+    summary: An asset of class BOILER; heats water by burning a fuel, for example Boiler 1 at KV2.
+    description: "Icon by: proposed (flame)."
+    kind: value
+    icon: flame
+    relatesTo:
+      terms: [AssetClass]
+  - id: Turbine
+    context: SignalMapping
+    summary: An asset of class TURBINE; turns steam into power in a combined heat and power plant.
+    description: "Icon by: proposed (fan)."
+    kind: value
+    icon: fan
+    relatesTo:
+      terms: [AssetClass]
+  - id: HeatExchanger
+    name: Heat exchanger
+    context: SignalMapping
+    summary: An asset of class EXCHANGER; passes heat from one circuit to another, for example from the plant to the district heating grid.
+    description: "The ERP code is EXCHANGER, so it is a synonym. Icon by: proposed (arrow-left-right)."
+    kind: value
+    icon: arrow-left-right
+    synonyms: [EXCHANGER]
+    relatesTo:
+      terms: [AssetClass]
+  - id: Sensor
+    context: SignalMapping
+    summary: An asset of class SENSOR; a measuring instrument that the ERP registers as equipment to maintain.
+    description: "Not a tag - a tag is the named measurement the historian publishes, and a sensor asset can have several. Icon by: proposed (activity)."
+    kind: value
+    icon: activity
+    relatesTo:
+      terms: [AssetClass, Tag]
+  - id: System
+    context: SignalMapping
+    summary: An asset of class SYSTEM; a group of parts the ERP keeps as one asset, such as a lube oil system.
+    description: "Icon by: proposed (boxes)."
+    kind: value
+    icon: boxes
+    relatesTo:
+      terms: [AssetClass]
+
+  - id: Decommissioned
+    context: SignalMapping
+    summary: The ERP took the asset out of service.
+    description: No tag may be mapped to it; a tag mapped to it before keeps its mapping and is flagged until someone unmaps it.
+    avoid: [retired, deleted, inactive, out of service (in a name; fine in prose)]
+    relatesTo:
+      events: [ItAssetDecommissioned, TagUnmappedFromDecommissionedAsset]
+      commands: [RecordAssetDecommissioned, UnmapTagOfDecommissionedAsset]
+      screens: [UnmapTagOfDecommissionedAsset]
+      messages: [Erp.AssetDecommissioned]
+      terms: [Asset, Unmap]
+  - id: Mapping
+    context: SignalMapping
+    summary: The link from one tag to one asset, made by a control engineer, with an optional note.
+    description: One tag has at most one asset; one asset has many tags. On screens - the link between a sensor and its equipment (not a map - the map is the plant map).
+    plain: link
+    avoid: [binding, connection, association]
+    relatesTo:
+      events: [TagMappedToAsset, TagUnmapped]
+      views: [MappedAssetStatus]
+      messages: [SignalMapping.TagMapped, SignalMapping.TagMappingRemoved]
+      terms: [Tag, Asset, Map, Unmap]
+  - id: Map
+    context: SignalMapping
+    summary: A control engineer links a tag to an asset; mapping a tag that already has another asset moves it, mapping it to the same asset again is refused.
+    description: On screens - link sensor to equipment.
+    plain: link sensor to equipment
+    avoid: [assign, bind, connect]
+    relatesTo:
+      events: [TagMappedToAsset]
+      commands: [MapTagToAsset]
+      screens: [MapTag]
+      terms: [Mapping]
+  - id: Unmap
+    context: SignalMapping
+    summary: A person removes the mapping of a tag, with a reason; the control engineer for any mapped tag, the asset manager only when the asset is decommissioned.
+    description: On screens - unlink (the screen word; the model keeps unmap).
+    plain: unlink
+    avoid: [delete mapping, unlink, remove mapping, unbind]
+    relatesTo:
+      events: [TagUnmapped, TagUnmappedFromDecommissionedAsset]
+      commands: [UnmapTag, UnmapTagOfDecommissionedAsset]
+      screens: [UnmapTag, UnmapTagOfDecommissionedAsset]
+      terms: [Mapping]
+  - id: MappingChange
+    name: Mapping change
+    context: SignalMapping
+    summary: One recorded map or unmap of a tag, with who, when and the note or reason (its changeId); the asset manager sees every one.
+    avoid: [history row, audit entry, change (alone)]
+    relatesTo:
+      views: [TagMappingChanges, MappingChangesOfAssets]
+      screens: [AssetMappingChangeList]
+      terms: [Mapping]
+  - id: TagWithoutAnAsset
+    name: Tag without an asset
+    context: SignalMapping
+    summary: A tag that has no mapping now, either new from the historian or unmapped; the control engineer's list of tags to map.
+    description: On screens - sensors without equipment.
+    plain: sensors without equipment
+    avoid: [orphan tag, unassigned tag]
+    relatesTo:
+      views: [TagsWithoutAsset]
+      screens: [TagsToMap]
+      terms: [Tag, Mapping]
+
+  # --- Plants, places and the asset tree (rich UI, emf-sf0gb) -----------------------------------
+  - id: Coordinates
+    context: Shared
+    summary: The latitude and longitude of a plant or an asset in WGS 84 decimal degrees, for example 55.6512, 12.4019 at Søholm; the ERP publishes them and the map of the plant overview shows them.
+    avoid: [position, GPS, location (a location is a functional location)]
+  - id: Area
+    context: SignalMapping
+    summary: The second level of the functional location tree, a part of a plant, for example KV2-FJV (the district heating pumps at Søholm); the KPIs count open work requests per plant and area.
+    avoid: [zone, section, department]
+  - id: ParentFunctionalLocation
+    name: Parent functional location
+    context: SignalMapping
+    summary: The functional location one level up in the ERP's tree, for example KV2-FJV-P03 for the motor at KV2-FJV-P03-M; the asset tree hangs each asset under it.
+    avoid: [superior location (the ERP's word), parent id, owner]
+  - id: AssetTree
+    name: Asset tree
+    context: SignalMapping
+    summary: The plant, its areas, units and assets as the ERP's functional locations nest them (the ISA-95 equipment hierarchy); each asset hangs under its parent functional location.
+    avoid: [hierarchy view, org chart, structure]
+    relatesTo:
+      views: [AssetTree]
+      screens: [AssetManagerAssetTree]
+      terms: [ParentFunctionalLocation]
+  - id: AssetTimeline
+    name: Asset timeline
+    context: Maintenance
+    summary: Everything that happened to one asset in time order - the signals that opened or joined its work requests, each step of those work requests, returns to normal and the mapping changes of its tags.
+    avoid: [history (alone), audit log, activity feed]
+    relatesTo:
+      views: [AssetWorkRequestSteps, AssetSignals]
+      screens: [AssetTimelineList]
+      terms: [Asset]
+  - id: PlantOverview
+    name: Plant overview
+    context: Shared
+    summary: The maintenance planner's page with the map of plants and assets (each asset pin coloured by its alarm status), the asset tree, the KPIs and the open work requests by priority.
+    description: The control engineer has the map too (emf-bmh2k.3).
+    avoid: [dashboard, home page, cockpit]
+    relatesTo:
+      screens: [PlantMap]
+      terms: [Plant, KPI]
+
+  # --- Signals and triage (Maintenance)-------------------------------------------------------
+  - id: Signal
+    context: Maintenance
+    summary: An alarm or a condition monitoring finding that the service took in.
+    description: Each signal is triaged once. On screens - alarms and findings.
+    plain: alarms and findings
+    avoid: [event (an event is a stored fact), message, tag (a tag is the source, not the signal)]
+    relatesTo:
+      views: [Signals, SignalDetail]
+      screens: [SignalList]
+      tags: [signalId]
+      terms: [Alarm, Finding, Triage]
+  - id: Alarm
+    context: Maintenance
+    summary: An alarm that became active in the SCADA alarm system, with its SCADA event id, tag, alarm condition, priority, measured value, limit and alarm text.
+    avoid: [alert, warning]
+    relatesTo:
+      events: [AlarmReceived]
+      commands: [RecordAlarm]
+      tags: [otEventId]
+      messages: [Scada.AlarmRaised]
+      terms: [Signal, AlarmCondition]
+  - id: AlarmCondition
+    name: Alarm condition
+    context: Scada
+    summary: The kind of limit an alarm crossed, HI, HIHI, LO, LOLO or TRIP; the problem code of an alarm.
+    avoid: [alarm type, alarm level]
+  - id: ReturnToNormal
+    name: Return to normal
+    context: Maintenance
+    summary: SCADA publishes that an active alarm's value is back within its limit.
+    description: The service notes it on the signal and on the work request it joined or opened; it does not close the work request.
+    avoid: [cleared, reset, resolved, recovered]
+    relatesTo:
+      events: [AlarmReturnToNormalReceived]
+      commands: [RecordAlarmReturnToNormal]
+      messages: [Scada.AlarmReturnedToNormal]
+      terms: [Alarm]
+  - id: Finding
+    context: Maintenance
+    summary: A condition monitoring finding, with its own id, tag, diagnosis code and text, severity zone, recommendation and analyst.
+    avoid: [observation, report, defect]
+    relatesTo:
+      events: [FindingReceived]
+      commands: [RecordFinding]
+      tags: [cmFindingId]
+      messages: [ConditionMonitoring.FindingReported]
+      terms: [Signal, DiagnosisCode, SeverityZone]
+  - id: DiagnosisCode
+    name: Diagnosis code
+    context: ConditionMonitoring
+    summary: The condition monitoring code of a finding, for example BRG-OUTER-RACE; the problem code of a finding.
+    avoid: [fault code, error code]
+  - id: SeverityZone
+    name: Severity zone
+    context: Maintenance
+    summary: The ISO 10816 zone of a finding, B (watch it), C (plan it soon) or D (urgent); zone D becomes priority 1, C priority 2, B priority 3.
+    avoid: [severity level, criticality]
+  - id: Priority
+    context: Maintenance
+    summary: How urgent a signal and its work request are, from 1 (urgent) to 4; an alarm brings its own, a finding gets it from its severity zone.
+    avoid: [importance, urgency level]
+  - id: ProblemCode
+    name: Problem code
+    context: Maintenance
+    summary: The alarm condition or the diagnosis code of a signal; with the tag name it is the key that finds an open work request for the same problem.
+    avoid: [error code, fault code]
+  - id: Triage
+    context: Maintenance
+    summary: The service's decision of what each signal becomes, in this order - it joins an open work request for the same tag and problem code, or it is parked because its tag has no asset, or it opens a new work request.
+    avoid: [routing, filtering, dispatch]
+  - id: Occurrence
+    context: Maintenance
+    summary: One more signal that joined an open work request; the work request counts how many times its problem happened.
+    avoid: [hit, repeat count]
+    relatesTo:
+      events: [SignalJoinedWorkRequest]
+      commands: [JoinWorkRequest]
+      terms: [WorkRequest]
+  - id: ParkedSignal
+    name: Parked signal
+    context: Maintenance
+    summary: A signal that could not become a work request because its tag has no asset; it waits on the needs attention lists until someone retries or dismisses it.
+    description: On screens - an alarm on hold.
+    plain: alarm on hold
+    avoid: [dead letter (the broker's word), failed signal, quarantined signal]
+    relatesTo:
+      events: [SignalParked]
+      commands: [ParkSignal]
+      views: [ParkedSignals]
+      screens: [ParkedSignals]
+      terms: [Signal, Retry, Dismiss]
+  - id: Retry
+    context: Maintenance
+    summary: A person sends a parked signal through triage again (after the tag is mapped), or sends a failed or declined work request to the ERP again.
+    description: The service's own repeat without an answer is a send, not a retry.
+    avoid: [replay, resubmit, resend]
+    relatesTo:
+      events: [SignalRetried, SignalRetriedByPlanner, WorkRequestRetried]
+      commands: [RetryParkedSignal, RetryParkedSignalAsPlanner, RetryWorkRequest]
+      screens: [RetrySignal, PlannerRetrySignal, RetryRequest]
+      terms: [Send]
+  - id: Dismiss
+    context: Maintenance
+    summary: A control engineer drops a parked signal with a reason; it never becomes a work request.
+    description: Planners may not dismiss.
+    avoid: [delete, ignore, discard]
+    relatesTo:
+      events: [SignalDismissed]
+      commands: [DismissParkedSignal]
+      screens: [DismissSignal]
+      terms: [ParkedSignal]
+
+  # --- Work requests and the ERP (Maintenance) ------------------------------------------------
+  - id: WorkRequest
+    name: Work request
+    context: Maintenance
+    summary: What the service asks the ERP to turn into a work order, for one asset, problem code and priority; published as WorkOrderRequested with the service's workRequestId, which the ERP deduplicates on.
+    avoid: [ticket, notification (the ERP's word), request (alone), job]
+    relatesTo:
+      events: [WorkRequestOpened]
+      commands: [OpenWorkRequest]
+      views: [WorkRequestRows, WorkRequestDetail]
+      screens: [WorkRequestList]
+      tags: [workRequestId]
+      messages: [Maintenance.WorkOrderRequested]
+      terms: [WorkOrder, Send]
+  - id: WorkOrder
+    name: Work order
+    context: Erp
+    summary: The ERP's order for maintenance work, with its own work order number, for example 4100023451.
+    description: The ERP owns its planning, spare parts and time.
+    avoid: [job, task, ticket]
+    relatesTo:
+      events: [WorkOrderLinked]
+      commands: [LinkWorkOrder]
+      messages: [Erp.WorkOrderCreated]
+      terms: [WorkRequest]
+  - id: Send
+    context: Maintenance
+    summary: The service publishes a work request to the ERP.
+    description: With no answer one hour after a send it sends the same request again, at most three sends in all.
+    avoid: [retry (that is a person's action), resend, push]
+    relatesTo:
+      events: [WorkRequestSentAgain, WorkRequestSentAThirdTime]
+      commands: [SendWorkRequestAgain, SendWorkRequestAThirdTime]
+      terms: [Attempt, Retry]
+  - id: Attempt
+    context: Maintenance
+    summary: The number of the send of a work request, 1 to 3, published with it.
+    avoid: [try, round]
+  - id: Failed
+    context: Maintenance
+    summary: The service gave up on a work request after three sends with no answer from the ERP; it goes to the needs attention list.
+    avoid: [timed out, errored, dead]
+    relatesTo:
+      events: [WorkRequestFailed]
+      commands: [FailWorkRequest]
+      views: [FailedWorkRequests]
+      terms: [NeedsAttention]
+  - id: Declined
+    context: Maintenance
+    summary: The ERP refused a work request, with a reason code and a reason text (asset blocked, functional location wrong).
+    avoid: [rejected, refused, denied]
+    relatesTo:
+      events: [WorkRequestDeclined]
+      commands: [RecordDecline]
+      messages: [Erp.WorkOrderRequestDeclined]
+      terms: [NeedsAttention]
+  - id: Withdraw
+    context: Maintenance
+    summary: A maintenance planner ends a failed or declined work request, with a reason; the next signal for the same tag and problem code opens a new one.
+    avoid: [cancel, delete, close (closing is the ERP's)]
+    relatesTo:
+      events: [WorkRequestWithdrawn]
+      commands: [WithdrawWorkRequest]
+      screens: [WithdrawRequest]
+      terms: [WorkRequest]
+  - id: Closed
+    context: Maintenance
+    summary: The ERP closed the work order of a work request, with a closing text; the work request is over.
+    avoid: [done, completed, resolved, finished]
+    relatesTo:
+      events: [WorkRequestClosed]
+      commands: [CloseWorkRequest]
+      messages: [Erp.WorkOrderClosed]
+      terms: [WorkOrder]
+  - id: OpenWorkRequest
+    name: Open work request
+    context: Maintenance
+    summary: A work request that is not closed, failed, declined or withdrawn; new signals for its tag and problem code join it.
+    avoid: [active request, pending request]
+  - id: NeedsAttention
+    name: Needs attention
+    context: Maintenance
+    summary: The list of failed and declined work requests (with why) and parked signals (tag has no asset), where people retry, withdraw or dismiss.
+    avoid: [error list, dead letters, inbox, exceptions]
+    relatesTo:
+      views: [FailedWorkRequests, ParkedSignalsForPlanner]
+      screens: [NeedsAttention, EngineerNeedsAttention]
+      terms: [Failed, Declined, ParkedSignal]
+  - id: KPI
+    context: Maintenance
+    summary: A number the maintenance planner steers by - open work requests per plant and area, backlog age, mean time to work order and to close, and work requests waiting on the ERP.
+    avoid: [metric, stat, figure]
+    relatesTo:
+      views: [MaintenanceCounts, WorkRequestKpiRows, OpenWorkPerArea]
+      screens: [KpiPanel]
+      terms: [BacklogAge, TimeToWorkOrder, TimeToClose]
+  - id: BacklogAge
+    name: Backlog age
+    context: Maintenance
+    summary: How long an open work request has been open, counted when the page is read from the time it opened, in the buckets under 7 days, 7 to 30 days and over 30 days.
+    avoid: [aging, overdue, lateness]
+  - id: TimeToWorkOrder
+    name: Time to work order
+    context: Maintenance
+    summary: Whole minutes from the signal that opened a work request to the time the ERP made its work order; the KPI shows the mean.
+    avoid: [response time, lead time, MTTA]
+  - id: TimeToClose
+    name: Time to close
+    context: Maintenance
+    summary: Whole minutes from the signal that opened a work request to the time the ERP closed its work order; the KPI shows the mean in days with one decimal (the mean time to repair; emf-wysax).
+    avoid: [MTTR (in a name), resolution time, lead time]
+  - id: OpenedPerDay
+    name: Opened per day
+    context: Maintenance
+    summary: How many work requests were opened on one day (the UTC date); the open tile of the plant overview draws the last 14 days as a small line (emf-wysax).
+    avoid: [daily rate, throughput]
+    relatesTo:
+      views: [WorkRequestsPerDay, WorkRequestsOpenedDaily]
+      screens: [OpenedPerDayChart, OpenedPerDayTrend]
+      terms: [KPI]
+  - id: HighestOpenPriority
+    name: Highest open priority
+    context: Maintenance
+    summary: The most urgent priority among the open work requests of a plant, P1 to P4, or none when nothing is open; it colours the plant's pin on the map (P1 red, P2 amber, P3 and P4 blue, none grey; emf-eq2ha).
+    avoid: [criticality, severity (that is the zone of a finding), alarm status (that is per asset)]
+    relatesTo:
+      views: [PlantOpenPriority]
+      terms: [Priority]
+  - id: WaitingOnTheERP
+    name: Waiting on the ERP
+    context: Maintenance
+    summary: A work request that is sent and has no answer yet - no work order, not declined and not failed.
+    avoid: [pending, in flight, outstanding]
+  - id: ActiveAlarm
+    name: Active alarm
+    context: Maintenance
+    summary: An alarm that opened or joined a work request of an asset and has not returned to normal yet.
+    description: A finding is never an active alarm (emf-bmh2k.3).
+    avoid: [open alarm (that is a value of the alarm status), live alarm, standing alarm]
+  - id: AlarmStatus
+    name: Alarm status
+    context: Maintenance
+    summary: The state of one asset that colours its pin on the map - open alarm (an active alarm), else open work request (an open work request and no active alarm), else normal (emf-bmh2k.3).
+    avoid: [health, condition (a finding's word), severity, RAG status]
+    relatesTo:
+      views: [AssetAlarmStatus]
+      screens: [AssetAlarmMap]
+      terms: [ActiveAlarm]
+
+  # --- Measurements (values from the historian, emf-sf0gb) --------------------------------------
+  - id: Measurements
+    context: Measurements
+    summary: The context that keeps the sampled values of each tag from the historian, with the tag's unit and alarm limits, for the latest value and the 24-hour trend.
+    description: Read only for people; it never raises signals.
+    avoid: [time series database, historian (that is OT's), telemetry]
+  - id: Series
+    context: Measurements
+    summary: Measurements' record of one tag, with its unit and alarm limits, that its tag values belong to; it starts when the historian publishes the tag.
+    avoid: [channel, stream, time series (alone)]
+    relatesTo:
+      events: [TagSeriesStarted]
+      commands: [StartSeries]
+      views: [TagSeries, TagSeriesDetail]
+      tags: [seriesId]
+      terms: [TagValue]
+  - id: TagValue
+    name: Tag value
+    context: Measurements
+    summary: One sampled value of a tag that the historian publishes, the 15-minute average with the time of the sample; not an alarm.
+    avoid: [reading, measurement point, signal (a signal is an alarm or a finding), data point]
+    relatesTo:
+      events: [TagValueReceived]
+      commands: [RecordTagValue]
+      views: [TagValues]
+      messages: [Scada.TagValueReported]
+      terms: [Series, LatestValue]
+  - id: LatestValue
+    name: Latest value
+    context: Measurements
+    summary: The tag value with the newest sample time of a series, with that time; a value that comes in late does not replace a newer one (emf-bmh2k.7).
+    avoid: [current value, live value, last reading]
+  - id: Trend
+    context: Measurements
+    summary: The tag values of one series over the last 24 hours, drawn with the series' alarm limits.
+    avoid: [chart, graph, history (alone)]
+    relatesTo:
+      views: [TagValues]
+      screens: [TagTrendList]
+      terms: [Series, AlarmLimit]
+  - id: AlarmLimit
+    name: Alarm limit
+    context: Scada
+    summary: A value of a tag at which the SCADA raises an alarm - HI and HIHI above, LO and LOLO below; configured in the SCADA and published with the tag.
+    description: A tag may have none.
+    avoid: [threshold, setpoint (a setpoint is a control target), alarm level]
+
+  # --- People (actors)-----------------------------------------------------------------------
+  - id: ControlEngineer
+    name: Control engineer
+    context: SignalMapping
+    summary: Keeps the SCADA configuration and maps each tag to its asset; retries and dismisses parked signals (Mette Holm at Søholm).
+    description: Role ot-engineer.
+    avoid: [engineer (alone), OT engineer (that is the role key), operator]
+  - id: MaintenancePlanner
+    name: Maintenance planner
+    context: Maintenance
+    summary: Plans maintenance work in the ERP and looks after the work requests; retries and withdraws them and may retry a parked signal (Jonas Vestergaard).
+    description: Role maintenance-planner.
+    avoid: [scheduler, dispatcher]
+  - id: AssetManager
+    name: Asset manager
+    context: SignalMapping
+    summary: Owns the asset register in the ERP; sees tags, assets and every mapping change, and may unmap a tag whose asset is decommissioned.
+    description: Role asset-manager.
+    avoid: [asset owner, register admin]

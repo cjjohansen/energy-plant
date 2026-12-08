@@ -1,0 +1,6 @@
+/* The look of this app: yours. Generate creates this file once and never overwrites it; app/main.tsx imports it.
+   It imports tokens.css first (generated: the default look, light and dark); keep that import the first rule after
+   any font import. A rule here wins over the same rule in tokens.css, so write here only what differs: a token in
+   :root or .dark, a @theme value, a class such as .page-title. A theme the Tessera file names (theme.css, generated)
+   comes after this file. */
+@import "./tokens.css";

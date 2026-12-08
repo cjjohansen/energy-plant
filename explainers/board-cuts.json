@@ -1,0 +1,20 @@
+{
+  "board": "../model/strandvig.board.html",
+  "cuts": [
+    { "file": "board-all.png", "all": true, "scale": 0.3 },
+    { "file": "board-ch1-tags-and-assets.png", "chapter": "ch1", "scale": 0.5 },
+    { "file": "board-ch2-signals-from-ot.png", "chapter": "ch2", "scale": 0.5 },
+    { "file": "board-ch3-work-requests.png", "chapter": "ch3", "scale": 0.5 },
+    { "file": "board-signal-triage.png", "slices": ["JoinOpenWorkRequest", "ParkUnmappedSignal"], "scale": 0.6 },
+    { "file": "board-open-work-request.png", "slices": ["OpenWorkRequest"], "scale": 0.6 },
+    { "file": "board-retries.png", "slices": ["SendWorkRequestAgain", "FailUnansweredWorkRequest"], "scale": 0.6 },
+    { "file": "board-dismiss-parked-signal.png", "slices": ["DismissParkedSignal"], "scale": 0.6 },
+    { "file": "board-withdraw-work-request.png", "slices": ["NoteWorkOrderDeclined", "WithdrawWorkRequest"], "scale": 0.6 },
+    { "file": "phase-8b-board-ch1-tags-and-assets.png", "slices": ["OtTags", "AssetManagerAssets"], "scale": 0.5 },
+    { "file": "phase-8b-board-ch2-signals-from-ot.png", "slices": ["MaintenanceSignals", "ParkedSignalList"], "scale": 0.5 },
+    { "file": "phase-8b-board-ch3-work-requests.png", "slices": ["WorkRequests", "EngineerNeedsAttention"], "scale": 0.5 },
+    { "file": "phase-5-board-unmap-decommissioned.png", "slices": ["TakeInAssetDecommissioning", "UnmapTagOfDecommissionedAsset"], "scale": 0.6 },
+    { "file": "phase-5-board-return-to-normal.png", "slices": ["TakeInAlarmReturnToNormal"], "scale": 0.6 },
+    { "file": "phase-5-board-planner-retry.png", "slices": ["NeedsAttention", "RetryParkedSignalAsPlanner"], "scale": 0.6 }
+  ]
+}

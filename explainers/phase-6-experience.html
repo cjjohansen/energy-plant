@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase 6: the experience model (Strandvig Energi IT/OT)</title>
+<style>
+  :root { --ink:#1d2433; --soft:#5b6478; --line:#d9dee8; --bg:#f6f7fa; --card:#fff; --event:#ffb04d; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:linear-gradient(135deg,#0f172a,#134e4a); color:#fff; padding:40px 16px 32px; }
+  header .wrap, main { max-width:920px; margin:auto; }
+  header small { letter-spacing:.12em; text-transform:uppercase; opacity:.75; }
+  header h1 { margin:.2em 0 .3em; font-size:2rem; }
+  header a { color:#fff; }
+  main { padding:16px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px; margin:18px 0; overflow-x:auto; }
+  h2 { margin-top:0; font-size:1.3rem; }
+  .tldr { border-left:5px solid var(--event); background:#fff8eb; }
+  table { border-collapse:collapse; width:100%; font-size:.92rem; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#f1f4f9; }
+  code { background:#f1f4f9; padding:1px 5px; border-radius:4px; font-size:.9em; }
+  pre { background:#0f172a; color:#e2e8f0; padding:12px 14px; border-radius:8px; font-size:.85rem; overflow-x:auto; }
+  svg { width:100%; min-width:600px; height:auto; display:block; }
+  footer { text-align:center; color:var(--soft); font-size:.85rem; padding:24px; }
+
+  /* Phase navigation bar (course rule: previous, Phase N of M, next; top and bottom) */
+  nav.phases { background:#fff; border-bottom:1px solid #d9dee8; font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  nav.phases .wrap { max-width:960px; margin:auto; padding:10px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  nav.phases a { color:#1d4ed8; font-weight:600; text-decoration:none; }
+  nav.phases a:hover { text-decoration:underline; }
+  nav.phases .here { font-weight:700; color:#1d2433; }
+  nav.phases .muted { color:#8b93a5; }
+  nav.phases.bottom { border-top:1px solid #d9dee8; border-bottom:none; margin-top:24px; }
+  /* Board pictures: cut from the rendered board by scripts/board-cuts.mjs (explainers/board-cuts.json) */
+  figure.board { margin:14px 0; }
+  figure.board > a { display:block; overflow-x:auto; }
+  figure.board img { max-width:100%; border:1px solid #d9dee8; border-radius:8px; display:block; }
+  figure.board.narrow img { max-width:min(100%, 460px); }
+  figure.board figcaption { color:#5b6478; font-size:.88rem; margin-top:6px; }
+</style>
+</head>
+<body>
+<nav class="phases" aria-label="Course phases"><div class="wrap">
+  <a href="phase-5-backend.html">&larr; Phase 5: the backend</a>
+  <span class="here">Phase 6 of 9</span>
+  <a href="phase-7-ux.html">Phase 7: UX design &rarr;</a>
+</div></nav>
+<header><div class="wrap">
+  <small>Course run emf-zh56e · energy run-000001 · Phase 6 of 9</small>
+  <h1>The experience model, explained for beginners</h1>
+  <p>The event model says what people do. It does not say who they are, where they stand, which button
+  opens which form, or what they see afterwards. The experience model (Tessera) answers that, before
+  anyone draws a screen.</p>
+</div></header>
+<main>
+
+<section class="tldr">
+  <h2>In one sentence</h2>
+  <p>A script read the event model and drafted <b>7 screens and 6 tasks</b>; Cartographer then
+  <b>proposed answers to 15 questions</b> (who the people are, where each task starts, what a screen hides,
+  what a person sees afterwards), and CJ accepts or fixes them in one batch. The event model did not change.</p>
+</section>
+
+<section>
+  <h2>1. Two models, two jobs</h2>
+  <p>The <b>Kairos</b> model (phases 2 to 5) holds the business: events, commands, views and rules. The
+  <b>Tessera</b> file sits next to it and holds the experience. It points into Kairos by name
+  (<code>view:Tags.field:mapped</code>), so it can never invent a field the business does not have.</p>
+  <svg viewBox="0 0 880 190" role="img" aria-label="The Kairos model feeds a draft script, which writes the Tessera file; Cartographer adds proposals; CJ reviews; a frontend reads the decided file">
+    <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#475569"/></marker></defs>
+    <g font-family="system-ui" font-size="13" text-anchor="middle">
+      <rect x="10" y="60" width="150" height="70" rx="8" fill="#f1f4f9" stroke="#475569"/>
+      <text x="85" y="90">Kairos model</text><text x="85" y="108" font-size="11">what happens</text>
+      <rect x="200" y="60" width="140" height="70" rx="8" fill="#e2e8f0" stroke="#475569"/>
+      <text x="270" y="90">draft script</text><text x="270" y="108" font-size="11">derives what it can</text>
+      <rect x="380" y="60" width="150" height="70" rx="8" fill="#ccfbf1" stroke="#0f766e"/>
+      <text x="455" y="90">Tessera file</text><text x="455" y="108" font-size="11">15 open questions</text>
+      <rect x="570" y="10" width="140" height="60" rx="8" fill="#dbeafe" stroke="#1d4ed8"/>
+      <text x="640" y="36">Cartographer</text><text x="640" y="54" font-size="11">proposes answers</text>
+      <rect x="570" y="120" width="140" height="60" rx="8" fill="#fee2e2" stroke="#b91c1c"/>
+      <text x="640" y="146">CJ</text><text x="640" y="164" font-size="11">accepts or fixes</text>
+      <rect x="750" y="60" width="120" height="70" rx="8" fill="#f1f4f9" stroke="#475569"/>
+      <text x="810" y="90">frontend</text><text x="810" y="108" font-size="11">phase 7</text>
+      <g stroke="#475569" stroke-width="1.6" fill="none" marker-end="url(#a)">
+        <line x1="160" y1="95" x2="198" y2="95"/><line x1="340" y1="95" x2="378" y2="95"/>
+        <line x1="530" y1="80" x2="568" y2="45"/><line x1="640" y1="70" x2="640" y2="118"/>
+        <line x1="710" y1="150" x2="760" y2="132"/>
+      </g>
+    </g>
+  </svg>
+  <p>An answer the script could read from the model is <b>derived</b>. An answer Cartographer suggests is
+  <b>proposed</b>: nothing uses it until CJ accepts it. Only then does it become <b>asked</b>, a decision.</p>
+</section>
+
+<section>
+  <h2>2. Three people, two places</h2>
+  <p>A <b>persona</b> adds what the event model does not hold: the job, how expert the person is, how
+  often they come, and where they stand. Where they stand changes the screen: a tablet on the plant floor
+  needs short lists and big buttons; a desk in the office can show a dense table.</p>
+  <svg viewBox="0 0 880 230" role="img" aria-label="Mette the control engineer on a tablet at the pump; Jonas the planner and the IT asset manager at desktops">
+    <g font-family="system-ui" font-size="13" text-anchor="middle">
+      <rect x="10" y="10" width="270" height="210" rx="10" fill="#fff8eb" stroke="#b45309"/>
+      <text x="145" y="36" font-weight="600">Mette, control engineer (OT)</text>
+      <rect x="95" y="52" width="100" height="72" rx="8" fill="#fff" stroke="#1d2433" stroke-width="2"/>
+      <text x="145" y="84" font-size="11">tablet</text><text x="145" y="100" font-size="11">Tags to map</text>
+      <text x="145" y="150" font-size="12">on the plant floor, beside the pump</text>
+      <text x="145" y="170" font-size="12">expert, a few times a week</text>
+      <text x="145" y="190" font-size="12">maps tags, retries parked signals</text>
+      <rect x="305" y="10" width="270" height="210" rx="10" fill="#eff6ff" stroke="#1d4ed8"/>
+      <text x="440" y="36" font-weight="600">Jonas, maintenance planner (IT)</text>
+      <rect x="380" y="52" width="120" height="66" rx="4" fill="#fff" stroke="#1d2433" stroke-width="2"/>
+      <rect x="430" y="118" width="20" height="10" fill="#1d2433"/>
+      <text x="440" y="84" font-size="11">desktop</text><text x="440" y="100" font-size="11">Work requests</text>
+      <text x="440" y="150" font-size="12">maintenance office, next to the ERP</text>
+      <text x="440" y="170" font-size="12">trained, daily, dense tables</text>
+      <text x="440" y="190" font-size="12">retries or withdraws failed requests</text>
+      <rect x="600" y="10" width="270" height="210" rx="10" fill="#f1f4f9" stroke="#475569" stroke-dasharray="6 4"/>
+      <text x="735" y="36" font-weight="600">IT asset manager</text>
+      <rect x="675" y="52" width="120" height="66" rx="4" fill="#fff" stroke="#1d2433" stroke-width="2"/>
+      <rect x="725" y="118" width="20" height="10" fill="#1d2433"/>
+      <text x="735" y="84" font-size="11">desktop</text><text x="735" y="100" font-size="11">Assets</text>
+      <text x="735" y="150" font-size="12">IT office, weekly</text>
+      <text x="735" y="170" font-size="12">finds tags on retired assets</text>
+      <text x="735" y="190" font-size="12" fill="#b91c1c">no actor in the model yet (gap G1)</text>
+    </g>
+  </svg>
+</section>
+
+<section>
+  <h2>3. One task from start to finish: map a tag</h2>
+  <p>Mette replaced pump 3's motor. She opens <b>Tags to map</b>, taps the row of <code>KV2.P03.VT301</code>,
+  and a drawer opens over the list. She picks asset <code>10023417</code>, writes a note and saves.</p>
+  <svg viewBox="0 0 880 210" role="img" aria-label="Launch from a row, fill a drawer, wait while pending, then see the outcome on two screens">
+    <defs><marker id="b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#475569"/></marker></defs>
+    <g font-family="system-ui" font-size="12.5" text-anchor="middle">
+      <rect x="10" y="40" width="190" height="100" rx="8" fill="#f1f4f9" stroke="#475569"/>
+      <text x="105" y="64" font-weight="600">1. launch</text><text x="105" y="86" font-size="11">a row of Tags to map</text><text x="105" y="104" font-size="11">the tag is already filled in</text><text x="105" y="122" font-size="11">(row action)</text>
+      <rect x="230" y="40" width="190" height="100" rx="8" fill="#dbeafe" stroke="#1d4ed8"/>
+      <text x="325" y="64" font-weight="600">2. drawer</text><text x="325" y="86" font-size="11">pick the asset, write a note</text><text x="325" y="104" font-size="11">the list stays in view</text>
+      <rect x="450" y="40" width="190" height="100" rx="8" fill="#fde68a" stroke="#b45309"/>
+      <text x="545" y="64" font-weight="600">3. pending</text><text x="545" y="86" font-size="11">the server decides</text><text x="545" y="104" font-size="11">the screen waits for the view</text><text x="545" y="122" font-size="11">(never optimistic)</text>
+      <rect x="670" y="10" width="200" height="70" rx="8" fill="#ccfbf1" stroke="#0f766e"/>
+      <text x="770" y="34" font-weight="600">4a. outcome</text><text x="770" y="54" font-size="11">Tags: the row says mapped</text>
+      <rect x="670" y="100" width="200" height="70" rx="8" fill="#ccfbf1" stroke="#0f766e"/>
+      <text x="770" y="124" font-weight="600">4b. outcome</text><text x="770" y="144" font-size="11">Tags to map: the row is gone</text>
+      <rect x="450" y="160" width="190" height="44" rx="8" fill="#fee2e2" stroke="#b91c1c"/>
+      <text x="545" y="180" font-size="11">refused: stay in the drawer,</text><text x="545" y="196" font-size="11">"Pick an asset that is in service"</text>
+      <g stroke="#475569" stroke-width="1.6" fill="none" marker-end="url(#b)">
+        <line x1="200" y1="90" x2="228" y2="90"/><line x1="420" y1="90" x2="448" y2="90"/>
+        <line x1="640" y1="75" x2="668" y2="50"/><line x1="640" y1="105" x2="668" y2="130"/>
+        <line x1="545" y1="140" x2="545" y2="158"/>
+      </g>
+    </g>
+  </svg>
+  <p>Every step is a line in the Tessera file: the launch point and its <code>presentation: drawer</code>, the
+  certainty <code>pending</code>, the recovery words for each refusal, and the <code>outcome</code> with the
+  value a test can check (<code>mapped: true</code>).</p>
+</section>
+
+<section>
+  <h2>4. Show and hide, tested by examples</h2>
+  <p>A screen often hides something that does not apply. We never write the rule alone: we write
+  <b>examples first</b>, and the rule must make every example pass. The validator runs them.</p>
+  <table>
+    <tr><th>screen</th><th>Given</th><th>Then</th></tr>
+    <tr><td>Tags</td><td>tag <code>KV2.P03.VT301</code> is mapped</td><td>"Remove the mapping" shows; the unmap reason is hidden</td></tr>
+    <tr><td>Tags</td><td>spare tag <code>KV2.P03.VT309</code> is not mapped</td><td>"Remove the mapping" is hidden; why it was unmapped shows</td></tr>
+    <tr><td>Assets</td><td>asset <code>10011002</code> is decommissioned</td><td>no "Map tag to asset" on its row</td></tr>
+    <tr><td>Signals</td><td>an alarm: 11.2 mm/s, limit 9.0</td><td>measured value and limit show; zone and recommendation are hidden</td></tr>
+    <tr><td>Signals</td><td>a finding: zone C, analyst Lars Kjær</td><td>zone, recommendation and analyst show; measured value is hidden</td></tr>
+    <tr><td>Work requests</td><td>declined by the ERP</td><td>the decline reason shows; the closing words are hidden</td></tr>
+  </table>
+  <p>Hiding is only a courtesy. The server still decides, and a refused command still shows its refusal.</p>
+</section>
+
+<section>
+  <h2>5. Too much on one screen</h2>
+  <p>Tessera counts what a person must look at before they open anything (the <b>load</b>). Three screens were
+  over budget. The proposal keeps the daily question in the list and moves the rest into the detail that opens
+  on demand:</p>
+  <svg viewBox="0 0 880 150" role="img" aria-label="Visible items per screen before and after: Tags 18 to 9, Signals 17 to 8, Work requests 19 to 12">
+    <g font-family="system-ui" font-size="13">
+      <text x="10" y="34">Tags</text>
+      <rect x="150" y="20" width="540" height="18" fill="#e2e8f0"/><rect x="150" y="20" width="270" height="18" fill="#0f766e"/>
+      <text x="700" y="34">18 to 9 (budget 9)</text>
+      <text x="10" y="74">Signals</text>
+      <rect x="150" y="60" width="510" height="18" fill="#e2e8f0"/><rect x="150" y="60" width="240" height="18" fill="#1d4ed8"/>
+      <text x="700" y="74">17 to 8 (budget 15)</text>
+      <text x="10" y="114">Work requests</text>
+      <rect x="150" y="100" width="570" height="18" fill="#e2e8f0"/><rect x="150" y="100" width="360" height="18" fill="#1d4ed8"/>
+      <text x="730" y="114">19 to 12 (budget 15)</text>
+      <text x="150" y="144" font-size="11" fill="#5b6478">grey: before; colour: after the proposal. Jonas works at a desk, so his budget is the dense one.</text>
+    </g>
+  </svg>
+</section>
+
+<section>
+  <h2>6. What Tessera found in the event model</h2>
+  <p>Tessera reads Kairos, so it shows where the event model is thin. We did not change the model; CJ decides.</p>
+  <table>
+    <tr><th>gap</th><th>what it means</th><th>suggested change</th></tr>
+    <tr><td>G1</td><td>The brief has an IT asset manager, but the model has no actor for that person.</td><td>a read-only actor with the asset screens (a permission decision)</td></tr>
+    <tr><td>G2</td><td>The mockups give Assets, Signals and Needs attention to both roles; a Kairos screen has one actor.</td><td>a second screen slice per role, if each role needs it</td></tr>
+    <tr><td>G3</td><td>The "asset decommissioned" flag sits in a second list, joined by asset; a tag row cannot show it.</td><td>move the flag back onto Tags when the factory builds it (phase 5b note)</td></tr>
+  </table>
+  <p>The 14 proposals and the gaps are listed in <code>model/TESSERA-REVIEW-phase-6.md</code>. The Tessera validator
+  reports 0 errors; its 63 warnings each mean "a proposal waits for CJ".</p>
+</section>
+
+</main>
+<nav class="phases bottom" aria-label="Course phases"><div class="wrap">
+  <a href="phase-5-backend.html">&larr; Phase 5: the backend</a>
+  <span class="here">Phase 6 of 9</span>
+  <a href="phase-7-ux.html">Phase 7: UX design &rarr;</a>
+</div></nav>
+<footer>Review: model/TESSERA-REVIEW-phase-6.md · experience model: model/strandvig.tessera.yml · event model: model/strandvig.kairos.yml</footer>
+</body>
+</html>

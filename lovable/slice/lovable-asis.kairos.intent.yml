@@ -1,0 +1,5 @@
+# Intent sidecar (spec-v0 §2, §15): the Lovable prototype read as an as-is system (emf-bmh2k.2).
+intention: as-is
+validationTarget: information
+purpose: Records what the Lovable prototype plant-overview-studio shows (screens, drawers, lists, sample data), to compare UI-first discovery with the hand-made Strandvig model. Information target, so no target check runs.
+sourceRevision: { revision: "591537e5", source: "Lovable prototype plant-overview-studio (private repo)", read: 2026-11-27 }

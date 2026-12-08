@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:strandvig:contracts:SignalMapping.TagMappingRemoved:v1",
+  "title": "SignalMapping.TagMappingRemoved v1",
+  "description": "A tag is no longer linked to an asset.",
+  "x-kairos": {
+    "model": "strandvig.kairos.yml",
+    "context": "SignalMapping",
+    "message": "TagMappingRemoved",
+    "version": 1,
+    "owner": "dmz-integration",
+    "publishedBy": "SignalMapping (slice PublishTagUnmapped)",
+    "receivedBy": [
+      "NoteTagUnmapped"
+    ],
+    "compatibility": "FULL"
+  },
+  "type": "object",
+  "properties": {
+    "tagId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "tagName": {
+      "type": "string"
+    },
+    "assetId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "The asset of the tag's latest mapping, the one the link is removed from."
+    },
+    "assetNumber": {
+      "type": "string",
+      "description": "The asset number of the tag's latest mapping."
+    },
+    "reason": {
+      "type": "string"
+    },
+    "unmappedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "tagId",
+    "tagName",
+    "assetId",
+    "assetNumber",
+    "reason",
+    "unmappedAt"
+  ],
+  "additionalProperties": true,
+  "examples": [
+    {
+      "tagId": "28c26d19-3886-453d-88fa-c4658b268ca1",
+      "tagName": "KV2.P03.TT302",
+      "assetId": "72947711-1268-4f35-9a84-5e8b7fb03e37",
+      "assetNumber": "10023416",
+      "reason": "Sensor removed when the bearing housing was replaced.",
+      "unmappedAt": "2026-12-10T13:15:00Z"
+    }
+  ]
+}

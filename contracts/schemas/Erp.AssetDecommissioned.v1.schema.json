@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:strandvig:contracts:Erp.AssetDecommissioned:v1",
+  "title": "Erp.AssetDecommissioned v1",
+  "description": "The ERP took a piece of equipment out of service.",
+  "x-kairos": {
+    "model": "strandvig.kairos.yml",
+    "context": "Erp",
+    "message": "AssetDecommissioned",
+    "version": 1,
+    "owner": "it-erp-maintenance",
+    "publishedBy": "Erp (foreign)",
+    "receivedBy": [
+      "TakeInAssetDecommissioning"
+    ],
+    "compatibility": "FULL"
+  },
+  "type": "object",
+  "properties": {
+    "assetNumber": {
+      "type": "string"
+    },
+    "decommissionedOn": {
+      "type": "string",
+      "format": "date"
+    }
+  },
+  "required": [
+    "assetNumber",
+    "decommissionedOn"
+  ],
+  "additionalProperties": true,
+  "examples": [
+    {
+      "assetNumber": "10011890",
+      "decommissionedOn": "2026-10-30"
+    }
+  ]
+}

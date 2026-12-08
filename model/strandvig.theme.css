@@ -1,0 +1,110 @@
+/*
+ * Strandvig theme: the look of the Lovable prototype, as one theme file (ADR-0143 format, accepted).
+ *
+ * Source: the restructured Lovable app (plant-overview-studio, branch restructure-slices-emf-bmh2k.6, PR #1),
+ * src/styles.css, commit f1f5934. Extracted for emf-bmh2k.8 part 1. Read by:
+ * - the NiceGUI app (python-nicegui/src/strandvig_ui/theme.py, emf-bmh2k.8 part 4): Quasar colours and fonts;
+ * - the factory web: the Tessera file (strandvig.tessera.yml) names this file with its `theme` key (ADR-0143), and
+ *   generate --web writes it to web/src/shared/theme.css.
+ *
+ * Token names: shadcn/ui (--background ... --ring, --radius, --chart-1..5), the ISA-101 status tokens
+ * (--status-normal, --status-warning, --status-alarm, and Lovable's --status-advisory and --status-ok), the fonts
+ * (--font-sans, --font-mono), Lovable's sidebar tokens and type scale. All colours are oklch, as Lovable writes them.
+ *
+ * .dark is Lovable's theme as it is: Lovable defines only a dark theme (its :root carries color-scheme: dark), the
+ * control-room look of an ISA-101 high-performance HMI. :root (light) is not in Lovable: it is the same hues on a
+ * light ground, made for this file (a person may change it in Lovable later and pull it again, part 5).
+ *
+ * ISA-101: grey is normal, colour means abnormal. Red alarm, amber warning, blue advisory (low priority); green only
+ * for a finished or healthy state (closed, live service), never for a normal process value.
+ */
+
+:root {
+  --radius: 0.375rem;
+  --background: oklch(0.985 0.003 250);
+  --foreground: oklch(0.2 0.014 250);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.014 250);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.014 250);
+  --primary: oklch(0.62 0.15 70);
+  --primary-foreground: oklch(0.99 0.005 75);
+  --secondary: oklch(0.95 0.006 250);
+  --secondary-foreground: oklch(0.25 0.016 250);
+  --muted: oklch(0.955 0.005 250);
+  --muted-foreground: oklch(0.5 0.02 245);
+  --accent: oklch(0.93 0.02 230);
+  --accent-foreground: oklch(0.22 0.02 240);
+  --destructive: oklch(0.58 0.21 25);
+  --destructive-foreground: oklch(0.98 0 0);
+  --border: oklch(0.9 0.008 250);
+  --input: oklch(0.88 0.008 250);
+  --ring: oklch(0.62 0.15 70);
+  --status-normal: oklch(0.55 0.015 245);
+  --status-alarm: oklch(0.58 0.21 25);
+  --status-warning: oklch(0.72 0.15 75);
+  --status-advisory: oklch(0.55 0.11 235);
+  --status-ok: oklch(0.6 0.12 170);
+  --chart-1: oklch(0.62 0.15 70);
+  --chart-2: oklch(0.6 0.12 170);
+  --chart-3: oklch(0.55 0.11 235);
+  --chart-4: oklch(0.58 0.21 25);
+  --chart-5: oklch(0.55 0.14 300);
+  --sidebar: oklch(0.965 0.005 250);
+  --sidebar-foreground: oklch(0.3 0.014 250);
+  --sidebar-primary: oklch(0.62 0.15 70);
+  --sidebar-primary-foreground: oklch(0.99 0.005 75);
+  --sidebar-accent: oklch(0.92 0.008 250);
+  --sidebar-accent-foreground: oklch(0.2 0.014 250);
+  --sidebar-border: oklch(0.9 0.008 250);
+  --sidebar-ring: oklch(0.62 0.15 70);
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --text-label: 0.6875rem;
+  --text-body-sm: 0.8125rem;
+}
+
+.dark {
+  --radius: 0.375rem;
+  --background: oklch(0.17 0.012 250);
+  --foreground: oklch(0.93 0.008 240);
+  --card: oklch(0.21 0.014 250);
+  --card-foreground: oklch(0.93 0.008 240);
+  --popover: oklch(0.22 0.014 250);
+  --popover-foreground: oklch(0.93 0.008 240);
+  --primary: oklch(0.8 0.15 75);
+  --primary-foreground: oklch(0.18 0.02 250);
+  --secondary: oklch(0.26 0.016 250);
+  --secondary-foreground: oklch(0.9 0.01 240);
+  --muted: oklch(0.24 0.014 250);
+  --muted-foreground: oklch(0.68 0.02 245);
+  --accent: oklch(0.29 0.03 230);
+  --accent-foreground: oklch(0.95 0.01 240);
+  --destructive: oklch(0.64 0.21 25);
+  --destructive-foreground: oklch(0.98 0 0);
+  --border: oklch(0.3 0.016 250);
+  --input: oklch(0.32 0.016 250);
+  --ring: oklch(0.8 0.15 75);
+  --status-normal: oklch(0.62 0.015 245);
+  --status-alarm: oklch(0.66 0.21 25);
+  --status-warning: oklch(0.8 0.15 75);
+  --status-advisory: oklch(0.72 0.11 235);
+  --status-ok: oklch(0.74 0.12 170);
+  --chart-1: oklch(0.8 0.15 75);
+  --chart-2: oklch(0.74 0.12 170);
+  --chart-3: oklch(0.72 0.11 235);
+  --chart-4: oklch(0.66 0.21 25);
+  --chart-5: oklch(0.7 0.14 300);
+  --sidebar: oklch(0.145 0.012 250);
+  --sidebar-foreground: oklch(0.86 0.01 240);
+  --sidebar-primary: oklch(0.8 0.15 75);
+  --sidebar-primary-foreground: oklch(0.18 0.02 250);
+  --sidebar-accent: oklch(0.23 0.016 250);
+  --sidebar-accent-foreground: oklch(0.95 0.01 240);
+  --sidebar-border: oklch(0.26 0.016 250);
+  --sidebar-ring: oklch(0.8 0.15 75);
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --text-label: 0.6875rem;
+  --text-body-sm: 0.8125rem;
+}
