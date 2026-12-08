@@ -62,7 +62,7 @@
   <small>Course run emf-zh56e · energy run-000001 · Phase 8c of 9</small>
   <h1>A NiceGUI front end, explained for beginners</h1>
   <p>Phase 8 built the screens in React. Phase 8b added a Python service that reads the views. Phase 8c builds the
-  screens again in the customer's own stack: Python and NiceGUI. It reads through the Python read side and sends
+  screens again in Python with NiceGUI, to show the same model in another stack. It reads through the Python read side and sends
   every command to the C# app.</p>
   <p style="margin-top:12px"><a href="../python-nicegui/README.md">Open the NiceGUI project README →</a> &nbsp;
   <a href="../model/strandvig.board.html">Open the event-model board →</a></p>
@@ -117,7 +117,7 @@
   command; the NiceGUI app only sends it and shows the answer.</p>
   <p><b>Why a separate app, not mounted in the read side.</b> NiceGUI 4.1 needs FastAPI 0.143 or newer. The read side
   pins FastAPI 0.115.6, and its tests hold it to the C# contract. A separate app leaves the read side as it is, and it
-  is the shape the customer runs: a UI service that calls an API.</p>
+  is a common shape: a UI service that calls an API.</p>
 </section>
 
 <section>

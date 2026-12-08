@@ -1,6 +1,6 @@
 # Strandvig in NiceGUI (phase 8c)
 
-A front end in the customer's UI stack: Python 3.12 and [NiceGUI](https://nicegui.io). It shows the same screens as
+A second front end in Python 3.12 with [NiceGUI](https://nicegui.io), to show the same model in another stack. It shows the same screens as
 the React web in `../app/web`, for the same three people, and it adds no logic of its own:
 
 - **Reads** go to the Python read side (`../python-read-side`, phase 8b, FastAPI on port 5090).
@@ -42,8 +42,8 @@ Open http://localhost:8080 and pick a person. The first run makes `.venv` with t
 
 NiceGUI 4.1 needs FastAPI 0.143 or newer; the read side pins FastAPI 0.115.6, and its OpenAPI match test and contract
 test hold it to the C# contract. Mounting NiceGUI there (`ui.run_with(app)`) would change the read side's
-dependencies and its served routes. A separate app keeps the read side as it is, and it is the same shape the
-customer runs: a UI service that calls an API.
+dependencies and its served routes. A separate app keeps the read side as it is, and it is a common shape: a UI
+service that calls an API.
 
 ## Sign-in: no tokens by hand
 
