@@ -1,0 +1,86 @@
+# Binding file (spec-v0 §2, ADR-0117, ADR-0122): how the published events reach the broker in the DMZ.
+# RabbitMQ is a given at Strandvig. The exchange names are a proposal (open question for the integration lead).
+bindings: "0"
+transport: rabbitmq
+contexts:
+  Scada:
+    owner: ot-control-systems
+    messages:
+      TagConfigured:
+        exchange: ot.historian.events
+        exchangeType: topic
+        routingKey: tag.configured
+        compatibility: FULL
+      TagValueReported:
+        exchange: ot.historian.values
+        exchangeType: topic
+        routingKey: tag.value
+        compatibility: FULL
+      AlarmRaised:
+        exchange: ot.scada.alarms
+        exchangeType: topic
+        routingKey: alarm.raised
+        compatibility: FULL
+      AlarmReturnedToNormal:
+        exchange: ot.scada.alarms
+        exchangeType: topic
+        routingKey: alarm.returned-to-normal
+        compatibility: FULL
+  ConditionMonitoring:
+    owner: ot-condition-monitoring
+    messages:
+      FindingReported:
+        exchange: ot.cm.events
+        exchangeType: topic
+        routingKey: finding.reported
+        compatibility: FULL
+  Erp:
+    owner: it-erp-maintenance
+    messages:
+      PlantRegistered:
+        exchange: it.erp.assets
+        exchangeType: topic
+        routingKey: plant.registered
+        compatibility: FULL
+      AssetRegistered:
+        exchange: it.erp.assets
+        exchangeType: topic
+        routingKey: asset.registered
+        compatibility: FULL
+      AssetDecommissioned:
+        exchange: it.erp.assets
+        exchangeType: topic
+        routingKey: asset.decommissioned
+        compatibility: FULL
+      WorkOrderCreated:
+        exchange: it.erp.workorders
+        exchangeType: topic
+        routingKey: workorder.created
+        compatibility: FULL
+      WorkOrderRequestDeclined:
+        exchange: it.erp.workorders
+        exchangeType: topic
+        routingKey: workorder.request-declined
+        compatibility: FULL
+      WorkOrderClosed:
+        exchange: it.erp.workorders
+        exchangeType: topic
+        routingKey: workorder.closed
+        compatibility: FULL
+  SignalMapping:
+    owner: dmz-integration
+    messages:
+      TagMapped:
+        exchange: dmz.signal-mapping.events
+        compatibility: FULL
+      TagMappingRemoved:
+        exchange: dmz.signal-mapping.events
+        compatibility: FULL
+  Maintenance:
+    owner: dmz-integration
+    messages:
+      # signalKind is the string enum SignalKind (ADR-0166): a value added to it is a forward-compatibility change,
+      # so a consumer built before it rejects the new value; FULL means it needs a new message version first.
+      WorkOrderRequested:
+        exchange: dmz.maintenance.requests
+        compatibility: FULL

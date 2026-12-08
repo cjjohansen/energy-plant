@@ -1,0 +1,502 @@
+[
+  {
+    "flow": "0. Setup",
+    "step": "ERP publishes 7 assets, historian publishes 7 tags",
+    "who": "foreign system (RabbitMQ)",
+    "via": "broker",
+    "expected": "the Tags and Assets views list them all",
+    "pass": true,
+    "actual": "7 tags, 7 assets",
+    "shot": null
+  },
+  {
+    "flow": "A. Tag mapping",
+    "step": "Tags to map lists every new tag",
+    "who": "Mette (control engineer)",
+    "via": "web",
+    "expected": "7 tags on Tags to map, each with a Map button",
+    "pass": true,
+    "actual": "7 Map buttons",
+    "shot": "shots/01-mette-tags-to-map.png"
+  },
+  {
+    "flow": "A. Tag mapping",
+    "step": "Map KV2.P03.VT301 to asset 10023417 in the drawer",
+    "who": "Mette (control engineer)",
+    "via": "web",
+    "expected": "toast 'Map: done.'; the tag shows asset 10023417",
+    "pass": true,
+    "actual": "toast: Map: done.; view assetNumber 10023417",
+    "shot": "shots/02-mette-map-drawer.png"
+  },
+  {
+    "flow": "A. Tag mapping",
+    "step": "Map four more tags (PT303, VT201, PT101, TT110)",
+    "who": "Mette (control engineer)",
+    "via": "api",
+    "expected": "201 each",
+    "pass": true,
+    "actual": "201, 201, 201, 201",
+    "shot": null
+  },
+  {
+    "flow": "A. Tag mapping",
+    "step": "Map KV2.K01.TT205 to an asset of another plant (SH1)",
+    "who": "Mette (control engineer)",
+    "via": "web",
+    "expected": "refused in the drawer: the tag and the asset belong to different plants",
+    "pass": true,
+    "actual": "alert: The tag and the asset belong to different plants. Pick an asset in the tag's plant.",
+    "shot": "shots/03-mette-map-refused-other-plant.png"
+  },
+  {
+    "flow": "A. Tag mapping",
+    "step": "Map a tag to the same asset again",
+    "who": "Mette (control engineer)",
+    "via": "api",
+    "expected": "refused AlreadyMappedToThisAsset",
+    "pass": true,
+    "actual": "409 AlreadyMappedToThisAsset",
+    "shot": null
+  },
+  {
+    "flow": "A. Tag mapping",
+    "step": "Unmap KV2.T01.PT101 from the Tags list with a reason",
+    "who": "Mette (control engineer)",
+    "via": "web",
+    "expected": "toast 'Unmap: done.'; the web goes to Tags to map, which lists the tag",
+    "pass": true,
+    "actual": "toast: Unmap: done.; url /tags/to-map; tag listed: true",
+    "shot": "shots/04-mette-after-unmap.png"
+  },
+  {
+    "flow": "A. Tag mapping",
+    "step": "Map KV2.T01.PT101 again to the asset it had before the unmap",
+    "who": "Mette (control engineer)",
+    "via": "api",
+    "expected": "201: the unmap ended the old link",
+    "pass": false,
+    "actual": "409 AlreadyMappedToThisAsset",
+    "shot": null
+  },
+  {
+    "flow": "A. Tag mapping",
+    "step": "The planner tries to map a tag",
+    "who": "Jonas (planner)",
+    "via": "api",
+    "expected": "403: mapping is the control engineer's task",
+    "pass": true,
+    "actual": "403",
+    "shot": null
+  },
+  {
+    "flow": "A. Tag mapping",
+    "step": "The asset manager tries to map a tag",
+    "who": "Sofie (asset manager)",
+    "via": "api",
+    "expected": "403",
+    "pass": true,
+    "actual": "403",
+    "shot": null
+  },
+  {
+    "flow": "A. Tag mapping",
+    "step": "ERP takes asset 10019876 (old pump 2 motor) out of service",
+    "who": "foreign system (RabbitMQ)",
+    "via": "broker",
+    "expected": "the asset manager's asset list shows it decommissioned",
+    "pass": true,
+    "actual": "decommissioned: true",
+    "shot": null
+  },
+  {
+    "flow": "A. Tag mapping",
+    "step": "Map a tag to the decommissioned asset",
+    "who": "Mette (control engineer)",
+    "via": "api",
+    "expected": "refused AssetIsDecommissioned",
+    "pass": true,
+    "actual": "409 AssetIsDecommissioned",
+    "shot": null
+  },
+  {
+    "flow": "A. Tag mapping",
+    "step": "Sofie's Tags list offers Unmap on mapped tags",
+    "who": "Sofie (asset manager)",
+    "via": "web",
+    "expected": "an Unmap button on KV2.P02.VT201 (asset out of service); Tessera offers it on every mapped tag, so KV2.P03.VT301 has one too and the server refuses it (later step)",
+    "pass": true,
+    "actual": "VT201: 1 Unmap button, VT301: 1",
+    "shot": "shots/05-sofie-tags.png"
+  },
+  {
+    "flow": "A. Tag mapping",
+    "step": "Sofie removes the mapping of KV2.P02.VT201 with a reason",
+    "who": "Sofie (asset manager)",
+    "via": "web",
+    "expected": "toast 'Unmap: done.'; the tag has no asset; the change list names the removal",
+    "pass": true,
+    "actual": "toast: Unmap: done.; tag unmapped: true; 2 change rows for the tag",
+    "shot": "shots/06-sofie-after-unmap.png"
+  },
+  {
+    "flow": "A. Tag mapping",
+    "step": "Sofie tries to unmap a tag of an asset in service",
+    "who": "Sofie (asset manager)",
+    "via": "api",
+    "expected": "refused AssetInService",
+    "pass": true,
+    "actual": "409 AssetInService",
+    "shot": null
+  },
+  {
+    "flow": "A. Tag mapping",
+    "step": "The app publishes TagMapped and TagMappingRemoved for the DMZ on dmz.signal-mapping.events",
+    "who": "the app, seen on the broker",
+    "via": "broker",
+    "expected": "the exchange the bindings file names exists on the broker",
+    "pass": false,
+    "actual": "404",
+    "shot": null
+  },
+  {
+    "flow": "B. Alarm to work request",
+    "step": "SCADA raises an alarm on KV2.P03.VT301 (mapped)",
+    "who": "foreign system (RabbitMQ)",
+    "via": "broker",
+    "expected": "the signal opens a work request, status 'waiting for the ERP', attempt 1 (the broker message has its own step)",
+    "pass": true,
+    "actual": "signal: opened a work request; request: waiting for the ERP, attempt 1; ERP queue: 0 message(s), attempt none",
+    "shot": null
+  },
+  {
+    "flow": "B. Alarm to work request",
+    "step": "The app publishes WorkOrderRequested (attempt 1) for the ERP on dmz.maintenance.requests",
+    "who": "the app, seen on the broker",
+    "via": "broker",
+    "expected": "one message on a queue bound to the exchange",
+    "pass": false,
+    "actual": "probe queue not bound: 404 {\"error\":\"not_found\",\"reason\":\"no exchange 'dmz.maintenance.requests' in vhost '/'\"}; 0 message(s) on the probe queue",
+    "shot": null
+  },
+  {
+    "flow": "B. Alarm to work request",
+    "step": "SCADA raises the same alarm again (chattering)",
+    "who": "foreign system (RabbitMQ)",
+    "via": "broker",
+    "expected": "the signal joins the open request; occurrences 2; no new request",
+    "pass": true,
+    "actual": "1 joined signal; occurrences 2; 1 request(s); 0 new message(s)",
+    "shot": null
+  },
+  {
+    "flow": "C. Alarm returned to normal",
+    "step": "SCADA reports the first alarm returned to normal",
+    "who": "foreign system (RabbitMQ)",
+    "via": "broker",
+    "expected": "the signal and the request show the return time and value; status, attempt and occurrences do not change",
+    "pass": true,
+    "actual": "request returnedToNormalAt 2026-11-27T11:40:04.315Z; signal returnedToNormalValue 5.9; status 'waiting for the ERP', attempt 1, occurrences 2 (before: 'waiting for the ERP', 1, 2); 0 message(s)",
+    "shot": null
+  },
+  {
+    "flow": "C. Alarm returned to normal",
+    "step": "SCADA reports a return to normal for an alarm the app never saw",
+    "who": "foreign system (RabbitMQ)",
+    "via": "broker",
+    "expected": "ignored: no signal and no request changes",
+    "pass": true,
+    "actual": "work request rows unchanged",
+    "shot": null
+  },
+  {
+    "flow": "C. Alarm returned to normal",
+    "step": "Jonas sees the return to normal as information on Work requests and Signals",
+    "who": "Jonas (planner)",
+    "via": "web",
+    "expected": "a 'returned to normal' value on the row; the status stays 'waiting for the ERP'",
+    "pass": true,
+    "actual": "row: 10023417 2 1 waiting for the ERP KV2-FJV-P03-M KV2.P03.VT301 HI 2 DH pump 3 motor vibration high Fri 27 Nov · 16:00 Fri 27 Nov · 12:40",
+    "shot": "shots/07-jonas-work-requests-returned-to-normal.png"
+  },
+  {
+    "flow": "B. Alarm to work request",
+    "step": "No ERP answer within one hour: send again",
+    "who": "test clock",
+    "via": "broker",
+    "expected": "attempt 2 on the request (the broker message has its own step)",
+    "pass": true,
+    "actual": "1 wake-up(s) moved; status 'waiting for the ERP', attempt 2; ERP queue attempts []",
+    "shot": null
+  },
+  {
+    "flow": "B. Alarm to work request",
+    "step": "No ERP answer within one hour: send a third time",
+    "who": "test clock",
+    "via": "broker",
+    "expected": "attempt 3 on the request (the broker message has its own step)",
+    "pass": true,
+    "actual": "1 wake-up(s) moved; status 'waiting for the ERP', attempt 3; ERP queue attempts []",
+    "shot": null
+  },
+  {
+    "flow": "B. Alarm to work request",
+    "step": "No ERP answer within one hour of the third send: give up",
+    "who": "test clock",
+    "via": "broker",
+    "expected": "status 'no answer from the ERP'; the request is on Needs attention",
+    "pass": true,
+    "actual": "1 wake-up(s) moved; failed: true; on failed list: true; 0 message(s)",
+    "shot": null
+  },
+  {
+    "flow": "B. Alarm to work request",
+    "step": "Jonas sees the failed request on Needs attention, with Retry and Withdraw",
+    "who": "Jonas (planner)",
+    "via": "web",
+    "expected": "the row of KV2.P03.VT301 with a Retry and a Withdraw button",
+    "pass": true,
+    "actual": "Retry 1, Withdraw 1",
+    "shot": "shots/09-jonas-needs-attention-failed.png"
+  },
+  {
+    "flow": "B. Alarm to work request",
+    "step": "The control engineer tries to retry the work request",
+    "who": "Mette (control engineer)",
+    "via": "api",
+    "expected": "403: retrying a work request is the planner's task",
+    "pass": true,
+    "actual": "403",
+    "shot": null
+  },
+  {
+    "flow": "B. Alarm to work request",
+    "step": "Jonas retries the failed request",
+    "who": "Jonas (planner)",
+    "via": "web",
+    "expected": "toast 'Retry: done.'; status 'waiting for the ERP', attempt 1",
+    "pass": true,
+    "actual": "toast: true; waiting, attempt 1: true; ERP queue attempts []",
+    "shot": "shots/10-confirm-retry-KV2.P03.VT301.png"
+  },
+  {
+    "flow": "B. Alarm to work request",
+    "step": "Jonas retries the same request again",
+    "who": "Jonas (planner)",
+    "via": "api",
+    "expected": "refused WorkRequestNotFailed",
+    "pass": true,
+    "actual": "409 WorkRequestNotFailed",
+    "shot": null
+  },
+  {
+    "flow": "B. Alarm to work request",
+    "step": "ERP creates a work order for the request",
+    "who": "foreign system (RabbitMQ)",
+    "via": "broker",
+    "expected": "status 'work order created', work order number 4000187233",
+    "pass": true,
+    "actual": "status 'work order created', work order 4000187233",
+    "shot": null
+  },
+  {
+    "flow": "B. Alarm to work request",
+    "step": "No send again after the work order (the wake-up of the retry finds no row)",
+    "who": "test clock",
+    "via": "broker",
+    "expected": "attempt stays 1",
+    "pass": true,
+    "actual": "attempt 1; 0 message(s)",
+    "shot": null
+  },
+  {
+    "flow": "B. Alarm to work request",
+    "step": "ERP closes the work order",
+    "who": "foreign system (RabbitMQ)",
+    "via": "broker",
+    "expected": "status 'closed'",
+    "pass": true,
+    "actual": "status 'closed'",
+    "shot": null
+  },
+  {
+    "flow": "B. Alarm to work request",
+    "step": "A new alarm on the tag after the close opens a new request",
+    "who": "foreign system (RabbitMQ)",
+    "via": "broker",
+    "expected": "a second request for KV2.P03.VT301",
+    "pass": true,
+    "actual": "2 request(s) for the tag",
+    "shot": null
+  },
+  {
+    "flow": "B. Alarm to work request",
+    "step": "Alarm on KV2.P03.PT303, three sends with no answer",
+    "who": "foreign system (RabbitMQ)",
+    "via": "broker",
+    "expected": "status 'no answer from the ERP'",
+    "pass": true,
+    "actual": "status 'no answer from the ERP'",
+    "shot": null
+  },
+  {
+    "flow": "B. Alarm to work request",
+    "step": "The control engineer tries to withdraw it",
+    "who": "Mette (control engineer)",
+    "via": "api",
+    "expected": "403",
+    "pass": true,
+    "actual": "403",
+    "shot": null
+  },
+  {
+    "flow": "B. Alarm to work request",
+    "step": "Jonas withdraws the failed request with a reason",
+    "who": "Jonas (planner)",
+    "via": "web",
+    "expected": "toast 'Withdraw: done.'; status 'withdrawn'; the row leaves Needs attention",
+    "pass": true,
+    "actual": "toast: Withdraw: done.; withdrawn: true; off the failed list: true",
+    "shot": "shots/11-jonas-withdraw-drawer.png"
+  },
+  {
+    "flow": "B. Alarm to work request",
+    "step": "Alarm on KV2.T01.TT110; the ERP declines the request",
+    "who": "foreign system (RabbitMQ)",
+    "via": "broker",
+    "expected": "status 'declined by the ERP' with the reason; the request is on Needs attention",
+    "pass": true,
+    "actual": "declined: true; reason 'Functional location KV2-T01-LO is blocked for the turbine overhaul.'; on Needs attention: true",
+    "shot": null
+  },
+  {
+    "flow": "B. Alarm to work request",
+    "step": "Jonas sees the declined request on Needs attention",
+    "who": "Jonas (planner)",
+    "via": "web",
+    "expected": "the row of KV2.T01.TT110 with Retry and Withdraw",
+    "pass": true,
+    "actual": "Retry 1, Withdraw 1",
+    "shot": "shots/12-jonas-needs-attention-declined.png"
+  },
+  {
+    "flow": "B. Alarm to work request",
+    "step": "Jonas withdraws the declined request",
+    "who": "Jonas (planner)",
+    "via": "api",
+    "expected": "204 or 201; status 'withdrawn'",
+    "pass": true,
+    "actual": "204; withdrawn: true",
+    "shot": null
+  },
+  {
+    "flow": "D. Parked signal triage",
+    "step": "SCADA raises an alarm on KV2.K01.TT299 (no asset)",
+    "who": "foreign system (RabbitMQ)",
+    "via": "broker",
+    "expected": "the signal is parked: the tag has no asset; Mette's Parked signals and Jonas's Needs attention list it",
+    "pass": true,
+    "actual": "outcome 'parked: the tag has no asset'; Mette's list: true; Jonas's list: true",
+    "shot": null
+  },
+  {
+    "flow": "D. Parked signal triage",
+    "step": "Mette dismisses the spare input signal with a reason",
+    "who": "Mette (control engineer)",
+    "via": "web",
+    "expected": "toast 'Dismiss: done.'; outcome 'dismissed'; it leaves Parked signals",
+    "pass": true,
+    "actual": "toast: Dismiss: done.; off the list: true; outcome 'dismissed'",
+    "shot": "shots/13-mette-dismiss-drawer.png"
+  },
+  {
+    "flow": "D. Parked signal triage",
+    "step": "Mette dismisses the same signal again",
+    "who": "Mette (control engineer)",
+    "via": "api",
+    "expected": "refused SignalNotParked",
+    "pass": true,
+    "actual": "409 SignalNotParked",
+    "shot": null
+  },
+  {
+    "flow": "D. Parked signal triage",
+    "step": "SCADA raises the spare input alarm again; Mette retries it while the tag still has no asset",
+    "who": "Mette (control engineer)",
+    "via": "web",
+    "expected": "toast 'Retry: done.'; triage parks the signal again (outcome 'parked: the tag has no asset'), so it stays on Parked signals",
+    "pass": false,
+    "actual": "toast: true; parked again: false; outcomes [dismissed; waiting for triage]",
+    "shot": "shots/15-mette-parked-after-early-retry.png"
+  },
+  {
+    "flow": "D. Parked signal triage",
+    "step": "SCADA raises an alarm on KV2.K01.TT205 (no asset yet)",
+    "who": "foreign system (RabbitMQ)",
+    "via": "broker",
+    "expected": "parked",
+    "pass": true,
+    "actual": "outcome 'parked: the tag has no asset'",
+    "shot": null
+  },
+  {
+    "flow": "D. Parked signal triage",
+    "step": "Mette maps KV2.K01.TT205 to the flue gas fan, then retries",
+    "who": "Mette (control engineer)",
+    "via": "web",
+    "expected": "toast 'Retry: done.'; the signal opens a work request; it leaves Parked signals",
+    "pass": true,
+    "actual": "map 201; toast: true; request opened: true; off parked list: true",
+    "shot": "shots/17-mette-parked-after-retry.png"
+  },
+  {
+    "flow": "D. Parked signal triage",
+    "step": "SCADA raises an alarm on KV2.P02.VT201 (its mapping was removed by Sofie)",
+    "who": "foreign system (RabbitMQ)",
+    "via": "broker",
+    "expected": "parked; Jonas's Needs attention lists it under parked signals",
+    "pass": true,
+    "actual": "outcome 'parked: the tag has no asset'; on Jonas's list: true",
+    "shot": null
+  },
+  {
+    "flow": "D. Parked signal triage",
+    "step": "Mette maps KV2.P02.VT201 to the new motor; Jonas retries the parked signal",
+    "who": "Jonas (planner)",
+    "via": "web",
+    "expected": "toast 'Retry: done.'; the signal opens a work request for asset 10031002",
+    "pass": true,
+    "actual": "map 201; toast: true; request asset 10031002",
+    "shot": "shots/18-jonas-needs-attention-parked.png"
+  },
+  {
+    "flow": "D. Parked signal triage",
+    "step": "The control engineer tries the planner's retry",
+    "who": "Mette (control engineer)",
+    "via": "api",
+    "expected": "403",
+    "pass": true,
+    "actual": "403",
+    "shot": null
+  },
+  {
+    "flow": "D. Parked signal triage",
+    "step": "Condition monitoring reports a finding on KV2.P03.VT301",
+    "who": "foreign system (RabbitMQ)",
+    "via": "broker",
+    "expected": "the finding is a signal of kind 'finding'; it joins or opens a request for its problem",
+    "pass": true,
+    "actual": "finding signal outcome 'opened a work request'",
+    "shot": null
+  },
+  {
+    "flow": "D. Parked signal triage",
+    "step": "Mette's and Jonas's screens at the end",
+    "who": "Mette (control engineer)",
+    "via": "web",
+    "expected": "screens load with the flow data",
+    "pass": true,
+    "actual": "3 screens captured",
+    "shot": "shots/22-jonas-work-requests-end.png"
+  }
+]

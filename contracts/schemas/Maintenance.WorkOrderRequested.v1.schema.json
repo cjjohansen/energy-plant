@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:strandvig:contracts:Maintenance.WorkOrderRequested:v1",
+  "title": "Maintenance.WorkOrderRequested v1",
+  "description": "Maintenance asks for a work order for an asset. The same workRequestId may come again with a higher attempt; the ERP treats it as the same request.",
+  "x-kairos": {
+    "model": "strandvig.kairos.yml",
+    "context": "Maintenance",
+    "message": "WorkOrderRequested",
+    "version": 1,
+    "owner": "dmz-integration",
+    "publishedBy": "Maintenance (slice PublishWorkOrderRequested)",
+    "receivedBy": [],
+    "compatibility": "FULL"
+  },
+  "type": "object",
+  "properties": {
+    "workRequestId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "assetNumber": {
+      "type": "string"
+    },
+    "functionalLocation": {
+      "type": "string"
+    },
+    "tagName": {
+      "type": "string"
+    },
+    "problemCode": {
+      "type": "string"
+    },
+    "priority": {
+      "type": "integer",
+      "minimum": -2147483648,
+      "maximum": 2147483647
+    },
+    "title": {
+      "type": "string"
+    },
+    "signalKind": {
+      "type": "string"
+    },
+    "observedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": -2147483648,
+      "maximum": 2147483647,
+      "description": "The send number since the request was opened or last retried by a planner."
+    },
+    "sentAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "workRequestId",
+    "assetNumber",
+    "functionalLocation",
+    "tagName",
+    "problemCode",
+    "priority",
+    "title",
+    "signalKind",
+    "observedAt",
+    "attempt",
+    "sentAt"
+  ],
+  "additionalProperties": true,
+  "examples": [
+    {
+      "workRequestId": "4b9edaf9-2322-4a85-b35e-151bf45a2517",
+      "assetNumber": "10023417",
+      "functionalLocation": "KV2-FJV-P03-M",
+      "tagName": "KV2.P03.VT301",
+      "problemCode": "HIHI",
+      "priority": 1,
+      "title": "DH pump 3 vibration very high",
+      "signalKind": "alarm",
+      "observedAt": "2026-12-03T06:42:10Z",
+      "attempt": 1,
+      "sentAt": "2026-12-03T06:42:12Z"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:strandvig:contracts:Erp.WorkOrderCreated:v1",
+  "title": "Erp.WorkOrderCreated v1",
+  "description": "The ERP made a work order from a work request this service published.",
+  "x-kairos": {
+    "model": "strandvig.kairos.yml",
+    "context": "Erp",
+    "message": "WorkOrderCreated",
+    "version": 1,
+    "owner": "it-erp-maintenance",
+    "publishedBy": "Erp (foreign)",
+    "receivedBy": [
+      "NoteWorkOrderCreated"
+    ],
+    "compatibility": "FULL"
+  },
+  "type": "object",
+  "properties": {
+    "workRequestId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "workOrderNumber": {
+      "type": "string"
+    },
+    "plannerGroup": {
+      "type": "string"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "workRequestId",
+    "workOrderNumber",
+    "plannerGroup",
+    "createdAt"
+  ],
+  "additionalProperties": true,
+  "examples": [
+    {
+      "workRequestId": "4b9edaf9-2322-4a85-b35e-151bf45a2517",
+      "workOrderNumber": "4100023451",
+      "plannerGroup": "KV2-MEK",
+      "createdAt": "2026-12-03T06:50:30Z"
+    }
+  ]
+}

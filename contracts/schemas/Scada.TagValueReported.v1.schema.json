@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:strandvig:contracts:Scada.TagValueReported:v1",
+  "title": "Scada.TagValueReported v1",
+  "description": "The historian published a sampled value of a tag: the 15-minute average, with the time of the sample (emf-sf0gb). Values only; alarms come from the SCADA alarm system.",
+  "x-kairos": {
+    "model": "strandvig.kairos.yml",
+    "context": "Scada",
+    "message": "TagValueReported",
+    "version": 1,
+    "owner": "ot-control-systems",
+    "publishedBy": "Scada (foreign)",
+    "receivedBy": [
+      "TakeInTagValue"
+    ],
+    "compatibility": "FULL"
+  },
+  "type": "object",
+  "properties": {
+    "tagName": {
+      "type": "string"
+    },
+    "value": {
+      "type": "number"
+    },
+    "engineeringUnit": {
+      "type": "string"
+    },
+    "sampledAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "tagName",
+    "value",
+    "engineeringUnit",
+    "sampledAt"
+  ],
+  "additionalProperties": true,
+  "examples": [
+    {
+      "tagName": "KV2.P03.VT301",
+      "value": 4.6,
+      "engineeringUnit": "mm/s",
+      "sampledAt": "2026-12-03T06:30:00Z"
+    }
+  ]
+}

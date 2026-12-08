@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase 7: UX design (Strandvig Energi IT/OT)</title>
+<style>
+  :root { --ink:#1d2433; --soft:#5b6478; --line:#d9dee8; --bg:#f6f7fa; --card:#fff; --event:#ffb04d; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:linear-gradient(135deg,#0f172a,#134e4a); color:#fff; padding:40px 16px 32px; }
+  header .wrap, main { max-width:920px; margin:auto; }
+  header small { letter-spacing:.12em; text-transform:uppercase; opacity:.75; }
+  header h1 { margin:.2em 0 .3em; font-size:2rem; }
+  header a { color:#fff; }
+  main { padding:16px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px; margin:18px 0; overflow-x:auto; }
+  h2 { margin-top:0; font-size:1.3rem; }
+  .tldr { border-left:5px solid var(--event); background:#fff8eb; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+  .card { border:1px solid var(--line); border-radius:10px; padding:14px; background:#fbfcfe; }
+  table { border-collapse:collapse; width:100%; font-size:.92rem; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#f1f4f9; }
+  code { background:#f1f4f9; padding:1px 5px; border-radius:4px; font-size:.9em; }
+  pre { background:#0f172a; color:#e2e8f0; padding:12px 14px; border-radius:8px; font-size:.85rem; overflow-x:auto; }
+  svg { width:100%; min-width:600px; height:auto; display:block; }
+  footer { text-align:center; color:var(--soft); font-size:.85rem; padding:24px; }
+
+  /* Phase navigation bar (course rule: previous, Phase N of M, next; top and bottom) */
+  nav.phases { background:#fff; border-bottom:1px solid #d9dee8; font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  nav.phases .wrap { max-width:960px; margin:auto; padding:10px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  nav.phases a { color:#1d4ed8; font-weight:600; text-decoration:none; }
+  nav.phases a:hover { text-decoration:underline; }
+  nav.phases .here { font-weight:700; color:#1d2433; }
+  nav.phases .muted { color:#8b93a5; }
+  nav.phases.bottom { border-top:1px solid #d9dee8; border-bottom:none; margin-top:24px; }
+  /* Board pictures: cut from the rendered board by scripts/board-cuts.mjs (explainers/board-cuts.json) */
+  figure.board { margin:14px 0; }
+  figure.board > a { display:block; overflow-x:auto; }
+  figure.board img { max-width:100%; border:1px solid #d9dee8; border-radius:8px; display:block; }
+  figure.board.narrow img { max-width:min(100%, 460px); }
+  figure.board figcaption { color:#5b6478; font-size:.88rem; margin-top:6px; }
+</style>
+</head>
+<body>
+<nav class="phases" aria-label="Course phases"><div class="wrap">
+  <a href="phase-6-experience.html">&larr; Phase 6: the experience model</a>
+  <span class="here">Phase 7 of 9</span>
+  <a href="phase-8-frontend.html">Phase 8: the frontend &rarr;</a>
+</div></nav>
+<header><div class="wrap">
+  <small>Course run emf-zh56e · energy run-000001 · Phase 7 of 9</small>
+  <h1>UX design, explained for beginners</h1>
+  <p>Phase 6 wrote down who uses the system, where they stand and what each screen holds. Phase 7 turns that into pictures
+  you can point at: grey-box wireframes with real plant data, before anyone writes front-end code.</p>
+  <p style="margin-top:12px"><a href="../ux/wireframes.html">Open the wireframes →</a> &nbsp; <a href="../model/strandvig.board.html">Open the event-model board →</a></p>
+</div></header>
+<main>
+
+<section class="tldr">
+  <h2>In one sentence</h2>
+  <p>We drew <b>9 wireframes for 3 people</b> (<a href="../ux/wireframes.html">ux/wireframes.html</a>), each traced to the
+  Tessera screen or task it shows, and a script drew <b>13 mockups</b>, one per screen in the event model, which now show on
+  the board. The event model and the experience model did not change.</p>
+</section>
+
+<section>
+  <h2>1. Three people, three places</h2>
+  <p>A wireframe starts from the person, not from the data. The same tag list looks different on a tablet beside a pump and on
+  a desk in an office.</p>
+  <svg viewBox="0 0 900 250" role="img" aria-label="Three personas and their devices">
+    <g font-family="system-ui" font-size="13" text-anchor="middle">
+      <rect x="40" y="30" width="150" height="200" rx="16" fill="#fff" stroke="#1d2433" stroke-width="2"/>
+      <rect x="52" y="44" width="126" height="22" rx="4" fill="#134e4a"/><text x="115" y="60" fill="#fff" font-size="11">Tags</text>
+      <g fill="#ccfbf1" stroke="#0f766e"><rect x="52" y="74" width="126" height="26" rx="5"/><rect x="52" y="106" width="126" height="26" rx="5"/></g>
+      <text x="115" y="165" font-weight="700">Mette</text><text x="115" y="185">control engineer</text><text x="115" y="205" fill="#5b6478">tablet, plant floor</text>
+      <rect x="300" y="50" width="260" height="160" rx="8" fill="#fff" stroke="#1d2433" stroke-width="2"/><rect x="400" y="210" width="60" height="16" fill="#1d2433"/>
+      <rect x="312" y="62" width="236" height="18" rx="3" fill="#134e4a"/>
+      <g fill="#eef1f5"><rect x="312" y="88" width="150" height="10"/><rect x="312" y="102" width="150" height="10"/><rect x="312" y="116" width="150" height="10"/></g><rect x="470" y="88" width="78" height="38" fill="#f8fafc" stroke="#cbd5e1"/>
+      <text x="430" y="160" font-weight="700">IT asset manager</text><text x="430" y="180" fill="#5b6478">desktop, IT office</text>
+      <rect x="620" y="50" width="260" height="160" rx="8" fill="#fff" stroke="#1d2433" stroke-width="2"/><rect x="720" y="210" width="60" height="16" fill="#1d2433"/>
+      <rect x="632" y="62" width="236" height="18" rx="3" fill="#134e4a"/>
+      <g fill="#eef1f5"><rect x="632" y="86" width="160" height="7"/><rect x="632" y="96" width="160" height="7"/><rect x="632" y="106" width="160" height="7"/><rect x="632" y="116" width="160" height="7"/><rect x="632" y="126" width="160" height="7"/></g><rect x="800" y="86" width="68" height="47" fill="#f8fafc" stroke="#cbd5e1"/>
+      <text x="750" y="160" font-weight="700">Jonas</text><text x="750" y="180">maintenance planner</text><text x="750" y="200" fill="#5b6478">desktop, dense tables</text>
+    </g>
+  </svg>
+  <p><b>Mette</b> gets big rows and a bottom bar, for a gloved finger. <b>Jonas</b> reads long tables every morning, so his
+  screens are dense. The <b>IT asset manager</b> has no role of their own in the event model yet, so for now they borrow
+  Mette's screens (more in section 4).</p>
+</section>
+
+<section>
+  <h2>2. One pattern: a list, and a drawer for the form</h2>
+  <p>Every task starts from a row. You never type an id: you tap the tag, and the form opens as a <b>drawer</b> on the side,
+  with the list still in view. Tasks with nothing to fill in (Retry, Retry signal) are one button, no form.</p>
+  <svg viewBox="0 0 900 220" role="img" aria-label="List with a drawer">
+    <g font-family="system-ui" font-size="13">
+      <rect x="20" y="20" width="860" height="180" rx="12" fill="#fff" stroke="#cbd5e1"/>
+      <rect x="20" y="20" width="860" height="32" rx="12" fill="#134e4a"/><text x="36" y="41" fill="#fff" font-weight="700">Tags to map</text>
+      <rect x="40" y="66" width="480" height="30" fill="#f1f5f9"/><text x="52" y="86">KV2.K01.TT299 · KV2 · waiting since 2 Dec</text>
+      <rect x="40" y="102" width="480" height="30" fill="#fef3c7" stroke="#f59e0b"/><text x="52" y="122">KV2.P03.VT309 · mapping… (waits for the server)</text>
+      <rect x="560" y="52" width="320" height="148" fill="#f8fafc" stroke="#0f766e"/>
+      <text x="578" y="78" font-weight="700">Map tag to asset (drawer)</text>
+      <text x="578" y="102" fill="#5b6478">Tag: KV2.K01.TT299 (from the row)</text>
+      <text x="578" y="124" fill="#5b6478">Asset: pick one ▾</text>
+      <rect x="578" y="148" width="100" height="30" rx="6" fill="#ccfbf1" stroke="#0f766e"/><text x="628" y="168" text-anchor="middle">Map</text>
+      <text x="270" y="170" text-anchor="middle" fill="#5b6478">the list stays in view</text>
+    </g>
+  </svg>
+</section>
+
+<section>
+  <h2>3. Every "no" has a place and plain words</h2>
+  <p>The server refuses some requests, with a named reason from the event model. Phase 6 gave each reason words that say what
+  to do next. The wireframes put them inside the form, and the form stays open so the person can fix it.</p>
+  <div class="grid">
+    <div class="card"><b>Map tag to asset</b><br>"The ERP took this asset out of service. Pick an asset that is in service."</div>
+    <div class="card"><b>Retry signal</b><br>"This signal is no longer parked: someone retried or dismissed it already."</div>
+    <div class="card"><b>Withdraw work request</b><br>"This work request is no longer failed or declined: someone retried or withdrew it, or the ERP answered."</div>
+  </div>
+  <p>Better still is a "no" that cannot happen: an asset the ERP took out of service has no Map button at all, and a tag with no
+  asset has no "Remove the mapping".</p>
+</section>
+
+<section>
+  <h2>4. Honest waiting, and what the drawings found</h2>
+  <p>Nothing on these screens pretends. After Map or Retry, the row turns <b>amber</b> until the server's lists catch up, then
+  it moves or changes. Two people can act on one row, so the screen waits for the truth.</p>
+  <p>Drawing also shows where the models are thin. Three gaps, all left for CJ, none fixed here:</p>
+  <table>
+    <tr><th>Gap</th><th>What you see in the wireframe</th></tr>
+    <tr><td>The IT asset manager has no role in the event model</td><td>Their asset list shows Map buttons, drawn dashed, that they should not have.</td></tr>
+    <tr><td>Mette and Jonas share screens in the brief, but each screen has one owner in the model</td><td>Mette has no Signals screen; Jonas has no Assets screen.</td></tr>
+    <tr><td>"Decommissioned" cannot sit on the tag row</td><td>It sits on a second tab, Asset status, and shows the asset, not the tag.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>5. Two kinds of picture</h2>
+  <p><b>Wireframes</b> (<code>ux/wireframes.html</code>) are drawn by an LLM agent from the experience model, one per situation worth
+  seeing: a drawer open, a refusal, a row waiting. <b>Mockups</b> are generated by a script from the event model (deterministic), one per screen,
+  and listed in the assets file so the board shows them on the screen cards:</p>
+  <pre>node dsl/kairos/tools/mockups.mjs workspaces/energy-examples/run-000001/model/strandvig.kairos.yml \
+  --device ControlEngineer=tablet --device MaintenancePlanner=desktop
+node dsl/kairos/tools/render.mjs workspaces/energy-examples/run-000001/model/strandvig.kairos.yml</pre>
+  <p>The <code>--device</code> flag is needed here: the script reads the device from the personas, and the IT asset manager
+  (desktop) shares Mette's role, so without the flag Mette's screens came out as desktop. That is filed as a tool fix.</p>
+</section>
+
+<section>
+  <h2>→ Next: Phase 8, the frontend</h2>
+  <p>The factory generates a React front end from the experience model. Then we hold it next to these wireframes and check
+  that each screen, drawer, refusal and amber row is where the drawing says.</p>
+</section>
+</main>
+<nav class="phases bottom" aria-label="Course phases"><div class="wrap">
+  <a href="phase-6-experience.html">&larr; Phase 6: the experience model</a>
+  <span class="here">Phase 7 of 9</span>
+  <a href="phase-8-frontend.html">Phase 8: the frontend &rarr;</a>
+</div></nav>
+<footer>Strandvig Energi is fictional. Course run emf-zh56e.</footer>
+</body>
+</html>

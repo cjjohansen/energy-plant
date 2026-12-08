@@ -1,0 +1,4 @@
+# Written by tools on every run: LF in the working tree, so a run leaves git status clean.
+openapi.json text eol=lf
+kairos.lock.json text eol=lf
+src/appsettings.UserJwts.json text eol=lf

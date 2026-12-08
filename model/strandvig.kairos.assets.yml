@@ -1,0 +1,151 @@
+# Screen assets for StrandvigIntegration (spec-v0 §14). Mockups written by dsl/kairos/tools/mockups.mjs; regenerate with:
+# node dsl/kairos/tools/mockups.mjs workspaces/energy-examples/run-000001/model/strandvig.kairos.yml --device ControlEngineer=tablet --device MaintenancePlanner=desktop --device AssetManager=desktop
+# (each actor gets the device of its persona in strandvig.tessera.yml; the asset manager has its own actor since card emf-zh56e.19)
+assets:
+  - screen: TagList
+    kind: mockup
+    path: assets/TagList.svg
+    device: tablet
+    date: 2026-11-27
+    source: kairos mockups
+    notes: ControlEngineer on a tablet (820 × 1180).
+  - screen: TagsToMap
+    kind: mockup
+    path: assets/TagsToMap.svg
+    device: tablet
+    date: 2026-11-27
+    source: kairos mockups
+    notes: ControlEngineer on a tablet (820 × 1180).
+  - screen: AssetManagerTagList
+    kind: mockup
+    path: assets/AssetManagerTagList.svg
+    device: desktop
+    date: 2026-11-27
+    source: kairos mockups
+    notes: AssetManager on a desktop screen (1280 × 800).
+  - screen: AssetManagerTagsToMap
+    kind: mockup
+    path: assets/AssetManagerTagsToMap.svg
+    device: desktop
+    date: 2026-11-27
+    source: kairos mockups
+    notes: AssetManager on a desktop screen (1280 × 800).
+  - screen: AssetList
+    kind: mockup
+    path: assets/AssetList.svg
+    device: tablet
+    date: 2026-11-27
+    source: kairos mockups
+    notes: ControlEngineer on a tablet (820 × 1180).
+  - screen: PlannerAssetList
+    kind: mockup
+    path: assets/PlannerAssetList.svg
+    device: desktop
+    date: 2026-11-27
+    source: kairos mockups
+    notes: MaintenancePlanner on a desktop screen (1280 × 800).
+  - screen: AssetManagerAssetList
+    kind: mockup
+    path: assets/AssetManagerAssetList.svg
+    device: desktop
+    date: 2026-11-27
+    source: kairos mockups
+    notes: AssetManager on a desktop screen (1280 × 800).
+  - screen: MapTag
+    kind: mockup
+    path: assets/MapTag.svg
+    device: tablet
+    date: 2026-11-27
+    source: kairos mockups
+    notes: ControlEngineer on a tablet (820 × 1180).
+  - screen: UnmapTag
+    kind: mockup
+    path: assets/UnmapTag.svg
+    device: tablet
+    date: 2026-11-27
+    source: kairos mockups
+    notes: ControlEngineer on a tablet (820 × 1180).
+  - screen: UnmapTagOfDecommissionedAsset
+    kind: mockup
+    path: assets/UnmapTagOfDecommissionedAsset.svg
+    device: desktop
+    date: 2026-11-27
+    source: kairos mockups
+    notes: AssetManager on a desktop screen (1280 × 800).
+  - screen: SignalList
+    kind: mockup
+    path: assets/SignalList.svg
+    device: desktop
+    date: 2026-11-27
+    source: kairos mockups
+    notes: MaintenancePlanner on a desktop screen (1280 × 800).
+  - screen: EngineerSignalList
+    kind: mockup
+    path: assets/EngineerSignalList.svg
+    device: tablet
+    date: 2026-11-27
+    source: kairos mockups
+    notes: ControlEngineer on a tablet (820 × 1180).
+  - screen: ParkedSignals
+    kind: mockup
+    path: assets/ParkedSignals.svg
+    device: tablet
+    date: 2026-11-27
+    source: kairos mockups
+    notes: ControlEngineer on a tablet (820 × 1180).
+  - screen: RetrySignal
+    kind: mockup
+    path: assets/RetrySignal.svg
+    device: tablet
+    date: 2026-11-27
+    source: kairos mockups
+    notes: ControlEngineer on a tablet (820 × 1180).
+  - screen: DismissSignal
+    kind: mockup
+    path: assets/DismissSignal.svg
+    device: tablet
+    date: 2026-11-27
+    source: kairos mockups
+    notes: ControlEngineer on a tablet (820 × 1180).
+  - screen: WorkRequestList
+    kind: mockup
+    path: assets/WorkRequestList.svg
+    device: desktop
+    date: 2026-11-27
+    source: kairos mockups
+    notes: MaintenancePlanner on a desktop screen (1280 × 800).
+  - screen: NeedsAttention
+    kind: mockup
+    path: assets/NeedsAttention.svg
+    device: desktop
+    date: 2026-11-27
+    source: kairos mockups
+    notes: MaintenancePlanner on a desktop screen (1280 × 800).
+  - screen: PlannerRetrySignal
+    kind: mockup
+    path: assets/PlannerRetrySignal.svg
+    device: desktop
+    date: 2026-11-27
+    source: kairos mockups
+    notes: MaintenancePlanner on a desktop screen (1280 × 800).
+  - screen: EngineerNeedsAttention
+    kind: mockup
+    path: assets/EngineerNeedsAttention.svg
+    device: tablet
+    date: 2026-11-27
+    source: kairos mockups
+    notes: ControlEngineer on a tablet (820 × 1180).
+  - screen: RetryRequest
+    kind: mockup
+    path: assets/RetryRequest.svg
+    device: desktop
+    date: 2026-11-27
+    source: kairos mockups
+    notes: MaintenancePlanner on a desktop screen (1280 × 800).
+  - screen: WithdrawRequest
+    kind: mockup
+    path: assets/WithdrawRequest.svg
+    device: desktop
+    date: 2026-11-27
+    source: kairos mockups
+    notes: MaintenancePlanner on a desktop screen (1280 × 800).

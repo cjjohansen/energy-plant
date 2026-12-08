@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase 1b: the glossary (Strandvig Energi IT/OT)</title>
+<style>
+  :root { --ink:#1d2433; --soft:#5b6478; --line:#d9dee8; --bg:#f6f7fa; --card:#fff; --accent:#0f766e; --accent-bg:#ecfdf5; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:linear-gradient(135deg,#0f172a,#134e4a); color:#fff; padding:40px 16px 32px; }
+  header .wrap, main { max-width:960px; margin:auto; }
+  header small { letter-spacing:.12em; text-transform:uppercase; opacity:.75; }
+  header h1 { margin:.2em 0 .3em; font-size:2rem; }
+  header a { color:#fff; }
+  main { padding:16px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px; margin:18px 0; overflow-x:auto; }
+  h2 { margin-top:0; font-size:1.3rem; }
+  .tldr { border-left:5px solid var(--accent); background:var(--accent-bg); }
+  table { border-collapse:collapse; width:100%; font-size:.92rem; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#f1f4f9; }
+  code { background:#f1f4f9; padding:1px 5px; border-radius:4px; font-size:.9em; }
+  pre { background:#0f172a; color:#e2e8f0; padding:14px; border-radius:10px; overflow-x:auto; font-size:.88rem; line-height:1.5; }
+  pre .k { color:#7dd3fc; } pre .c { color:#94a3b8; }
+  .avoid { color:#b91c1c; }
+  ol.steps li { margin:4px 0; }
+  .here-step { font-weight:700; }
+  footer { text-align:center; color:var(--soft); font-size:.85rem; padding:24px; }
+
+  /* Phase navigation bar (course rule: previous, Phase N of M, next; top and bottom) */
+  nav.phases { background:#fff; border-bottom:1px solid #d9dee8; font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  nav.phases .wrap { max-width:960px; margin:auto; padding:10px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  nav.phases a { color:#1d4ed8; font-weight:600; text-decoration:none; }
+  nav.phases a:hover { text-decoration:underline; }
+  nav.phases .here { font-weight:700; color:#1d2433; }
+  nav.phases .muted { color:#8b93a5; }
+  nav.phases.bottom { border-top:1px solid #d9dee8; border-bottom:none; margin-top:24px; }
+  /* Board pictures: cut from the rendered board by scripts/board-cuts.mjs (explainers/board-cuts.json) */
+  figure.board { margin:14px 0; }
+  figure.board > a { display:block; overflow-x:auto; }
+  figure.board img { max-width:100%; border:1px solid #d9dee8; border-radius:8px; display:block; }
+  figure.board figcaption { color:#5b6478; font-size:.88rem; margin-top:6px; }
+</style>
+</head>
+<body>
+<nav class="phases" aria-label="Course phases"><div class="wrap">
+  <a href="phase-1-brief.html">&larr; Phase 1: the brief</a>
+  <span class="here">Phase 1b of 9</span>
+  <a href="phase-2-event-model.html">Phase 2: the event model &rarr;</a>
+</div></nav>
+<header><div class="wrap">
+  <small>Course run emf-zh56e · energy run-000001 · Phase 1b of 9</small>
+  <h1>The glossary, explained for beginners</h1>
+  <p>Before we name a single event, we agree on the words: what each one means, in which part of the
+  service it holds, and which words we never use for it.</p>
+</div></header>
+<main>
+
+<section class="tldr">
+  <h2>In one sentence</h2>
+  <p>The Cartographer agent wrote <b>56 terms</b> from the brief into <code>model/strandvig.glossary.yml</code>, each with
+  a <b>definition</b>, its <b>context</b> and the words to <b>avoid</b>, and then read every name in the event model against
+  it: <b>9 groups of names</b> break it, and CJ decides the renames.</p>
+</section>
+
+<section>
+  <h2>1. Why a glossary, and why now</h2>
+  <p>An event model is made of names: <code>TagMappedToAsset</code>, <code>SignalParked</code>, <code>WorkRequestOpened</code>.
+  Those names end up in the code, the API, the screens and the messages on the broker. If the control engineer, the
+  planner and the model use different words for the same thing, every later phase pays for it.</p>
+  <p>Domain-driven design calls the shared words the <b>ubiquitous language</b>. One word means one thing inside one
+  part of the system (a <b>bounded context</b>). The same word may mean something else in another part, and that is fine
+  as long as we say so.</p>
+  <p>The brief already had a small table of words (in <code>brief/02-domain-expert-interview.md</code>). Phase 1b turns it
+  into a file the model points to, <b>after</b> the brief and <b>before</b> the event model, so phase 2 names its
+  events in the business's own words from the start.</p>
+</section>
+
+<section>
+  <h2>2. What one entry looks like</h2>
+  <p>The file follows the Kairos glossary format (spec-v0 §2). The intention sidecar of the model points to it with
+  <code>glossary: strandvig.glossary.yml</code>.</p>
+<pre><span class="k">terms:</span>
+  <span class="k">Parked signal:</span>
+    <span class="k">definition:</span> A signal that could not become a work request because its tag has no asset;
+      it waits on the needs attention lists until someone retries or dismisses it.
+    <span class="k">context:</span> Maintenance
+    <span class="k">avoid:</span> [dead letter (the broker's word), failed signal, quarantined signal]</pre>
+  <p>The <b>avoid</b> list is the useful part. "Dead letter" is a real word, but it belongs to the broker: a message the
+  service could not even read. A parked signal is a business fact people act on. Mixing the two would hide the difference.</p>
+</section>
+
+<section>
+  <h2>3. The words, by part of the service</h2>
+  <table>
+    <tr><th>context</th><th>term</th><th>means</th><th>avoid</th></tr>
+    <tr><td>Shared (Purdue frame)</td><td>OT, IT, DMZ, Purdue level</td><td>plant systems at levels 0-3, office systems at level 4, the zone between them where the broker and this service run</td><td class="avoid">shop floor, back office, layer, tier</td></tr>
+    <tr><td>Shared</td><td>published event</td><td>a fact one system publishes for others; the only thing that crosses the IT/OT boundary</td><td class="avoid">command, call, instruction</td></tr>
+    <tr><td>SignalMapping</td><td>tag</td><td><code>KV2.P03.VT301</code>: a named measurement in the OT scheme; a sensor can have several</td><td class="avoid">point, sensor, OT tag</td></tr>
+    <tr><td>SignalMapping</td><td>asset, asset number, functional location</td><td>equipment in the ERP, <code>10023417</code>, sitting at <code>KV2-FJV-P03</code></td><td class="avoid">equipment id, object, IT asset, position</td></tr>
+    <tr><td>SignalMapping</td><td>mapping, map, unmap</td><td>the link from one tag to one asset, made or removed by a person with a note or a reason</td><td class="avoid">binding, connection, unlink, remove mapping</td></tr>
+    <tr><td>SignalMapping</td><td>decommissioned</td><td>the ERP took the asset out of service; no new mapping to it</td><td class="avoid">retired, deleted, out of service (in a name)</td></tr>
+    <tr><td>Maintenance</td><td>signal</td><td>an alarm or a condition monitoring finding the service took in</td><td class="avoid">event, message, tag</td></tr>
+    <tr><td>Maintenance</td><td>triage</td><td>what each signal becomes: it joins an open work request, it is parked, or it opens a new one</td><td class="avoid">routing, filtering</td></tr>
+    <tr><td>Maintenance</td><td>return to normal</td><td>the alarm's value is back within its limit; noted, but it does not close the work request</td><td class="avoid">cleared, reset, resolved</td></tr>
+    <tr><td>Maintenance</td><td>work request</td><td>what the service asks the ERP to turn into a work order</td><td class="avoid">ticket, notification (the ERP's word), request (alone)</td></tr>
+    <tr><td>Maintenance</td><td>send, retry</td><td>the service sends again by itself after an hour; a person retries</td><td class="avoid">resend, replay</td></tr>
+    <tr><td>Maintenance</td><td>failed, declined, withdraw, closed</td><td>no answer after three sends; the ERP said no; a planner ends it; the ERP finished the work order</td><td class="avoid">timed out, rejected, cancel, done</td></tr>
+    <tr><td>Erp</td><td>work order</td><td><code>4100023451</code>: the ERP's order for the work</td><td class="avoid">job, task, ticket</td></tr>
+  </table>
+  <p>The full list, with the people (control engineer, maintenance planner, asset manager) and the OT systems
+  (SCADA, historian, condition monitoring), is in <code>model/strandvig.glossary.yml</code>.</p>
+</section>
+
+<section>
+  <h2>4. Reading the model's names against it</h2>
+  <p>With the <code>kairos-review</code> skill, the Cartographer split every name in the model into words (contexts, events,
+  commands, published events, views, fields, screens, errors, slices) and matched them against the avoid lists. Each hit
+  was then read by hand: some are right (the SCADA calls its alarm id an "event id", and that is its word, not ours).
+  Nine groups break the glossary. The review changes nothing; each is a proposal.</p>
+  <figure class="board"><a href="board-ch1-tags-and-assets.png"><img src="board-ch1-tags-and-assets.png" alt="Board, chapter Tags and assets: the events OtTagKnown and ItAssetKnown, the slices OtTags, ItAssets and the asset manager's copies of the tag and asset lists"></a>
+    <figcaption>Chapter 1 of the real board (<a href="../model/strandvig.board.html">open the board</a>): <code>OtTagKnown</code> and
+    <code>ItAssetKnown</code> carry the prefixes the glossary avoids, and the asset manager has its own copy of each list.</figcaption></figure>
+  <figure class="board"><a href="phase-8b-board-ch3-work-requests.png"><img src="phase-8b-board-ch3-work-requests.png" alt="Board, chapter Work requests: the query slice WorkRequests with the views WorkRequestRows and WorkRequestDetail, and the control engineer's EngineerNeedsAttention"></a>
+    <figcaption>Chapter 3 of the real board: the view <code>WorkRequestRows</code> is named after a table, not a business thing, and
+    <code>EngineerNeedsAttention</code> says "engineer" where the glossary says control engineer.</figcaption></figure>
+  <table>
+    <tr><th>names</th><th>breaks</th><th>proposal</th></tr>
+    <tr><td>context <code>SignalMapping</code></td><td>a signal is an alarm or a finding; this part holds tags</td><td><code>TagMapping</code></td></tr>
+    <tr><td><code>TagsForAssetManager</code>, <code>AssetsForPlanner</code>, <code>SignalRetriedByPlanner</code> and 25 more</td><td>one list or fact, a name per role</td><td>fold into one name once Kairos lets two roles share a command</td></tr>
+    <tr><td><code>EngineerSignals</code> and 5 more</td><td>"engineer" alone</td><td><code>ControlEngineer…</code></td></tr>
+    <tr><td>view <code>WorkRequestRows</code></td><td>"rows" is a table, not a business word</td><td><code>WorkRequests</code></td></tr>
+    <tr><td><code>TagMappingRemoved</code>, <code>AssetForTagWithdrawn</code></td><td>two words for unmap; "withdraw" is the planner's</td><td><code>TagUnmappedFromAsset</code>, <code>TagUnmappingNoted</code></td></tr>
+    <tr><td><code>outOfServiceUnmapReason</code> and 2 more</td><td>"out of service" where the term is decommissioned</td><td><code>decommissionUnmapReason</code></td></tr>
+    <tr><td><code>OtTagKnown</code>, <code>ItAssetKnown</code> and 7 more</td><td>"OT tag", "IT asset"</td><td><code>TagKnown</code>, <code>AssetKnown</code></td></tr>
+    <tr><td>fields <code>change</code>, <code>why</code>, <code>since</code>, <code>outcome</code>, <code>unit</code>, <code>returnedAt</code></td><td>generic, or a second name for a term</td><td><code>changeKind</code>, <code>attentionReason</code>, <code>triageOutcome</code>, <code>engineeringUnit</code></td></tr>
+    <tr><td>screens <code>RetryRequest</code>, <code>WithdrawRequest</code></td><td>"request" alone</td><td><code>RetryWorkRequest</code>, <code>WithdrawWorkRequest</code></td></tr>
+  </table>
+  <p>Why not rename now? Phase 5 already built an app from the model. Renaming an event or a published event changes stored
+  data and the messages other systems read, which is hard to undo. CJ decides on the naming card. The full review is in
+  <code>review/GLOSSARY-phase-1b.md</code>.</p>
+</section>
+
+<section>
+  <h2>5. Where phase 1b sits in a course run</h2>
+  <ol class="steps">
+    <li>Phase 1, the brief: what the business does and what hurts.</li>
+    <li class="here-step">Phase 1b, the glossary: the words, their context and the words to avoid.</li>
+    <li>Phase 2, the event model: events, slices and tests, named with the glossary.</li>
+    <li>Phase 3, the review: the <code>kairos-review</code> skill reads the names against the glossary, among its other checks.</li>
+  </ol>
+  <p>In this run the glossary came late, after phase 8, so its review found names to fix. In the next run it comes
+  before the model, and the same check should find almost nothing.</p>
+</section>
+
+<section>
+  <h2>6. What the checks said</h2>
+  <p>The Kairos validator on the model with the glossary linked: <b>0 errors, 0 warnings, 41 of 41 slices complete</b>.
+  The completeness sweep: complete. The factory's own check: no slice refused. The validator does not read the
+  glossary yet; a rule that warns on an avoid-word in a name is proposed as the next tool step.</p>
+</section>
+
+</main>
+<nav class="phases bottom" aria-label="Course phases"><div class="wrap">
+  <a href="phase-1-brief.html">&larr; Phase 1: the brief</a>
+  <span class="here">Phase 1b of 9</span>
+  <a href="phase-2-event-model.html">Phase 2: the event model &rarr;</a>
+</div></nav>
+<footer>Glossary: workspaces/energy-examples/run-000001/model/strandvig.glossary.yml · review: review/GLOSSARY-phase-1b.md</footer>
+</body>
+</html>

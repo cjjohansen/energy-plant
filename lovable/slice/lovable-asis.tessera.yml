@@ -1,0 +1,2176 @@
+# Tessera file (dsl/tessera/spec.md), drafted by dsl/tessera/tools/tessera-draft.mjs.
+# by: derived = read from the model; default = the generator's convention; open = a question for a person;
+# asked = a person's answer; proposed = an AI's answer that waits for a person's review.
+# A person answers the open questions, or reviews proposed answers (dsl/tessera/spec.md).
+# References into Kairos are qualified (view:Books.field:title); check them with dsl/tessera/tools/validate.mjs.
+tessera: "0"
+kairos: lovable-asis.kairos.yml
+model: LovablePlantOverviewAsIs
+componentLibrary:
+  name: shadcn/ui
+  by: default
+  why: decision emf-m9a.14 (React); shadcn/ui is the first library to try (emf-1g5.15)
+loadBudget:
+  default: standard
+  profiles:
+    dense:
+      primary: 5
+      visible: 15
+      commands: 5
+      taskInputs: 10
+    standard:
+      primary: 4
+      visible: 9
+      commands: 3
+      taskInputs: 7
+    light:
+      primary: 3
+      visible: 6
+      commands: 2
+      taskInputs: 5
+  by: default
+  why: conventions to test and adjust, not science (emf-1g5.6)
+personas:
+  MaintenancePlanner:
+    actor: actor:MaintenancePlanner
+    job: null
+    expertise: null
+    frequency: null
+    context: null
+    by: open
+  ControlEngineer:
+    actor: actor:ControlEngineer
+    job: null
+    expertise: null
+    frequency: null
+    context: null
+    by: open
+  AssetManager:
+    actor: actor:AssetManager
+    job: null
+    expertise: null
+    frequency: null
+    context: null
+    by: open
+navigation:
+  MaintenancePlanner:
+    home: screen:PlantMap
+    items:
+      - screen:PlantMap
+      - screen:KpiPanel
+      - screen:AssetTimelineList
+      - screen:TagTrendList
+      - screen:AssetMappingChangeList
+      - screen:PlannerAssetList
+      - screen:SignalList
+      - screen:WorkRequestList
+      - screen:NeedsAttention
+    by: derived
+    why: the actor's screens in timeline order
+  ControlEngineer:
+    home: screen:TagList
+    items:
+      - screen:TagList
+      - screen:TagsToMap
+      - screen:AssetList
+      - screen:EngineerSignalList
+      - screen:ParkedSignals
+      - screen:EngineerNeedsAttention
+    by: derived
+    why: the actor's screens in timeline order
+  AssetManager:
+    home: screen:AssetManagerTagList
+    items:
+      - screen:AssetManagerTagList
+      - screen:AssetManagerTagsToMap
+      - screen:AssetManagerAssetList
+    by: derived
+    why: the actor's screens in timeline order
+surfaces:
+  TagList:
+    slice: slice:ShowTagList
+    actor: actor:ControlEngineer
+    shell: operational-list
+    by: derived
+    why: a list view with a single view keyed by it (list-detail)
+    regions:
+      list:
+        role: main
+        view: view:Tags
+        route: GET /signal-mapping/tags
+        component: DataTable
+        slots:
+          title: view:Tags.field:tagName
+          badges:
+            - view:Tags.field:mapped
+            - view:Tags.field:assetNumber
+            - view:Tags.field:assetName
+          fields:
+            - view:Tags.field:tagDescription
+            - view:Tags.field:engineeringUnit
+            - view:Tags.field:plantCode
+        hidden:
+          - view:Tags.field:tagId
+          - view:Tags.field:assetId
+        salience:
+          tagName: primary
+          mapped: primary
+          assetNumber: primary
+          assetName: primary
+          tagDescription: secondary
+          engineeringUnit: secondary
+          plantCode: secondary
+          by: default
+          why: the title and badges are primary, other shown fields secondary
+      list-mapped-asset-status:
+        role: main
+        view: view:MappedAssetStatus
+        route: GET /signal-mapping/mapped-asset-status
+        component: ListCard
+        slots:
+          title: view:MappedAssetStatus.field:assetNumber
+          badges:
+            - view:MappedAssetStatus.field:decommissioned
+          fields: []
+        hidden:
+          - view:MappedAssetStatus.field:assetId
+        salience:
+          assetNumber: primary
+          decommissioned: primary
+          by: default
+          why: the title and badges are primary, other shown fields secondary
+      detail:
+        role: complementary
+        view: view:TagDetail
+        route: GET /signal-mapping/tag-detail/{tagId}
+        component: DetailPanel
+        slots:
+          title: view:TagDetail.field:tagName
+          badges:
+            - view:TagDetail.field:mapped
+          fields:
+            - view:TagDetail.field:tagDescription
+            - view:TagDetail.field:engineeringUnit
+            - view:TagDetail.field:plantCode
+            - view:TagDetail.field:configuredAt
+            - view:TagDetail.field:assetNumber
+            - view:TagDetail.field:assetName
+            - view:TagDetail.field:functionalLocation
+            - view:TagDetail.field:mappedBy
+            - view:TagDetail.field:mappedAt
+            - view:TagDetail.field:note
+            - view:TagDetail.field:unmapReason
+            - view:TagDetail.field:unmappedBy
+            - view:TagDetail.field:unmappedAt
+            - view:TagDetail.field:outOfServiceUnmapReason
+            - view:TagDetail.field:outOfServiceUnmappedBy
+            - view:TagDetail.field:outOfServiceUnmappedAt
+        hidden:
+          - view:TagDetail.field:tagId
+        salience:
+          tagName: primary
+          mapped: primary
+          tagDescription: secondary
+          engineeringUnit: secondary
+          plantCode: secondary
+          configuredAt: secondary
+          assetNumber: secondary
+          assetName: secondary
+          functionalLocation: secondary
+          mappedBy: secondary
+          mappedAt: secondary
+          note: secondary
+          unmapReason: secondary
+          unmappedBy: secondary
+          unmappedAt: secondary
+          outOfServiceUnmapReason: secondary
+          outOfServiceUnmappedBy: secondary
+          outOfServiceUnmappedAt: secondary
+          by: default
+          why: the title and badges are primary, other shown fields secondary
+    tasks:
+      - slice:MapTagToAsset
+      - slice:UnmapTag
+    prominence:
+      MapTagToAsset: secondary
+      UnmapTag: secondary
+      by: default
+      why: page actions are primary, row actions secondary
+    load:
+      primary: 5
+      visible: 21
+      rowCommands: 2
+      pageCommands: 0
+      budget: standard
+      within: false
+      over:
+        - primary 5 > 4
+        - visible 21 > 9
+      by: derived
+  TagsToMap:
+    slice: slice:ShowTagsToMap
+    actor: actor:ControlEngineer
+    shell: operational-list
+    by: derived
+    why: a list view
+    regions:
+      list:
+        role: main
+        view: view:TagsWithoutAsset
+        route: GET /signal-mapping/tags-without-asset
+        component: ListCard
+        slots:
+          title: view:TagsWithoutAsset.field:tagName
+          badges: []
+          fields:
+            - view:TagsWithoutAsset.field:plantCode
+            - view:TagsWithoutAsset.field:waitingSince
+        hidden:
+          - view:TagsWithoutAsset.field:tagId
+        salience:
+          tagName: primary
+          plantCode: secondary
+          waitingSince: secondary
+          by: default
+          why: the title and badges are primary, other shown fields secondary
+    tasks: []
+    prominence:
+      by: default
+      why: page actions are primary, row actions secondary
+    load:
+      primary: 1
+      visible: 3
+      rowCommands: 0
+      pageCommands: 0
+      budget: standard
+      within: true
+      by: derived
+  AssetList:
+    slice: slice:ShowAssetList
+    actor: actor:ControlEngineer
+    shell: operational-list
+    by: derived
+    why: a list view with a single view keyed by it (list-detail)
+    regions:
+      list:
+        role: main
+        view: view:Assets
+        route: GET /signal-mapping/assets
+        component: DataTable
+        slots:
+          title: view:Assets.field:assetNumber
+          badges:
+            - view:Assets.field:decommissioned
+          fields:
+            - view:Assets.field:assetName
+            - view:Assets.field:functionalLocation
+            - view:Assets.field:assetClass
+            - view:Assets.field:plantCode
+        hidden:
+          - view:Assets.field:assetId
+        salience:
+          assetNumber: primary
+          decommissioned: primary
+          assetName: secondary
+          functionalLocation: secondary
+          assetClass: secondary
+          plantCode: secondary
+          by: default
+          why: the title and badges are primary, other shown fields secondary
+      detail:
+        role: complementary
+        view: view:AssetDetail
+        route: GET /signal-mapping/asset-detail/{assetId}
+        component: DetailPanel
+        slots:
+          title: view:AssetDetail.field:assetNumber
+          badges: []
+          fields:
+            - view:AssetDetail.field:assetName
+            - view:AssetDetail.field:functionalLocation
+            - view:AssetDetail.field:assetClass
+            - view:AssetDetail.field:plantCode
+            - view:AssetDetail.field:registeredOn
+            - view:AssetDetail.field:decommissionedOn
+        hidden:
+          - view:AssetDetail.field:assetId
+        salience:
+          assetNumber: primary
+          assetName: secondary
+          functionalLocation: secondary
+          assetClass: secondary
+          plantCode: secondary
+          registeredOn: secondary
+          decommissionedOn: secondary
+          by: default
+          why: the title and badges are primary, other shown fields secondary
+    tasks:
+      - slice:MapTagToAsset
+    prominence:
+      MapTagToAsset: secondary
+      by: default
+      why: page actions are primary, row actions secondary
+    load:
+      primary: 2
+      visible: 9
+      rowCommands: 1
+      pageCommands: 0
+      budget: standard
+      within: true
+      by: derived
+  EngineerSignalList:
+    slice: slice:ShowEngineerSignalList
+    actor: actor:ControlEngineer
+    shell: operational-list
+    by: derived
+    why: a list view with a single view keyed by it (list-detail)
+    regions:
+      list:
+        role: main
+        view: view:SignalsForEngineer
+        route: GET /maintenance/signals-for-engineer
+        component: DataTable
+        slots:
+          title: view:SignalsForEngineer.field:signalKind
+          badges:
+            - view:SignalsForEngineer.field:outcome
+          fields:
+            - view:SignalsForEngineer.field:tagName
+            - view:SignalsForEngineer.field:problemCode
+            - view:SignalsForEngineer.field:priority
+            - view:SignalsForEngineer.field:title
+            - view:SignalsForEngineer.field:observedAt
+            - view:SignalsForEngineer.field:assetNumber
+        hidden:
+          - view:SignalsForEngineer.field:signalId
+        salience:
+          signalKind: primary
+          outcome: primary
+          tagName: secondary
+          problemCode: secondary
+          priority: secondary
+          title: secondary
+          observedAt: secondary
+          assetNumber: secondary
+          by: default
+          why: the title and badges are primary, other shown fields secondary
+      detail:
+        role: complementary
+        view: view:SignalDetailForEngineer
+        route: GET /maintenance/signal-detail-for-engineer/{signalId}
+        component: DetailPanel
+        slots:
+          title: view:SignalDetailForEngineer.field:signalKind
+          badges:
+            - view:SignalDetailForEngineer.field:outcome
+          fields:
+            - view:SignalDetailForEngineer.field:sourceRef
+            - view:SignalDetailForEngineer.field:tagName
+            - view:SignalDetailForEngineer.field:problemCode
+            - view:SignalDetailForEngineer.field:priority
+            - view:SignalDetailForEngineer.field:title
+            - view:SignalDetailForEngineer.field:observedAt
+            - view:SignalDetailForEngineer.field:receivedAt
+            - view:SignalDetailForEngineer.field:measuredValue
+            - view:SignalDetailForEngineer.field:unit
+            - view:SignalDetailForEngineer.field:limitValue
+            - view:SignalDetailForEngineer.field:severityZone
+            - view:SignalDetailForEngineer.field:recommendation
+            - view:SignalDetailForEngineer.field:analyst
+            - view:SignalDetailForEngineer.field:dismissReason
+            - view:SignalDetailForEngineer.field:returnedToNormalAt
+            - view:SignalDetailForEngineer.field:returnedToNormalValue
+        hidden:
+          - view:SignalDetailForEngineer.field:signalId
+          - view:SignalDetailForEngineer.field:openedWorkRequestId
+          - view:SignalDetailForEngineer.field:joinedWorkRequestId
+        salience:
+          signalKind: primary
+          outcome: primary
+          sourceRef: secondary
+          tagName: secondary
+          problemCode: secondary
+          priority: secondary
+          title: secondary
+          observedAt: secondary
+          receivedAt: secondary
+          measuredValue: secondary
+          unit: secondary
+          limitValue: secondary
+          severityZone: secondary
+          recommendation: secondary
+          analyst: secondary
+          dismissReason: secondary
+          returnedToNormalAt: secondary
+          returnedToNormalValue: secondary
+          by: default
+          why: the title and badges are primary, other shown fields secondary
+    tasks: []
+    prominence:
+      by: default
+      why: page actions are primary, row actions secondary
+    load:
+      primary: 2
+      visible: 19
+      rowCommands: 0
+      pageCommands: 0
+      budget: standard
+      within: false
+      over:
+        - visible 19 > 9
+      by: derived
+  ParkedSignals:
+    slice: slice:ShowParkedSignals
+    actor: actor:ControlEngineer
+    shell: operational-list
+    by: derived
+    why: a list view
+    regions:
+      list:
+        role: main
+        view: view:ParkedSignals
+        route: GET /maintenance/parked-signals
+        component: DataTable
+        slots:
+          title: view:ParkedSignals.field:tagName
+          badges: []
+          fields:
+            - view:ParkedSignals.field:problemCode
+            - view:ParkedSignals.field:priority
+            - view:ParkedSignals.field:title
+            - view:ParkedSignals.field:signalKind
+            - view:ParkedSignals.field:observedAt
+            - view:ParkedSignals.field:parkedAt
+        hidden:
+          - view:ParkedSignals.field:signalId
+        salience:
+          tagName: primary
+          problemCode: secondary
+          priority: secondary
+          title: secondary
+          signalKind: secondary
+          observedAt: secondary
+          parkedAt: secondary
+          by: default
+          why: the title and badges are primary, other shown fields secondary
+    tasks:
+      - slice:RetryParkedSignal
+      - slice:DismissParkedSignal
+    prominence:
+      RetryParkedSignal: secondary
+      DismissParkedSignal: secondary
+      by: default
+      why: page actions are primary, row actions secondary
+    load:
+      primary: 1
+      visible: 9
+      rowCommands: 2
+      pageCommands: 0
+      budget: standard
+      within: true
+      by: derived
+  EngineerNeedsAttention:
+    slice: slice:ShowEngineerNeedsAttention
+    actor: actor:ControlEngineer
+    shell: operational-list
+    by: derived
+    why: a list view
+    regions:
+      list:
+        role: main
+        view: view:FailedWorkRequestsForEngineer
+        route: GET /maintenance/failed-work-requests-for-engineer
+        component: DataTable
+        slots:
+          title: view:FailedWorkRequestsForEngineer.field:tagName
+          badges:
+            - view:FailedWorkRequestsForEngineer.field:why
+          fields:
+            - view:FailedWorkRequestsForEngineer.field:problemCode
+            - view:FailedWorkRequestsForEngineer.field:assetNumber
+            - view:FailedWorkRequestsForEngineer.field:reasonCode
+            - view:FailedWorkRequestsForEngineer.field:since
+        hidden:
+          - view:FailedWorkRequestsForEngineer.field:workRequestId
+        salience:
+          tagName: primary
+          why: the title and badges are primary, other shown fields secondary
+          problemCode: secondary
+          assetNumber: secondary
+          reasonCode: secondary
+          since: secondary
+          by: default
+    tasks: []
+    prominence:
+      by: default
+      why: page actions are primary, row actions secondary
+    load:
+      primary: 1
+      visible: 5
+      rowCommands: 0
+      pageCommands: 0
+      budget: standard
+      within: true
+      by: derived
+  AssetManagerTagList:
+    slice: slice:ShowAssetManagerTagList
+    actor: actor:AssetManager
+    shell: operational-list
+    by: derived
+    why: a list view with a single view keyed by it (list-detail)
+    regions:
+      list:
+        role: main
+        view: view:TagsForAssetManager
+        route: GET /signal-mapping/tags-for-asset-manager
+        component: DataTable
+        slots:
+          title: view:TagsForAssetManager.field:tagName
+          badges:
+            - view:TagsForAssetManager.field:mapped
+            - view:TagsForAssetManager.field:assetNumber
+            - view:TagsForAssetManager.field:assetName
+          fields:
+            - view:TagsForAssetManager.field:tagDescription
+            - view:TagsForAssetManager.field:engineeringUnit
+            - view:TagsForAssetManager.field:plantCode
+        hidden:
+          - view:TagsForAssetManager.field:tagId
+          - view:TagsForAssetManager.field:assetId
+        salience:
+          tagName: primary
+          mapped: primary
+          assetNumber: primary
+          assetName: primary
+          tagDescription: secondary
+          engineeringUnit: secondary
+          plantCode: secondary
+          by: default
+          why: the title and badges are primary, other shown fields secondary
+      list-mapped-asset-status-for-asset-manager:
+        role: main
+        view: view:MappedAssetStatusForAssetManager
+        route: GET /signal-mapping/mapped-asset-status-for-asset-manager
+        component: ListCard
+        slots:
+          title: view:MappedAssetStatusForAssetManager.field:assetNumber
+          badges:
+            - view:MappedAssetStatusForAssetManager.field:decommissioned
+          fields: []
+        hidden:
+          - view:MappedAssetStatusForAssetManager.field:assetId
+        salience:
+          assetNumber: primary
+          decommissioned: primary
+          by: default
+          why: the title and badges are primary, other shown fields secondary
+      list-tag-mapping-changes:
+        role: main
+        view: view:TagMappingChanges
+        route: GET /signal-mapping/tag-mapping-changes
+        component: DataTable
+        slots:
+          title: view:TagMappingChanges.field:tagName
+          badges:
+            - view:TagMappingChanges.field:tagName
+            - view:TagMappingChanges.field:change
+            - view:TagMappingChanges.field:changedBy
+            - view:TagMappingChanges.field:changedAt
+            - view:TagMappingChanges.field:reason
+          fields:
+            - view:TagMappingChanges.field:assetNumber
+        hidden:
+          - view:TagMappingChanges.field:changeId
+          - view:TagMappingChanges.field:tagId
+        salience:
+          tagName: primary
+          change: primary
+          changedBy: primary
+          changedAt: primary
+          reason: primary
+          assetNumber: secondary
+          by: default
+          why: the title and badges are primary, other shown fields secondary
+      detail:
+        role: complementary
+        view: view:TagDetailForAssetManager
+        route: GET /signal-mapping/tag-detail-for-asset-manager/{tagId}
+        component: DetailPanel
+        slots:
+          title: view:TagDetailForAssetManager.field:tagName
+          badges:
+            - view:TagDetailForAssetManager.field:mapped
+          fields:
+            - view:TagDetailForAssetManager.field:tagDescription
+            - view:TagDetailForAssetManager.field:engineeringUnit
+            - view:TagDetailForAssetManager.field:plantCode
+            - view:TagDetailForAssetManager.field:configuredAt
+            - view:TagDetailForAssetManager.field:assetNumber
+            - view:TagDetailForAssetManager.field:assetName
+            - view:TagDetailForAssetManager.field:functionalLocation
+            - view:TagDetailForAssetManager.field:mappedBy
+            - view:TagDetailForAssetManager.field:mappedAt
+            - view:TagDetailForAssetManager.field:note
+            - view:TagDetailForAssetManager.field:unmapReason
+            - view:TagDetailForAssetManager.field:unmappedBy
+            - view:TagDetailForAssetManager.field:unmappedAt
+            - view:TagDetailForAssetManager.field:outOfServiceUnmapReason
+            - view:TagDetailForAssetManager.field:outOfServiceUnmappedBy
+            - view:TagDetailForAssetManager.field:outOfServiceUnmappedAt
+        hidden:
+          - view:TagDetailForAssetManager.field:tagId
+        salience:
+          tagName: primary
+          mapped: primary
+          tagDescription: secondary
+          engineeringUnit: secondary
+          plantCode: secondary
+          configuredAt: secondary
+          assetNumber: secondary
+          assetName: secondary
+          functionalLocation: secondary
+          mappedBy: secondary
+          mappedAt: secondary
+          note: secondary
+          unmapReason: secondary
+          unmappedBy: secondary
+          unmappedAt: secondary
+          outOfServiceUnmapReason: secondary
+          outOfServiceUnmappedBy: secondary
+          outOfServiceUnmappedAt: secondary
+          by: default
+          why: the title and badges are primary, other shown fields secondary
+    tasks:
+      - slice:UnmapTagOfDecommissionedAsset
+      - slice:UnmapTagOfDecommissionedAsset
+    prominence:
+      UnmapTagOfDecommissionedAsset: secondary
+      by: default
+      why: page actions are primary, row actions secondary
+    load:
+      primary: 9
+      visible: 25
+      rowCommands: 2
+      pageCommands: 0
+      budget: standard
+      within: false
+      over:
+        - primary 9 > 4
+        - visible 25 > 9
+      by: derived
+  AssetManagerTagsToMap:
+    slice: slice:ShowAssetManagerTagsToMap
+    actor: actor:AssetManager
+    shell: operational-list
+    by: derived
+    why: a list view
+    regions:
+      list:
+        role: main
+        view: view:TagsWithoutAssetForAssetManager
+        route: GET /signal-mapping/tags-without-asset-for-asset-manager
+        component: ListCard
+        slots:
+          title: view:TagsWithoutAssetForAssetManager.field:tagName
+          badges: []
+          fields:
+            - view:TagsWithoutAssetForAssetManager.field:plantCode
+            - view:TagsWithoutAssetForAssetManager.field:waitingSince
+        hidden:
+          - view:TagsWithoutAssetForAssetManager.field:tagId
+        salience:
+          tagName: primary
+          plantCode: secondary
+          waitingSince: secondary
+          by: default
+          why: the title and badges are primary, other shown fields secondary
+    tasks: []
+    prominence:
+      by: default
+      why: page actions are primary, row actions secondary
+    load:
+      primary: 1
+      visible: 3
+      rowCommands: 0
+      pageCommands: 0
+      budget: standard
+      within: true
+      by: derived
+  AssetManagerAssetList:
+    slice: slice:ShowAssetManagerAssetList
+    actor: actor:AssetManager
+    shell: operational-list
+    by: derived
+    why: a list view with a single view keyed by it (list-detail)
+    regions:
+      list:
+        role: main
+        view: view:AssetsForAssetManager
+        route: GET /signal-mapping/assets-for-asset-manager
+        component: DataTable
+        slots:
+          title: view:AssetsForAssetManager.field:assetNumber
+          badges:
+            - view:AssetsForAssetManager.field:decommissioned
+          fields:
+            - view:AssetsForAssetManager.field:assetName
+            - view:AssetsForAssetManager.field:functionalLocation
+            - view:AssetsForAssetManager.field:assetClass
+            - view:AssetsForAssetManager.field:plantCode
+        hidden:
+          - view:AssetsForAssetManager.field:assetId
+        salience:
+          assetNumber: primary
+          decommissioned: primary
+          assetName: secondary
+          functionalLocation: secondary
+          assetClass: secondary
+          plantCode: secondary
+          by: default
+          why: the title and badges are primary, other shown fields secondary
+      detail:
+        role: complementary
+        view: view:AssetDetailForAssetManager
+        route: GET /signal-mapping/asset-detail-for-asset-manager/{assetId}
+        component: DetailPanel
+        slots:
+          title: view:AssetDetailForAssetManager.field:assetNumber
+          badges: []
+          fields:
+            - view:AssetDetailForAssetManager.field:assetName
+            - view:AssetDetailForAssetManager.field:functionalLocation
+            - view:AssetDetailForAssetManager.field:assetClass
+            - view:AssetDetailForAssetManager.field:plantCode
+            - view:AssetDetailForAssetManager.field:registeredOn
+            - view:AssetDetailForAssetManager.field:decommissionedOn
+        hidden:
+          - view:AssetDetailForAssetManager.field:assetId
+        salience:
+          assetNumber: primary
+          assetName: secondary
+          functionalLocation: secondary
+          assetClass: secondary
+          plantCode: secondary
+          registeredOn: secondary
+          decommissionedOn: secondary
+          by: default
+          why: the title and badges are primary, other shown fields secondary
+    tasks: []
+    prominence:
+      by: default
+      why: page actions are primary, row actions secondary
+    load:
+      primary: 2
+      visible: 8
+      rowCommands: 0
+      pageCommands: 0
+      budget: standard
+      within: true
+      by: derived
+  PlantMap:
+    slice: slice:ShowPlantMap
+    actor: actor:MaintenancePlanner
+    shell: operational-list
+    by: derived
+    why: a list view with a single view keyed by it (list-detail)
+    regions:
+      list:
+        role: main
+        view: view:Plants
+        route: GET /signal-mapping/plants
+        component: ListCard
+        slots:
+          title: view:Plants.field:plantCode
+          badges: []
+          fields:
+            - view:Plants.field:plantName
+            - view:Plants.field:latitude
+            - view:Plants.field:longitude
+        hidden:
+          - view:Plants.field:plantId
+        salience:
+          plantCode: primary
+          plantName: secondary
+          latitude: secondary
+          longitude: secondary
+          by: default
+          why: the title and badges are primary, other shown fields secondary
+        rich:
+          component: Map
+          slots:
+            latitude: view:Plants.field:latitude
+            longitude: view:Plants.field:longitude
+            label: view:Plants.field:plantCode
+          by: proposed
+          why: Plants has the fields latitude and longitude, so each row has a place to show on a map
+          evidence:
+            - "rule: component: a view with a latitude and a longitude field shows its rows on a map"
+            - view:Plants.field:latitude
+            - view:Plants.field:longitude
+            - view:Plants.field:plantCode
+      list-asset-tree:
+        role: main
+        view: view:AssetTree
+        route: GET /signal-mapping/asset-tree
+        component: DataTable
+        slots:
+          title: view:AssetTree.field:assetNumber
+          badges:
+            - view:AssetTree.field:decommissioned
+          fields:
+            - view:AssetTree.field:assetName
+            - view:AssetTree.field:assetClass
+            - view:AssetTree.field:plantCode
+            - view:AssetTree.field:areaLocation
+            - view:AssetTree.field:functionalLocation
+            - view:AssetTree.field:parentFunctionalLocation
+            - view:AssetTree.field:latitude
+            - view:AssetTree.field:longitude
+        hidden:
+          - view:AssetTree.field:assetId
+        salience:
+          assetNumber: primary
+          decommissioned: primary
+          assetName: secondary
+          assetClass: secondary
+          plantCode: secondary
+          areaLocation: secondary
+          functionalLocation: secondary
+          parentFunctionalLocation: secondary
+          latitude: secondary
+          longitude: secondary
+          by: default
+          why: the title and badges are primary, other shown fields secondary
+        rich:
+          component: Map
+          slots:
+            latitude: view:AssetTree.field:latitude
+            longitude: view:AssetTree.field:longitude
+            label: view:AssetTree.field:assetNumber
+          by: proposed
+          why: AssetTree has the fields latitude and longitude, so each row has a place to show on a map
+          evidence:
+            - "rule: component: a view with a latitude and a longitude field shows its rows on a map"
+            - view:AssetTree.field:latitude
+            - view:AssetTree.field:longitude
+            - view:AssetTree.field:assetNumber
+      detail:
+        role: complementary
+        view: view:PlantDetail
+        route: GET /signal-mapping/plant-detail/{plantId}
+        component: DetailPanel
+        slots:
+          title: view:PlantDetail.field:plantCode
+          badges: []
+          fields:
+            - view:PlantDetail.field:plantName
+            - view:PlantDetail.field:latitude
+            - view:PlantDetail.field:longitude
+            - view:PlantDetail.field:knownAt
+        hidden:
+          - view:PlantDetail.field:plantId
+        salience:
+          plantCode: primary
+          plantName: secondary
+          latitude: secondary
+          longitude: secondary
+          knownAt: secondary
+          by: default
+          why: the title and badges are primary, other shown fields secondary
+        rich:
+          component: Map
+          slots:
+            latitude: view:PlantDetail.field:latitude
+            longitude: view:PlantDetail.field:longitude
+            label: view:PlantDetail.field:plantCode
+          by: proposed
+          why: PlantDetail has the fields latitude and longitude, so each row has a place to show on a map
+          evidence:
+            - "rule: component: a view with a latitude and a longitude field shows its rows on a map"
+            - view:PlantDetail.field:latitude
+            - view:PlantDetail.field:longitude
+            - view:PlantDetail.field:plantCode
+    tasks: []
+    prominence:
+      by: default
+      why: page actions are primary, row actions secondary
+    load:
+      primary: 3
+      visible: 12
+      rowCommands: 0
+      pageCommands: 0
+      budget: standard
+      within: false
+      over:
+        - visible 12 > 9
+      by: derived
+  KpiPanel:
+    slice: slice:ShowKpiPanel
+    actor: actor:MaintenancePlanner
+    shell: operational-list
+    by: derived
+    why: a list view and a summary row
+    regions:
+      summary:
+        role: region
+        view: view:MaintenanceCounts
+        route: GET /maintenance/maintenance-counts
+        component: StatTiles
+        slots:
+          tiles:
+            - view:MaintenanceCounts.field:openWorkRequests
+            - view:MaintenanceCounts.field:closedWorkRequests
+        hidden: []
+        salience:
+          openWorkRequests: secondary
+          closedWorkRequests: secondary
+          by: default
+          why: the title and badges are primary, other shown fields secondary
+      list:
+        role: main
+        view: view:WorkRequestKpiRows
+        route: GET /maintenance/work-request-kpi-rows
+        component: DataTable
+        slots:
+          title: view:WorkRequestKpiRows.field:plantCode
+          badges:
+            - view:WorkRequestKpiRows.field:open
+            - view:WorkRequestKpiRows.field:waitingOnErp
+            - view:WorkRequestKpiRows.field:minutesToWorkOrder
+            - view:WorkRequestKpiRows.field:minutesToClose
+          fields:
+            - view:WorkRequestKpiRows.field:areaLocation
+            - view:WorkRequestKpiRows.field:priority
+            - view:WorkRequestKpiRows.field:observedAt
+            - view:WorkRequestKpiRows.field:openedAt
+            - view:WorkRequestKpiRows.field:workOrderCreatedAt
+            - view:WorkRequestKpiRows.field:closedAt
+        hidden:
+          - view:WorkRequestKpiRows.field:workRequestId
+          - view:WorkRequestKpiRows.field:assetId
+        salience:
+          plantCode: primary
+          open: primary
+          waitingOnErp: primary
+          minutesToWorkOrder: primary
+          minutesToClose: primary
+          areaLocation: secondary
+          priority: secondary
+          observedAt: secondary
+          openedAt: secondary
+          workOrderCreatedAt: secondary
+          closedAt: secondary
+          by: default
+          why: the title and badges are primary, other shown fields secondary
+    tasks: []
+    prominence:
+      by: default
+      why: page actions are primary, row actions secondary
+    load:
+      primary: 5
+      visible: 13
+      rowCommands: 0
+      pageCommands: 0
+      budget: standard
+      within: false
+      over:
+        - primary 5 > 4
+        - visible 13 > 9
+      by: derived
+  AssetTimelineList:
+    slice: slice:ShowAssetTimelineList
+    actor: actor:MaintenancePlanner
+    shell: operational-list
+    by: derived
+    why: a list view
+    regions:
+      list:
+        role: main
+        view: view:AssetWorkRequestSteps
+        route: GET /maintenance/asset-work-request-steps
+        component: DataTable
+        slots:
+          title: view:AssetWorkRequestSteps.field:assetNumber
+          badges: []
+          fields:
+            - view:AssetWorkRequestSteps.field:tagName
+            - view:AssetWorkRequestSteps.field:problemCode
+            - view:AssetWorkRequestSteps.field:priority
+            - view:AssetWorkRequestSteps.field:title
+            - view:AssetWorkRequestSteps.field:signalKind
+            - view:AssetWorkRequestSteps.field:observedAt
+            - view:AssetWorkRequestSteps.field:openedAt
+            - view:AssetWorkRequestSteps.field:workOrderNumber
+            - view:AssetWorkRequestSteps.field:workOrderCreatedAt
+            - view:AssetWorkRequestSteps.field:sentAgainAt
+            - view:AssetWorkRequestSteps.field:sentThirdTimeAt
+            - view:AssetWorkRequestSteps.field:failedAt
+            - view:AssetWorkRequestSteps.field:declinedAt
+            - view:AssetWorkRequestSteps.field:declineReason
+            - view:AssetWorkRequestSteps.field:retriedAt
+            - view:AssetWorkRequestSteps.field:withdrawnAt
+            - view:AssetWorkRequestSteps.field:withdrawReason
+            - view:AssetWorkRequestSteps.field:closedAt
+            - view:AssetWorkRequestSteps.field:closingText
+        hidden:
+          - view:AssetWorkRequestSteps.field:workRequestId
+          - view:AssetWorkRequestSteps.field:assetId
+        salience:
+          assetNumber: primary
+          tagName: secondary
+          problemCode: secondary
+          priority: secondary
+          title: secondary
+          signalKind: secondary
+          observedAt: secondary
+          openedAt: secondary
+          workOrderNumber: secondary
+          workOrderCreatedAt: secondary
+          sentAgainAt: secondary
+          sentThirdTimeAt: secondary
+          failedAt: secondary
+          declinedAt: secondary
+          declineReason: secondary
+          retriedAt: secondary
+          withdrawnAt: secondary
+          withdrawReason: secondary
+          closedAt: secondary
+          closingText: secondary
+          by: default
+          why: the title and badges are primary, other shown fields secondary
+      list-asset-signals:
+        role: main
+        view: view:AssetSignals
+        route: GET /maintenance/asset-signals
+        component: DataTable
+        slots:
+          title: view:AssetSignals.field:tagName
+          badges:
+            - view:AssetSignals.field:outcome
+          fields:
+            - view:AssetSignals.field:problemCode
+            - view:AssetSignals.field:triagedAt
+            - view:AssetSignals.field:title
+            - view:AssetSignals.field:observedAt
+            - view:AssetSignals.field:returnedToNormalAt
+        hidden:
+          - view:AssetSignals.field:signalId
+          - view:AssetSignals.field:assetId
+          - view:AssetSignals.field:workRequestId
+        salience:
+          tagName: primary
+          outcome: primary
+          problemCode: secondary
+          triagedAt: secondary
+          title: secondary
+          observedAt: secondary
+          returnedToNormalAt: secondary
+          by: default
+          why: the title and badges are primary, other shown fields secondary
+    tasks: []
+    prominence:
+      by: default
+      why: page actions are primary, row actions secondary
+    load:
+      primary: 3
+      visible: 23
+      rowCommands: 0
+      pageCommands: 0
+      budget: standard
+      within: false
+      over:
+        - visible 23 > 9
+      by: derived
+  TagTrendList:
+    slice: slice:ShowTagTrendList
+    actor: actor:MaintenancePlanner
+    shell: operational-list
+    by: derived
+    why: a list view with a single view keyed by it (list-detail)
+    regions:
+      list:
+        role: main
+        view: view:TagSeries
+        route: GET /measurements/tag-series
+        component: DataTable
+        slots:
+          title: view:TagSeries.field:tagName
+          badges: []
+          fields:
+            - view:TagSeries.field:tagDescription
+            - view:TagSeries.field:engineeringUnit
+            - view:TagSeries.field:plantCode
+            - view:TagSeries.field:hiLimit
+            - view:TagSeries.field:hiHiLimit
+            - view:TagSeries.field:loLimit
+            - view:TagSeries.field:loLoLimit
+            - view:TagSeries.field:latestValue
+            - view:TagSeries.field:latestSampledAt
+        hidden:
+          - view:TagSeries.field:seriesId
+        salience:
+          tagName: primary
+          tagDescription: secondary
+          engineeringUnit: secondary
+          plantCode: secondary
+          hiLimit: secondary
+          hiHiLimit: secondary
+          loLimit: secondary
+          loLoLimit: secondary
+          latestValue: secondary
+          latestSampledAt: secondary
+          by: default
+          why: the title and badges are primary, other shown fields secondary
+      list-tag-values:
+        role: main
+        view: view:TagValues
+        route: GET /measurements/tag-values
+        component: ListCard
+        slots:
+          title: view:TagValues.field:tagName
+          badges: []
+          fields:
+            - view:TagValues.field:value
+            - view:TagValues.field:engineeringUnit
+            - view:TagValues.field:sampledAt
+        hidden:
+          - view:TagValues.field:sampleId
+          - view:TagValues.field:seriesId
+        salience:
+          tagName: primary
+          value: secondary
+          engineeringUnit: secondary
+          sampledAt: secondary
+          by: default
+          why: the title and badges are primary, other shown fields secondary
+      detail:
+        role: complementary
+        view: view:TagSeriesDetail
+        route: GET /measurements/tag-series-detail/{seriesId}
+        component: DetailPanel
+        slots:
+          title: view:TagSeriesDetail.field:tagName
+          badges: []
+          fields:
+            - view:TagSeriesDetail.field:tagDescription
+            - view:TagSeriesDetail.field:engineeringUnit
+            - view:TagSeriesDetail.field:plantCode
+            - view:TagSeriesDetail.field:configuredAt
+            - view:TagSeriesDetail.field:hiLimit
+            - view:TagSeriesDetail.field:hiHiLimit
+            - view:TagSeriesDetail.field:loLimit
+            - view:TagSeriesDetail.field:loLoLimit
+            - view:TagSeriesDetail.field:latestValue
+            - view:TagSeriesDetail.field:latestSampledAt
+        hidden:
+          - view:TagSeriesDetail.field:seriesId
+        salience:
+          tagName: primary
+          tagDescription: secondary
+          engineeringUnit: secondary
+          plantCode: secondary
+          configuredAt: secondary
+          hiLimit: secondary
+          hiHiLimit: secondary
+          loLimit: secondary
+          loLoLimit: secondary
+          latestValue: secondary
+          latestSampledAt: secondary
+          by: default
+          why: the title and badges are primary, other shown fields secondary
+    tasks: []
+    prominence:
+      by: default
+      why: page actions are primary, row actions secondary
+    load:
+      primary: 1
+      visible: 13
+      rowCommands: 0
+      pageCommands: 0
+      budget: standard
+      within: false
+      over:
+        - visible 13 > 9
+      by: derived
+  AssetMappingChangeList:
+    slice: slice:ShowAssetMappingChangeList
+    actor: actor:MaintenancePlanner
+    shell: operational-list
+    by: derived
+    why: a list view
+    regions:
+      list:
+        role: main
+        view: view:MappingChangesOfAssets
+        route: GET /signal-mapping/mapping-changes-of-assets
+        component: DataTable
+        slots:
+          title: view:MappingChangesOfAssets.field:assetNumber
+          badges:
+            - view:MappingChangesOfAssets.field:assetNumber
+            - view:MappingChangesOfAssets.field:tagName
+            - view:MappingChangesOfAssets.field:change
+            - view:MappingChangesOfAssets.field:changedBy
+            - view:MappingChangesOfAssets.field:changedAt
+            - view:MappingChangesOfAssets.field:reason
+          fields: []
+        hidden:
+          - view:MappingChangesOfAssets.field:changeId
+          - view:MappingChangesOfAssets.field:assetId
+          - view:MappingChangesOfAssets.field:tagId
+        salience:
+          assetNumber: primary
+          tagName: primary
+          change: primary
+          changedBy: primary
+          changedAt: primary
+          reason: primary
+          by: default
+          why: the title and badges are primary, other shown fields secondary
+    tasks: []
+    prominence:
+      by: default
+      why: page actions are primary, row actions secondary
+    load:
+      primary: 6
+      visible: 6
+      rowCommands: 0
+      pageCommands: 0
+      budget: standard
+      within: false
+      over:
+        - primary 6 > 4
+      by: derived
+  PlannerAssetList:
+    slice: slice:ShowPlannerAssetList
+    actor: actor:MaintenancePlanner
+    shell: operational-list
+    by: derived
+    why: a list view with a single view keyed by it (list-detail)
+    regions:
+      list:
+        role: main
+        view: view:AssetsForPlanner
+        route: GET /signal-mapping/assets-for-planner
+        component: DataTable
+        slots:
+          title: view:AssetsForPlanner.field:assetNumber
+          badges:
+            - view:AssetsForPlanner.field:decommissioned
+          fields:
+            - view:AssetsForPlanner.field:assetName
+            - view:AssetsForPlanner.field:functionalLocation
+            - view:AssetsForPlanner.field:assetClass
+            - view:AssetsForPlanner.field:plantCode
+        hidden:
+          - view:AssetsForPlanner.field:assetId
+        salience:
+          assetNumber: primary
+          decommissioned: primary
+          assetName: secondary
+          functionalLocation: secondary
+          assetClass: secondary
+          plantCode: secondary
+          by: default
+          why: the title and badges are primary, other shown fields secondary
+      detail:
+        role: complementary
+        view: view:AssetDetailForPlanner
+        route: GET /signal-mapping/asset-detail-for-planner/{assetId}
+        component: DetailPanel
+        slots:
+          title: view:AssetDetailForPlanner.field:assetNumber
+          badges: []
+          fields:
+            - view:AssetDetailForPlanner.field:assetName
+            - view:AssetDetailForPlanner.field:functionalLocation
+            - view:AssetDetailForPlanner.field:assetClass
+            - view:AssetDetailForPlanner.field:plantCode
+            - view:AssetDetailForPlanner.field:registeredOn
+            - view:AssetDetailForPlanner.field:decommissionedOn
+        hidden:
+          - view:AssetDetailForPlanner.field:assetId
+        salience:
+          assetNumber: primary
+          assetName: secondary
+          functionalLocation: secondary
+          assetClass: secondary
+          plantCode: secondary
+          registeredOn: secondary
+          decommissionedOn: secondary
+          by: default
+          why: the title and badges are primary, other shown fields secondary
+    tasks: []
+    prominence:
+      by: default
+      why: page actions are primary, row actions secondary
+    load:
+      primary: 2
+      visible: 8
+      rowCommands: 0
+      pageCommands: 0
+      budget: standard
+      within: true
+      by: derived
+  SignalList:
+    slice: slice:ShowSignalList
+    actor: actor:MaintenancePlanner
+    shell: operational-list
+    by: derived
+    why: a list view with a single view keyed by it (list-detail)
+    regions:
+      list:
+        role: main
+        view: view:Signals
+        route: GET /maintenance/signals
+        component: DataTable
+        slots:
+          title: view:Signals.field:signalKind
+          badges:
+            - view:Signals.field:outcome
+          fields:
+            - view:Signals.field:tagName
+            - view:Signals.field:problemCode
+            - view:Signals.field:priority
+            - view:Signals.field:title
+            - view:Signals.field:observedAt
+            - view:Signals.field:assetNumber
+        hidden:
+          - view:Signals.field:signalId
+        salience:
+          signalKind: primary
+          outcome: primary
+          tagName: secondary
+          problemCode: secondary
+          priority: secondary
+          title: secondary
+          observedAt: secondary
+          assetNumber: secondary
+          by: default
+          why: the title and badges are primary, other shown fields secondary
+      detail:
+        role: complementary
+        view: view:SignalDetail
+        route: GET /maintenance/signal-detail/{signalId}
+        component: DetailPanel
+        slots:
+          title: view:SignalDetail.field:signalKind
+          badges:
+            - view:SignalDetail.field:outcome
+          fields:
+            - view:SignalDetail.field:sourceRef
+            - view:SignalDetail.field:tagName
+            - view:SignalDetail.field:problemCode
+            - view:SignalDetail.field:priority
+            - view:SignalDetail.field:title
+            - view:SignalDetail.field:observedAt
+            - view:SignalDetail.field:receivedAt
+            - view:SignalDetail.field:measuredValue
+            - view:SignalDetail.field:unit
+            - view:SignalDetail.field:limitValue
+            - view:SignalDetail.field:severityZone
+            - view:SignalDetail.field:recommendation
+            - view:SignalDetail.field:analyst
+            - view:SignalDetail.field:dismissReason
+            - view:SignalDetail.field:returnedToNormalAt
+            - view:SignalDetail.field:returnedToNormalValue
+        hidden:
+          - view:SignalDetail.field:signalId
+          - view:SignalDetail.field:openedWorkRequestId
+          - view:SignalDetail.field:joinedWorkRequestId
+        salience:
+          signalKind: primary
+          outcome: primary
+          sourceRef: secondary
+          tagName: secondary
+          problemCode: secondary
+          priority: secondary
+          title: secondary
+          observedAt: secondary
+          receivedAt: secondary
+          measuredValue: secondary
+          unit: secondary
+          limitValue: secondary
+          severityZone: secondary
+          recommendation: secondary
+          analyst: secondary
+          dismissReason: secondary
+          returnedToNormalAt: secondary
+          returnedToNormalValue: secondary
+          by: default
+          why: the title and badges are primary, other shown fields secondary
+    tasks: []
+    prominence:
+      by: default
+      why: page actions are primary, row actions secondary
+    load:
+      primary: 2
+      visible: 19
+      rowCommands: 0
+      pageCommands: 0
+      budget: standard
+      within: false
+      over:
+        - visible 19 > 9
+      by: derived
+  WorkRequestList:
+    slice: slice:ShowWorkRequestList
+    actor: actor:MaintenancePlanner
+    shell: operational-list
+    by: derived
+    why: a list view with a single view keyed by it (list-detail)
+    regions:
+      list:
+        role: main
+        view: view:WorkRequestRows
+        route: GET /maintenance/work-request-rows
+        component: DataTable
+        slots:
+          title: view:WorkRequestRows.field:assetNumber
+          badges:
+            - view:WorkRequestRows.field:occurrences
+            - view:WorkRequestRows.field:attempt
+            - view:WorkRequestRows.field:status
+          fields:
+            - view:WorkRequestRows.field:functionalLocation
+            - view:WorkRequestRows.field:tagName
+            - view:WorkRequestRows.field:problemCode
+            - view:WorkRequestRows.field:priority
+            - view:WorkRequestRows.field:title
+            - view:WorkRequestRows.field:openedAt
+            - view:WorkRequestRows.field:workOrderNumber
+            - view:WorkRequestRows.field:returnedToNormalAt
+        hidden:
+          - view:WorkRequestRows.field:workRequestId
+        salience:
+          assetNumber: primary
+          occurrences: primary
+          attempt: primary
+          status: primary
+          functionalLocation: secondary
+          tagName: secondary
+          problemCode: secondary
+          priority: secondary
+          title: secondary
+          openedAt: secondary
+          workOrderNumber: secondary
+          returnedToNormalAt: secondary
+          by: default
+          why: the title and badges are primary, other shown fields secondary
+      detail:
+        role: complementary
+        view: view:WorkRequestDetail
+        route: GET /maintenance/work-request-detail/{workRequestId}
+        component: DetailPanel
+        slots:
+          title: view:WorkRequestDetail.field:signalKind
+          badges:
+            - view:WorkRequestDetail.field:signalKind
+            - view:WorkRequestDetail.field:tagName
+            - view:WorkRequestDetail.field:problemCode
+            - view:WorkRequestDetail.field:priority
+            - view:WorkRequestDetail.field:title
+            - view:WorkRequestDetail.field:observedAt
+            - view:WorkRequestDetail.field:occurrences
+            - view:WorkRequestDetail.field:attempt
+            - view:WorkRequestDetail.field:status
+            - view:WorkRequestDetail.field:returnedToNormalAt
+          fields:
+            - view:WorkRequestDetail.field:assetNumber
+            - view:WorkRequestDetail.field:functionalLocation
+            - view:WorkRequestDetail.field:openedAt
+            - view:WorkRequestDetail.field:workOrderNumber
+            - view:WorkRequestDetail.field:plannerGroup
+            - view:WorkRequestDetail.field:declineReason
+            - view:WorkRequestDetail.field:withdrawReason
+            - view:WorkRequestDetail.field:closingText
+            - view:WorkRequestDetail.field:closedWorkOrderNumber
+            - view:WorkRequestDetail.field:erpClosedAt
+            - view:WorkRequestDetail.field:lastJoinedAt
+        hidden:
+          - view:WorkRequestDetail.field:workRequestId
+          - view:WorkRequestDetail.field:signalId
+        salience:
+          signalKind: primary
+          tagName: primary
+          problemCode: primary
+          priority: primary
+          title: primary
+          observedAt: primary
+          occurrences: primary
+          attempt: primary
+          status: primary
+          returnedToNormalAt: primary
+          assetNumber: secondary
+          functionalLocation: secondary
+          openedAt: secondary
+          workOrderNumber: secondary
+          plannerGroup: secondary
+          declineReason: secondary
+          withdrawReason: secondary
+          closingText: secondary
+          closedWorkOrderNumber: secondary
+          erpClosedAt: secondary
+          lastJoinedAt: secondary
+          by: default
+          why: the title and badges are primary, other shown fields secondary
+    tasks: []
+    prominence:
+      by: default
+      why: page actions are primary, row actions secondary
+    load:
+      primary: 11
+      visible: 21
+      rowCommands: 0
+      pageCommands: 0
+      budget: standard
+      within: false
+      over:
+        - primary 11 > 4
+        - visible 21 > 9
+      by: derived
+  NeedsAttention:
+    slice: slice:ShowNeedsAttention
+    actor: actor:MaintenancePlanner
+    shell: operational-list
+    by: derived
+    why: a list view
+    regions:
+      list:
+        role: main
+        view: view:FailedWorkRequests
+        route: GET /maintenance/failed-work-requests
+        component: DataTable
+        slots:
+          title: view:FailedWorkRequests.field:tagName
+          badges:
+            - view:FailedWorkRequests.field:why
+          fields:
+            - view:FailedWorkRequests.field:problemCode
+            - view:FailedWorkRequests.field:assetNumber
+            - view:FailedWorkRequests.field:reasonCode
+            - view:FailedWorkRequests.field:since
+        hidden:
+          - view:FailedWorkRequests.field:workRequestId
+        salience:
+          tagName: primary
+          why: the title and badges are primary, other shown fields secondary
+          problemCode: secondary
+          assetNumber: secondary
+          reasonCode: secondary
+          since: secondary
+          by: default
+      list-parked-signals-for-planner:
+        role: main
+        view: view:ParkedSignalsForPlanner
+        route: GET /maintenance/parked-signals-for-planner
+        component: DataTable
+        slots:
+          title: view:ParkedSignalsForPlanner.field:tagName
+          badges: []
+          fields:
+            - view:ParkedSignalsForPlanner.field:problemCode
+            - view:ParkedSignalsForPlanner.field:priority
+            - view:ParkedSignalsForPlanner.field:title
+            - view:ParkedSignalsForPlanner.field:signalKind
+            - view:ParkedSignalsForPlanner.field:observedAt
+            - view:ParkedSignalsForPlanner.field:parkedAt
+        hidden:
+          - view:ParkedSignalsForPlanner.field:signalId
+        salience:
+          tagName: primary
+          problemCode: secondary
+          priority: secondary
+          title: secondary
+          signalKind: secondary
+          observedAt: secondary
+          parkedAt: secondary
+          by: default
+          why: the title and badges are primary, other shown fields secondary
+    tasks:
+      - slice:RetryParkedSignalAsPlanner
+      - slice:RetryWorkRequest
+      - slice:WithdrawWorkRequest
+    prominence:
+      RetryParkedSignalAsPlanner: secondary
+      RetryWorkRequest: secondary
+      WithdrawWorkRequest: secondary
+      by: default
+      why: page actions are primary, row actions secondary
+    load:
+      primary: 1
+      visible: 13
+      rowCommands: 3
+      pageCommands: 0
+      budget: standard
+      within: false
+      over:
+        - visible 13 > 9
+      by: derived
+tasks:
+  MapTagToAsset:
+    screen: screen:MapTagToAssetDrawer
+    actor: actor:ControlEngineer
+    command: command:MapTagToAsset
+    route: POST /signal-mapping/map-tag-to-asset
+    component: TaskForm
+    inputs:
+      tagId:
+        input: EntityPicker
+        from: view:Tags
+        value: view:Tags.field:tagId
+        label: view:Tags.field:tagName
+        hint: Picked from Tags (shows tagName).
+      assetId:
+        input: EntityPicker
+        from: view:Assets
+        value: view:Assets.field:assetId
+        label: view:Assets.field:assetNumber
+        hint: Picked from Assets (shows assetNumber).
+      note:
+        input: field
+        type: string
+        hint: A free text box (Textarea).
+    launch:
+      - from: screen:TagList
+        as: row-action
+        view: view:Tags
+        binds:
+          tagId: view:Tags.field:tagId
+        by: derived
+        why: the tagId lookup picks from Tags, which ControlEngineer sees on TagList
+      - from: screen:AssetList
+        as: row-action
+        view: view:Assets
+        binds:
+          assetId: view:Assets.field:assetId
+        by: derived
+        why: the assetId lookup picks from Assets, which ControlEngineer sees on AssetList
+    certainty:
+      value: pending
+      by: default
+      why: the outcome appears in Tags, TagDetail, TagsWithoutAsset only after the projection catches up
+    afterSuccess:
+      goTo: screen:TagList
+      by: default
+      why: return to where the task was launched
+    recovery: {}
+    load:
+      inputs: 1
+      budget: standard
+      within: true
+      by: derived
+  UnmapTag:
+    screen: screen:UnmapTagDrawer
+    actor: actor:ControlEngineer
+    command: command:UnmapTag
+    route: POST /signal-mapping/unmap-tag
+    component: TaskForm
+    inputs:
+      tagId:
+        input: EntityPicker
+        from: view:Tags
+        value: view:Tags.field:tagId
+        label: view:Tags.field:tagName
+        hint: Picked from Tags (shows tagName).
+      reason:
+        input: field
+        type: string
+        hint: A free text box (Textarea).
+    launch:
+      - from: screen:TagList
+        as: row-action
+        view: view:Tags
+        binds:
+          tagId: view:Tags.field:tagId
+        by: derived
+        why: the tagId lookup picks from Tags, which ControlEngineer sees on TagList
+    certainty:
+      value: pending
+      by: default
+      why: the outcome appears in Tags, TagDetail only after the projection catches up
+    afterSuccess:
+      goTo: screen:TagList
+      by: default
+      why: return to where the task was launched
+    recovery: {}
+    load:
+      inputs: 1
+      budget: standard
+      within: true
+      by: derived
+  RetryParkedSignal:
+    screen: screen:RetryParkedSignalDrawer
+    actor: actor:ControlEngineer
+    command: command:RetryParkedSignal
+    route: POST /maintenance/retry-parked-signal
+    component: TaskButton
+    inputs:
+      signalId:
+        input: EntityPicker
+        from: view:ParkedSignals
+        value: view:ParkedSignals.field:signalId
+        label: view:ParkedSignals.field:tagName
+        hint: Picked from ParkedSignals (shows tagName).
+    launch:
+      - from: screen:ParkedSignals
+        as: row-action
+        view: view:ParkedSignals
+        binds:
+          signalId: view:ParkedSignals.field:signalId
+        by: derived
+        why: the signalId lookup picks from ParkedSignals, which ControlEngineer sees on ParkedSignals
+    certainty:
+      value: pending
+      by: default
+      why: the outcome appears in ParkedSignals only after the projection catches up
+    afterSuccess:
+      goTo: screen:ParkedSignals
+      by: default
+      why: return to where the task was launched
+    recovery: {}
+    load:
+      inputs: 0
+      budget: standard
+      within: true
+      by: derived
+  DismissParkedSignal:
+    screen: screen:DismissParkedSignalDrawer
+    actor: actor:ControlEngineer
+    command: command:DismissParkedSignal
+    route: POST /maintenance/dismiss-parked-signal
+    component: TaskForm
+    inputs:
+      signalId:
+        input: EntityPicker
+        from: view:ParkedSignals
+        value: view:ParkedSignals.field:signalId
+        label: view:ParkedSignals.field:tagName
+        hint: Picked from ParkedSignals (shows tagName).
+      reason:
+        input: field
+        type: string
+        hint: A free text box (Textarea).
+    launch:
+      - from: screen:ParkedSignals
+        as: row-action
+        view: view:ParkedSignals
+        binds:
+          signalId: view:ParkedSignals.field:signalId
+        by: derived
+        why: the signalId lookup picks from ParkedSignals, which ControlEngineer sees on ParkedSignals
+    certainty:
+      value: pending
+      by: default
+      why: the outcome appears in SignalsForEngineer, SignalDetailForEngineer, ParkedSignals only after the projection catches up
+    afterSuccess:
+      goTo: screen:ParkedSignals
+      by: default
+      why: return to where the task was launched
+    recovery: {}
+    load:
+      inputs: 1
+      budget: standard
+      within: true
+      by: derived
+  UnmapTagOfDecommissionedAsset:
+    screen: screen:UnmapTagOfDecommissionedAssetDrawer
+    actor: actor:AssetManager
+    command: command:UnmapTagOfDecommissionedAsset
+    route: POST /signal-mapping/unmap-tag-of-decommissioned-asset
+    component: TaskForm
+    inputs:
+      tagId:
+        input: EntityPicker
+        from: view:TagsForAssetManager
+        value: view:TagsForAssetManager.field:tagId
+        label: view:TagsForAssetManager.field:tagName
+        hint: Picked from TagsForAssetManager (shows tagName).
+      assetId:
+        input: EntityPicker
+        from: view:TagsForAssetManager
+        value: view:TagsForAssetManager.field:assetId
+        label: view:TagsForAssetManager.field:assetNumber
+        hint: Picked from TagsForAssetManager (shows assetNumber).
+      reason:
+        input: field
+        type: string
+        hint: A free text box (Textarea).
+    launch:
+      - from: screen:AssetManagerTagList
+        as: row-action
+        view: view:TagsForAssetManager
+        binds:
+          tagId: view:TagsForAssetManager.field:tagId
+        by: derived
+        why: the tagId lookup picks from TagsForAssetManager, which AssetManager sees on AssetManagerTagList
+      - from: screen:AssetManagerTagList
+        as: row-action
+        view: view:TagsForAssetManager
+        binds:
+          assetId: view:TagsForAssetManager.field:assetId
+        by: derived
+        why: the assetId lookup picks from TagsForAssetManager, which AssetManager sees on AssetManagerTagList
+    certainty:
+      value: pending
+      by: default
+      why: the outcome appears in TagsForAssetManager, TagMappingChanges, TagDetailForAssetManager only after the projection catches up
+    afterSuccess:
+      goTo: screen:AssetManagerTagList
+      by: derived
+      why: TagOfDecommissionedAssetUnmapped adds a row to TagMappingChanges
+    recovery: {}
+    load:
+      inputs: 1
+      budget: standard
+      within: true
+      by: derived
+  RetryParkedSignalAsPlanner:
+    screen: screen:RetryParkedSignalAsPlannerDrawer
+    actor: actor:MaintenancePlanner
+    command: command:RetryParkedSignalAsPlanner
+    route: POST /maintenance/retry-parked-signal-as-planner
+    component: TaskButton
+    inputs:
+      signalId:
+        input: EntityPicker
+        from: view:ParkedSignalsForPlanner
+        value: view:ParkedSignalsForPlanner.field:signalId
+        label: view:ParkedSignalsForPlanner.field:tagName
+        hint: Picked from ParkedSignalsForPlanner (shows tagName).
+    launch:
+      - from: screen:NeedsAttention
+        as: row-action
+        view: view:ParkedSignalsForPlanner
+        binds:
+          signalId: view:ParkedSignalsForPlanner.field:signalId
+        by: derived
+        why: the signalId lookup picks from ParkedSignalsForPlanner, which MaintenancePlanner sees on NeedsAttention
+    certainty:
+      value: pending
+      by: default
+      why: the outcome appears in ParkedSignalsForPlanner only after the projection catches up
+    afterSuccess:
+      goTo: screen:NeedsAttention
+      by: default
+      why: return to where the task was launched
+    recovery: {}
+    load:
+      inputs: 0
+      budget: standard
+      within: true
+      by: derived
+  RetryWorkRequest:
+    screen: screen:RetryWorkRequestDrawer
+    actor: actor:MaintenancePlanner
+    command: command:RetryWorkRequest
+    route: POST /maintenance/retry-work-request
+    component: TaskButton
+    inputs:
+      workRequestId:
+        input: EntityPicker
+        from: view:FailedWorkRequests
+        value: view:FailedWorkRequests.field:workRequestId
+        label: view:FailedWorkRequests.field:tagName
+        hint: Picked from FailedWorkRequests (shows tagName).
+    launch:
+      - from: screen:NeedsAttention
+        as: row-action
+        view: view:FailedWorkRequests
+        binds:
+          workRequestId: view:FailedWorkRequests.field:workRequestId
+        by: derived
+        why: the workRequestId lookup picks from FailedWorkRequests, which MaintenancePlanner sees on NeedsAttention
+    certainty:
+      value: pending
+      by: default
+      why: the outcome appears in WorkRequestKpiRows, AssetWorkRequestSteps, WorkRequestRows, WorkRequestDetail, FailedWorkRequests only after the projection catches up
+    afterSuccess:
+      goTo: screen:NeedsAttention
+      by: default
+      why: return to where the task was launched
+    recovery: {}
+    load:
+      inputs: 0
+      budget: standard
+      within: true
+      by: derived
+  WithdrawWorkRequest:
+    screen: screen:WithdrawWorkRequestDrawer
+    actor: actor:MaintenancePlanner
+    command: command:WithdrawWorkRequest
+    route: POST /maintenance/withdraw-work-request
+    component: TaskForm
+    inputs:
+      workRequestId:
+        input: EntityPicker
+        from: view:FailedWorkRequests
+        value: view:FailedWorkRequests.field:workRequestId
+        label: view:FailedWorkRequests.field:tagName
+        hint: Picked from FailedWorkRequests (shows tagName).
+      reason:
+        input: field
+        type: string
+        hint: A free text box (Textarea).
+    launch:
+      - from: screen:NeedsAttention
+        as: row-action
+        view: view:FailedWorkRequests
+        binds:
+          workRequestId: view:FailedWorkRequests.field:workRequestId
+        by: derived
+        why: the workRequestId lookup picks from FailedWorkRequests, which MaintenancePlanner sees on NeedsAttention
+    certainty:
+      value: pending
+      by: default
+      why: the outcome appears in MaintenanceCounts, WorkRequestKpiRows, AssetWorkRequestSteps, WorkRequestRows, WorkRequestDetail, FailedWorkRequests only after the projection catches up
+    afterSuccess:
+      goTo: screen:NeedsAttention
+      by: default
+      why: return to where the task was launched
+    recovery: {}
+    load:
+      inputs: 1
+      budget: standard
+      within: true
+      by: derived
+automations: {}
+noUi: []
+components:
+  DataTable:
+    tier: 2
+    usedBy:
+      - view:Tags
+      - view:Assets
+      - view:SignalsForEngineer
+      - view:ParkedSignals
+      - view:FailedWorkRequestsForEngineer
+      - view:TagsForAssetManager
+      - view:TagMappingChanges
+      - view:AssetsForAssetManager
+      - view:AssetTree
+      - view:WorkRequestKpiRows
+      - view:AssetWorkRequestSteps
+      - view:AssetSignals
+      - view:TagSeries
+      - view:MappingChangesOfAssets
+      - view:AssetsForPlanner
+      - view:Signals
+      - view:WorkRequestRows
+      - view:FailedWorkRequests
+      - view:ParkedSignalsForPlanner
+  ListCard:
+    tier: 2
+    usedBy:
+      - view:MappedAssetStatus
+      - view:TagsWithoutAsset
+      - view:MappedAssetStatusForAssetManager
+      - view:TagsWithoutAssetForAssetManager
+      - view:Plants
+      - view:TagValues
+  DetailPanel:
+    tier: 2
+    usedBy:
+      - view:TagDetail
+      - view:AssetDetail
+      - view:SignalDetailForEngineer
+      - view:TagDetailForAssetManager
+      - view:AssetDetailForAssetManager
+      - view:PlantDetail
+      - view:TagSeriesDetail
+      - view:AssetDetailForPlanner
+      - view:SignalDetail
+      - view:WorkRequestDetail
+  StatTiles:
+    tier: 2
+    usedBy:
+      - view:MaintenanceCounts
+  TaskForm:
+    tier: 2
+    usedBy:
+      - slice:MapTagToAsset
+      - slice:UnmapTag
+      - slice:DismissParkedSignal
+      - slice:UnmapTagOfDecommissionedAsset
+      - slice:WithdrawWorkRequest
+  EntityPicker:
+    tier: 2
+    usedBy:
+      - command:MapTagToAsset.field:tagId
+      - command:MapTagToAsset.field:assetId
+      - command:UnmapTag.field:tagId
+      - command:RetryParkedSignal.field:signalId
+      - command:DismissParkedSignal.field:signalId
+      - command:UnmapTagOfDecommissionedAsset.field:tagId
+      - command:UnmapTagOfDecommissionedAsset.field:assetId
+      - command:RetryParkedSignalAsPlanner.field:signalId
+      - command:RetryWorkRequest.field:workRequestId
+      - command:WithdrawWorkRequest.field:workRequestId
+  TaskButton:
+    tier: 2
+    usedBy:
+      - slice:RetryParkedSignal
+      - slice:RetryParkedSignalAsPlanner
+      - slice:RetryWorkRequest
+questions:
+  - id: TagList.lists
+    about: screen:TagList
+    ask: This screen shows several lists. Are they tabs of one surface or separate surfaces?
+    why: Kairos says which views a screen shows, not how they relate.
+    default: tabs of one surface
+    answer: null
+    by: open
+  - id: AssetManagerTagList.lists
+    about: screen:AssetManagerTagList
+    ask: This screen shows several lists. Are they tabs of one surface or separate surfaces?
+    why: Kairos says which views a screen shows, not how they relate.
+    default: tabs of one surface
+    answer: null
+    by: open
+  - id: PlantMap.lists
+    about: screen:PlantMap
+    ask: This screen shows several lists. Are they tabs of one surface or separate surfaces?
+    why: Kairos says which views a screen shows, not how they relate.
+    default: tabs of one surface
+    answer: null
+    by: open
+  - id: AssetTimelineList.lists
+    about: screen:AssetTimelineList
+    ask: This screen shows several lists. Are they tabs of one surface or separate surfaces?
+    why: Kairos says which views a screen shows, not how they relate.
+    default: tabs of one surface
+    answer: null
+    by: open
+  - id: TagTrendList.lists
+    about: screen:TagTrendList
+    ask: This screen shows several lists. Are they tabs of one surface or separate surfaces?
+    why: Kairos says which views a screen shows, not how they relate.
+    default: tabs of one surface
+    answer: null
+    by: open
+  - id: NeedsAttention.lists
+    about: screen:NeedsAttention
+    ask: This screen shows several lists. Are they tabs of one surface or separate surfaces?
+    why: Kairos says which views a screen shows, not how they relate.
+    default: tabs of one surface
+    answer: null
+    by: open
+  - id: MaintenancePlanner.persona
+    about: actor:MaintenancePlanner
+    ask: "Who is MaintenancePlanner as a user: the job they come to do, how expert they are, how often they use it, and where (desk, phone, counter)?"
+    why: Personas live in Tessera and link to the Kairos actor; the model says what the actor does, not who they are.
+    default: one persona per actor, no preferences
+    answer: null
+    by: open
+  - id: ControlEngineer.persona
+    about: actor:ControlEngineer
+    ask: "Who is ControlEngineer as a user: the job they come to do, how expert they are, how often they use it, and where (desk, phone, counter)?"
+    why: Personas live in Tessera and link to the Kairos actor; the model says what the actor does, not who they are.
+    default: one persona per actor, no preferences
+    answer: null
+    by: open
+  - id: AssetManager.persona
+    about: actor:AssetManager
+    ask: "Who is AssetManager as a user: the job they come to do, how expert they are, how often they use it, and where (desk, phone, counter)?"
+    why: Personas live in Tessera and link to the Kairos actor; the model says what the actor does, not who they are.
+    default: one persona per actor, no preferences
+    answer: null
+    by: open
+  - id: TagList.load
+    about: screen:TagList
+    ask: TagList is over the standard load budget for ControlEngineer (primary 5 > 4, visible 21 > 9). Demote fields to on-demand or commands to overflow, split the surface, or give ControlEngineer a denser budget?
+    why: Load counts what a person attends to before opening anything; on-demand and overflow cost nothing until opened.
+    default: demote secondary fields to on-demand and extra commands to overflow
+    answer: null
+    by: open
+  - id: EngineerSignalList.load
+    about: screen:EngineerSignalList
+    ask: EngineerSignalList is over the standard load budget for ControlEngineer (visible 19 > 9). Demote fields to on-demand or commands to overflow, split the surface, or give ControlEngineer a denser budget?
+    why: Load counts what a person attends to before opening anything; on-demand and overflow cost nothing until opened.
+    default: demote secondary fields to on-demand and extra commands to overflow
+    answer: null
+    by: open
+  - id: AssetManagerTagList.load
+    about: screen:AssetManagerTagList
+    ask: AssetManagerTagList is over the standard load budget for AssetManager (primary 9 > 4, visible 25 > 9). Demote fields to on-demand or commands to overflow, split the surface, or give AssetManager a denser budget?
+    why: Load counts what a person attends to before opening anything; on-demand and overflow cost nothing until opened.
+    default: demote secondary fields to on-demand and extra commands to overflow
+    answer: null
+    by: open
+  - id: PlantMap.load
+    about: screen:PlantMap
+    ask: PlantMap is over the standard load budget for MaintenancePlanner (visible 12 > 9). Demote fields to on-demand or commands to overflow, split the surface, or give MaintenancePlanner a denser budget?
+    why: Load counts what a person attends to before opening anything; on-demand and overflow cost nothing until opened.
+    default: demote secondary fields to on-demand and extra commands to overflow
+    answer: null
+    by: open
+  - id: KpiPanel.load
+    about: screen:KpiPanel
+    ask: KpiPanel is over the standard load budget for MaintenancePlanner (primary 5 > 4, visible 13 > 9). Demote fields to on-demand or commands to overflow, split the surface, or give MaintenancePlanner a denser budget?
+    why: Load counts what a person attends to before opening anything; on-demand and overflow cost nothing until opened.
+    default: demote secondary fields to on-demand and extra commands to overflow
+    answer: null
+    by: open
+  - id: AssetTimelineList.load
+    about: screen:AssetTimelineList
+    ask: AssetTimelineList is over the standard load budget for MaintenancePlanner (visible 23 > 9). Demote fields to on-demand or commands to overflow, split the surface, or give MaintenancePlanner a denser budget?
+    why: Load counts what a person attends to before opening anything; on-demand and overflow cost nothing until opened.
+    default: demote secondary fields to on-demand and extra commands to overflow
+    answer: null
+    by: open
+  - id: TagTrendList.load
+    about: screen:TagTrendList
+    ask: TagTrendList is over the standard load budget for MaintenancePlanner (visible 13 > 9). Demote fields to on-demand or commands to overflow, split the surface, or give MaintenancePlanner a denser budget?
+    why: Load counts what a person attends to before opening anything; on-demand and overflow cost nothing until opened.
+    default: demote secondary fields to on-demand and extra commands to overflow
+    answer: null
+    by: open
+  - id: AssetMappingChangeList.load
+    about: screen:AssetMappingChangeList
+    ask: AssetMappingChangeList is over the standard load budget for MaintenancePlanner (primary 6 > 4). Demote fields to on-demand or commands to overflow, split the surface, or give MaintenancePlanner a denser budget?
+    why: Load counts what a person attends to before opening anything; on-demand and overflow cost nothing until opened.
+    default: demote secondary fields to on-demand and extra commands to overflow
+    answer: null
+    by: open
+  - id: SignalList.load
+    about: screen:SignalList
+    ask: SignalList is over the standard load budget for MaintenancePlanner (visible 19 > 9). Demote fields to on-demand or commands to overflow, split the surface, or give MaintenancePlanner a denser budget?
+    why: Load counts what a person attends to before opening anything; on-demand and overflow cost nothing until opened.
+    default: demote secondary fields to on-demand and extra commands to overflow
+    answer: null
+    by: open
+  - id: WorkRequestList.load
+    about: screen:WorkRequestList
+    ask: WorkRequestList is over the standard load budget for MaintenancePlanner (primary 11 > 4, visible 21 > 9). Demote fields to on-demand or commands to overflow, split the surface, or give MaintenancePlanner a denser budget?
+    why: Load counts what a person attends to before opening anything; on-demand and overflow cost nothing until opened.
+    default: demote secondary fields to on-demand and extra commands to overflow
+    answer: null
+    by: open
+  - id: NeedsAttention.load
+    about: screen:NeedsAttention
+    ask: NeedsAttention is over the standard load budget for MaintenancePlanner (visible 13 > 9). Demote fields to on-demand or commands to overflow, split the surface, or give MaintenancePlanner a denser budget?
+    why: Load counts what a person attends to before opening anything; on-demand and overflow cost nothing until opened.
+    default: demote secondary fields to on-demand and extra commands to overflow
+    answer: null
+    by: open
+  - id: optimistic
+    about: model:LovablePlantOverviewAsIs
+    ask: Should any of these commands update the screen before the server confirms (optimistic)? MapTagToAsset, UnmapTag, RetryParkedSignal, DismissParkedSignal, UnmapTagOfDecommissionedAsset, RetryParkedSignalAsPlanner, RetryWorkRequest, WithdrawWorkRequest
+    why: Certainty is a per-command decision with no public precedent (emf-1g5.7); pending is the safe default.
+    default: none optimistic
+    answer: null
+    by: open
+  - id: guides
+    about: model:LovablePlantOverviewAsIs
+    ask: Does anyone need a setup checklist, a wizard or a tour before the main screens make sense?
+    why: Guides need a readiness view or a multi-step setup that Kairos does not mark as such.
+    default: no guides
+    answer: null
+    by: open
+  - id: unique
+    about: model:LovablePlantOverviewAsIs
+    ask: Does any screen need a component the catalog does not have (a timeline, a map, a calendar)?
+    why: Unique components are synthesised in their slice folder and reviewed by a person (emf-1g5.19).
+    default: none
+    answer: null
+    by: open

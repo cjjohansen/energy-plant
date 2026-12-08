@@ -1,0 +1,1096 @@
+# Made by make-contracts.mjs from the Kairos model; do not edit. Regenerate: node make-contracts.mjs
+asyncapi: 3.0.0
+info:
+  title: "Strandvig integration service: published events across the IT/OT boundary"
+  version: 0.1.0
+  description: "Made by make-contracts.mjs from strandvig.kairos.yml and strandvig.kairos.bindings.yml; do not edit. OT (SCADA, historian, condition monitoring) and IT (the ERP) never command each other: each side publishes what happened on RabbitMQ in the DMZ, and the integration service takes it in. The service publishes three events of its own. Exchange names are a proposal (an open question for the integration lead). A message that cannot be read goes to the dead-letter queue of its listener; it is not part of this contract."
+defaultContentType: application/json
+servers:
+  dmzBroker:
+    host: rabbitmq.dmz.example:5672
+    protocol: amqp
+    protocolVersion: 0.9.1
+    description: The RabbitMQ broker in the DMZ (host name is a placeholder; credentials and TLS are deployment settings).
+channels:
+  scadaTagConfigured:
+    address: tag.configured
+    title: Scada.TagConfigured
+    description: "The historian has a tag configured, with its description, unit and plant, and the alarm limits the SCADA has for it (emf-sf0gb). A tag may have no limit of a kind: that limit is left out. Exchange ot.historian.events, routing key tag.configured."
+    messages:
+      TagConfigured:
+        $ref: "#/components/messages/scadaTagConfigured"
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: ot.historian.events
+          durable: true
+          autoDelete: false
+          vhost: /
+          type: topic
+        bindingVersion: 0.3.0
+  scadaTagValueReported:
+    address: tag.value
+    title: Scada.TagValueReported
+    description: "The historian published a sampled value of a tag: the 15-minute average, with the time of the sample (emf-sf0gb). Values only; alarms come from the SCADA alarm system. Exchange ot.historian.values, routing key tag.value."
+    messages:
+      TagValueReported:
+        $ref: "#/components/messages/scadaTagValueReported"
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: ot.historian.values
+          durable: true
+          autoDelete: false
+          vhost: /
+          type: topic
+        bindingVersion: 0.3.0
+  scadaAlarmRaised:
+    address: alarm.raised
+    title: Scada.AlarmRaised
+    description: An alarm became active in the SCADA alarm system. Exchange ot.scada.alarms, routing key alarm.raised.
+    messages:
+      AlarmRaised:
+        $ref: "#/components/messages/scadaAlarmRaised"
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: ot.scada.alarms
+          durable: true
+          autoDelete: false
+          vhost: /
+          type: topic
+        bindingVersion: 0.3.0
+  scadaAlarmReturnedToNormal:
+    address: alarm.returned-to-normal
+    title: Scada.AlarmReturnedToNormal
+    description: "An active alarm went back to normal in the SCADA alarm system: the measured value is inside its limits again. The problem behind the alarm may still be there (CJ, card emf-zh56e.22). Exchange ot.scada.alarms, routing key alarm.returned-to-normal."
+    messages:
+      AlarmReturnedToNormal:
+        $ref: "#/components/messages/scadaAlarmReturnedToNormal"
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: ot.scada.alarms
+          durable: true
+          autoDelete: false
+          vhost: /
+          type: topic
+        bindingVersion: 0.3.0
+  conditionMonitoringFindingReported:
+    address: finding.reported
+    title: ConditionMonitoring.FindingReported
+    description: A vibration analyst reported a finding about the machine behind a tag. Exchange ot.cm.events, routing key finding.reported.
+    messages:
+      FindingReported:
+        $ref: "#/components/messages/conditionMonitoringFindingReported"
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: ot.cm.events
+          durable: true
+          autoDelete: false
+          vhost: /
+          type: topic
+        bindingVersion: 0.3.0
+  erpPlantRegistered:
+    address: plant.registered
+    title: Erp.PlantRegistered
+    description: The ERP registered a plant, with its name and the coordinates of the plant (emf-sf0gb). The plant is the top of the functional location tree. Exchange it.erp.assets, routing key plant.registered.
+    messages:
+      PlantRegistered:
+        $ref: "#/components/messages/erpPlantRegistered"
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: it.erp.assets
+          durable: true
+          autoDelete: false
+          vhost: /
+          type: topic
+        bindingVersion: 0.3.0
+  erpAssetRegistered:
+    address: asset.registered
+    title: Erp.AssetRegistered
+    description: The ERP registered a piece of equipment in its asset register, with its place in the functional location tree (plant, area, parent functional location) and its coordinates (emf-sf0gb). Exchange it.erp.assets, routing key asset.registered.
+    messages:
+      AssetRegistered:
+        $ref: "#/components/messages/erpAssetRegistered"
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: it.erp.assets
+          durable: true
+          autoDelete: false
+          vhost: /
+          type: topic
+        bindingVersion: 0.3.0
+  erpAssetDecommissioned:
+    address: asset.decommissioned
+    title: Erp.AssetDecommissioned
+    description: The ERP took a piece of equipment out of service. Exchange it.erp.assets, routing key asset.decommissioned.
+    messages:
+      AssetDecommissioned:
+        $ref: "#/components/messages/erpAssetDecommissioned"
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: it.erp.assets
+          durable: true
+          autoDelete: false
+          vhost: /
+          type: topic
+        bindingVersion: 0.3.0
+  erpWorkOrderCreated:
+    address: workorder.created
+    title: Erp.WorkOrderCreated
+    description: The ERP made a work order from a work request this service published. Exchange it.erp.workorders, routing key workorder.created.
+    messages:
+      WorkOrderCreated:
+        $ref: "#/components/messages/erpWorkOrderCreated"
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: it.erp.workorders
+          durable: true
+          autoDelete: false
+          vhost: /
+          type: topic
+        bindingVersion: 0.3.0
+  erpWorkOrderRequestDeclined:
+    address: workorder.request-declined
+    title: Erp.WorkOrderRequestDeclined
+    description: The ERP refused to make a work order from a work request, with a reason code and a text. Exchange it.erp.workorders, routing key workorder.request-declined.
+    messages:
+      WorkOrderRequestDeclined:
+        $ref: "#/components/messages/erpWorkOrderRequestDeclined"
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: it.erp.workorders
+          durable: true
+          autoDelete: false
+          vhost: /
+          type: topic
+        bindingVersion: 0.3.0
+  erpWorkOrderClosed:
+    address: workorder.closed
+    title: Erp.WorkOrderClosed
+    description: The ERP closed the work order of a work request; the work is done. Exchange it.erp.workorders, routing key workorder.closed.
+    messages:
+      WorkOrderClosed:
+        $ref: "#/components/messages/erpWorkOrderClosed"
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: it.erp.workorders
+          durable: true
+          autoDelete: false
+          vhost: /
+          type: topic
+        bindingVersion: 0.3.0
+  signalMappingTagMapped:
+    address: null
+    title: SignalMapping.TagMapped
+    description: A tag is now linked to an asset; a later TagMapped for the same tag moves the link. Exchange dmz.signal-mapping.events, no routing key in the binding file yet.
+    messages:
+      TagMapped:
+        $ref: "#/components/messages/signalMappingTagMapped"
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: dmz.signal-mapping.events
+          durable: true
+          autoDelete: false
+          vhost: /
+        bindingVersion: 0.3.0
+  signalMappingTagMappingRemoved:
+    address: null
+    title: SignalMapping.TagMappingRemoved
+    description: A tag is no longer linked to an asset. Exchange dmz.signal-mapping.events, no routing key in the binding file yet.
+    messages:
+      TagMappingRemoved:
+        $ref: "#/components/messages/signalMappingTagMappingRemoved"
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: dmz.signal-mapping.events
+          durable: true
+          autoDelete: false
+          vhost: /
+        bindingVersion: 0.3.0
+  maintenanceWorkOrderRequested:
+    address: null
+    title: Maintenance.WorkOrderRequested
+    description: Maintenance asks for a work order for an asset. The same workRequestId may come again with a higher attempt; the ERP treats it as the same request. Exchange dmz.maintenance.requests, no routing key in the binding file yet.
+    messages:
+      WorkOrderRequested:
+        $ref: "#/components/messages/maintenanceWorkOrderRequested"
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: dmz.maintenance.requests
+          durable: true
+          autoDelete: false
+          vhost: /
+        bindingVersion: 0.3.0
+operations:
+  receiveTagConfigured:
+    action: receive
+    channel:
+      $ref: "#/channels/scadaTagConfigured"
+    summary: Take in Scada.TagConfigured (translation TakeInOtTag, StartTagSeries).
+    messages:
+      - $ref: "#/channels/scadaTagConfigured/messages/TagConfigured"
+  receiveTagValueReported:
+    action: receive
+    channel:
+      $ref: "#/channels/scadaTagValueReported"
+    summary: Take in Scada.TagValueReported (translation TakeInTagValue).
+    messages:
+      - $ref: "#/channels/scadaTagValueReported/messages/TagValueReported"
+  receiveAlarmRaised:
+    action: receive
+    channel:
+      $ref: "#/channels/scadaAlarmRaised"
+    summary: Take in Scada.AlarmRaised (translation TakeInAlarm).
+    messages:
+      - $ref: "#/channels/scadaAlarmRaised/messages/AlarmRaised"
+  receiveAlarmReturnedToNormal:
+    action: receive
+    channel:
+      $ref: "#/channels/scadaAlarmReturnedToNormal"
+    summary: Take in Scada.AlarmReturnedToNormal (translation TakeInAlarmReturnToNormal).
+    messages:
+      - $ref: "#/channels/scadaAlarmReturnedToNormal/messages/AlarmReturnedToNormal"
+  receiveFindingReported:
+    action: receive
+    channel:
+      $ref: "#/channels/conditionMonitoringFindingReported"
+    summary: Take in ConditionMonitoring.FindingReported (translation TakeInFinding).
+    messages:
+      - $ref: "#/channels/conditionMonitoringFindingReported/messages/FindingReported"
+  receivePlantRegistered:
+    action: receive
+    channel:
+      $ref: "#/channels/erpPlantRegistered"
+    summary: Take in Erp.PlantRegistered (translation TakeInPlant).
+    messages:
+      - $ref: "#/channels/erpPlantRegistered/messages/PlantRegistered"
+  receiveAssetRegistered:
+    action: receive
+    channel:
+      $ref: "#/channels/erpAssetRegistered"
+    summary: Take in Erp.AssetRegistered (translation TakeInItAsset).
+    messages:
+      - $ref: "#/channels/erpAssetRegistered/messages/AssetRegistered"
+  receiveAssetDecommissioned:
+    action: receive
+    channel:
+      $ref: "#/channels/erpAssetDecommissioned"
+    summary: Take in Erp.AssetDecommissioned (translation TakeInAssetDecommissioning).
+    messages:
+      - $ref: "#/channels/erpAssetDecommissioned/messages/AssetDecommissioned"
+  receiveWorkOrderCreated:
+    action: receive
+    channel:
+      $ref: "#/channels/erpWorkOrderCreated"
+    summary: Take in Erp.WorkOrderCreated (translation NoteWorkOrderCreated).
+    messages:
+      - $ref: "#/channels/erpWorkOrderCreated/messages/WorkOrderCreated"
+  receiveWorkOrderRequestDeclined:
+    action: receive
+    channel:
+      $ref: "#/channels/erpWorkOrderRequestDeclined"
+    summary: Take in Erp.WorkOrderRequestDeclined (translation NoteWorkOrderDeclined).
+    messages:
+      - $ref: "#/channels/erpWorkOrderRequestDeclined/messages/WorkOrderRequestDeclined"
+  receiveWorkOrderClosed:
+    action: receive
+    channel:
+      $ref: "#/channels/erpWorkOrderClosed"
+    summary: Take in Erp.WorkOrderClosed (translation NoteWorkOrderClosed).
+    messages:
+      - $ref: "#/channels/erpWorkOrderClosed/messages/WorkOrderClosed"
+  sendTagMapped:
+    action: send
+    channel:
+      $ref: "#/channels/signalMappingTagMapped"
+    summary: Publish TagMapped from SignalMapping (slice PublishTagMapped).
+    messages:
+      - $ref: "#/channels/signalMappingTagMapped/messages/TagMapped"
+  sendTagMappingRemoved:
+    action: send
+    channel:
+      $ref: "#/channels/signalMappingTagMappingRemoved"
+    summary: Publish TagMappingRemoved from SignalMapping (slice PublishTagUnmapped).
+    messages:
+      - $ref: "#/channels/signalMappingTagMappingRemoved/messages/TagMappingRemoved"
+  sendWorkOrderRequested:
+    action: send
+    channel:
+      $ref: "#/channels/maintenanceWorkOrderRequested"
+    summary: Publish WorkOrderRequested from Maintenance (slice PublishWorkOrderRequested).
+    messages:
+      - $ref: "#/channels/maintenanceWorkOrderRequested/messages/WorkOrderRequested"
+components:
+  messages:
+    scadaTagConfigured:
+      name: TagConfigured
+      title: Scada.TagConfigured v1
+      summary: "The historian has a tag configured, with its description, unit and plant, and the alarm limits the SCADA has for it (emf-sf0gb). A tag may have no limit of a kind: that limit is left out."
+      contentType: application/json
+      payload:
+        $ref: "#/components/schemas/scadaTagConfigured"
+      bindings:
+        amqp:
+          messageType: Scada.TagConfigured.v1
+          bindingVersion: 0.3.0
+      examples:
+        - name: fromTheModel
+          summary: Values from a test of the Kairos model.
+          payload:
+            tagName: KV2.P03.VT301
+            tagDescription: DH pump 3 motor bearing vibration, drive end
+            engineeringUnit: mm/s
+            plantCode: KV2
+            configuredAt: 2026-11-20T10:05:00Z
+      x-owner: ot-control-systems
+      x-compatibility: FULL
+      x-json-schema: schemas/Scada.TagConfigured.v1.schema.json
+    scadaTagValueReported:
+      name: TagValueReported
+      title: Scada.TagValueReported v1
+      summary: "The historian published a sampled value of a tag: the 15-minute average, with the time of the sample (emf-sf0gb). Values only; alarms come from the SCADA alarm system."
+      contentType: application/json
+      payload:
+        $ref: "#/components/schemas/scadaTagValueReported"
+      bindings:
+        amqp:
+          messageType: Scada.TagValueReported.v1
+          bindingVersion: 0.3.0
+      examples:
+        - name: fromTheModel
+          summary: Values from a test of the Kairos model.
+          payload:
+            tagName: KV2.P03.VT301
+            value: 4.6
+            engineeringUnit: mm/s
+            sampledAt: 2026-12-03T06:30:00Z
+      x-owner: ot-control-systems
+      x-compatibility: FULL
+      x-json-schema: schemas/Scada.TagValueReported.v1.schema.json
+    scadaAlarmRaised:
+      name: AlarmRaised
+      title: Scada.AlarmRaised v1
+      summary: An alarm became active in the SCADA alarm system.
+      contentType: application/json
+      payload:
+        $ref: "#/components/schemas/scadaAlarmRaised"
+      bindings:
+        amqp:
+          messageType: Scada.AlarmRaised.v1
+          bindingVersion: 0.3.0
+      examples:
+        - name: fromTheModel
+          summary: Values from a test of the Kairos model.
+          payload:
+            otEventId: SCADA-KV2-884213
+            tagName: KV2.P03.VT301
+            condition: HIHI
+            priority: 1
+            measuredValue: 11.2
+            unit: mm/s
+            limitValue: 9
+            alarmText: DH pump 3 vibration very high
+            raisedAt: 2026-12-03T06:42:10Z
+      x-owner: ot-control-systems
+      x-compatibility: FULL
+      x-json-schema: schemas/Scada.AlarmRaised.v1.schema.json
+    scadaAlarmReturnedToNormal:
+      name: AlarmReturnedToNormal
+      title: Scada.AlarmReturnedToNormal v1
+      summary: "An active alarm went back to normal in the SCADA alarm system: the measured value is inside its limits again. The problem behind the alarm may still be there (CJ, card emf-zh56e.22)."
+      contentType: application/json
+      payload:
+        $ref: "#/components/schemas/scadaAlarmReturnedToNormal"
+      bindings:
+        amqp:
+          messageType: Scada.AlarmReturnedToNormal.v1
+          bindingVersion: 0.3.0
+      examples:
+        - name: fromTheModel
+          summary: Values from a test of the Kairos model.
+          payload:
+            otEventId: SCADA-KV2-884213
+            tagName: KV2.P03.VT301
+            condition: HIHI
+            measuredValue: 6.4
+            unit: mm/s
+            returnedAt: 2026-12-03T07:55:00Z
+      x-owner: ot-control-systems
+      x-compatibility: FULL
+      x-json-schema: schemas/Scada.AlarmReturnedToNormal.v1.schema.json
+    conditionMonitoringFindingReported:
+      name: FindingReported
+      title: ConditionMonitoring.FindingReported v1
+      summary: A vibration analyst reported a finding about the machine behind a tag.
+      contentType: application/json
+      payload:
+        $ref: "#/components/schemas/conditionMonitoringFindingReported"
+      bindings:
+        amqp:
+          messageType: ConditionMonitoring.FindingReported.v1
+          bindingVersion: 0.3.0
+      examples:
+        - name: fromTheModel
+          summary: Values from a test of the Kairos model.
+          payload:
+            cmFindingId: CM-2026-0412
+            tagName: KV2.P03.VT301
+            diagnosisCode: BRG-OUTER-RACE
+            diagnosis: Outer race defect on the drive-end motor bearing
+            severityZone: C
+            recommendation: Replace the drive-end bearing within four weeks.
+            analyst: Lars Kjær
+            reportedAt: 2026-12-02T14:20:00Z
+      x-owner: ot-condition-monitoring
+      x-compatibility: FULL
+      x-json-schema: schemas/ConditionMonitoring.FindingReported.v1.schema.json
+    erpPlantRegistered:
+      name: PlantRegistered
+      title: Erp.PlantRegistered v1
+      summary: The ERP registered a plant, with its name and the coordinates of the plant (emf-sf0gb). The plant is the top of the functional location tree.
+      contentType: application/json
+      payload:
+        $ref: "#/components/schemas/erpPlantRegistered"
+      bindings:
+        amqp:
+          messageType: Erp.PlantRegistered.v1
+          bindingVersion: 0.3.0
+      examples:
+        - name: fromTheModel
+          summary: Values from a test of the Kairos model.
+          payload:
+            plantCode: KV2
+            plantName: Søholm Kraftvarmeværk
+            latitude: 55.65102
+            longitude: 12.40011
+      x-owner: it-erp-maintenance
+      x-compatibility: FULL
+      x-json-schema: schemas/Erp.PlantRegistered.v1.schema.json
+    erpAssetRegistered:
+      name: AssetRegistered
+      title: Erp.AssetRegistered v1
+      summary: The ERP registered a piece of equipment in its asset register, with its place in the functional location tree (plant, area, parent functional location) and its coordinates (emf-sf0gb).
+      contentType: application/json
+      payload:
+        $ref: "#/components/schemas/erpAssetRegistered"
+      bindings:
+        amqp:
+          messageType: Erp.AssetRegistered.v1
+          bindingVersion: 0.3.0
+      examples:
+        - name: fromTheModel
+          summary: Values from a test of the Kairos model.
+          payload:
+            assetNumber: "10023417"
+            assetName: DH pump 3 motor
+            functionalLocation: KV2-FJV-P03-M
+            assetClass: MOTOR
+            plantCode: KV2
+            registeredOn: 2019-04-02
+            areaLocation: KV2-FJV
+            parentFunctionalLocation: KV2-FJV-P03
+            latitude: 55.65118
+            longitude: 12.40203
+      x-owner: it-erp-maintenance
+      x-compatibility: FULL
+      x-json-schema: schemas/Erp.AssetRegistered.v1.schema.json
+    erpAssetDecommissioned:
+      name: AssetDecommissioned
+      title: Erp.AssetDecommissioned v1
+      summary: The ERP took a piece of equipment out of service.
+      contentType: application/json
+      payload:
+        $ref: "#/components/schemas/erpAssetDecommissioned"
+      bindings:
+        amqp:
+          messageType: Erp.AssetDecommissioned.v1
+          bindingVersion: 0.3.0
+      examples:
+        - name: fromTheModel
+          summary: Values from a test of the Kairos model.
+          payload:
+            assetNumber: "10011890"
+            decommissionedOn: 2026-10-30
+      x-owner: it-erp-maintenance
+      x-compatibility: FULL
+      x-json-schema: schemas/Erp.AssetDecommissioned.v1.schema.json
+    erpWorkOrderCreated:
+      name: WorkOrderCreated
+      title: Erp.WorkOrderCreated v1
+      summary: The ERP made a work order from a work request this service published.
+      contentType: application/json
+      payload:
+        $ref: "#/components/schemas/erpWorkOrderCreated"
+      bindings:
+        amqp:
+          messageType: Erp.WorkOrderCreated.v1
+          bindingVersion: 0.3.0
+      examples:
+        - name: fromTheModel
+          summary: Values from a test of the Kairos model.
+          payload:
+            workRequestId: 4b9edaf9-2322-4a85-b35e-151bf45a2517
+            workOrderNumber: "4100023451"
+            plannerGroup: KV2-MEK
+            createdAt: 2026-12-03T06:50:30Z
+      x-owner: it-erp-maintenance
+      x-compatibility: FULL
+      x-json-schema: schemas/Erp.WorkOrderCreated.v1.schema.json
+    erpWorkOrderRequestDeclined:
+      name: WorkOrderRequestDeclined
+      title: Erp.WorkOrderRequestDeclined v1
+      summary: The ERP refused to make a work order from a work request, with a reason code and a text.
+      contentType: application/json
+      payload:
+        $ref: "#/components/schemas/erpWorkOrderRequestDeclined"
+      bindings:
+        amqp:
+          messageType: Erp.WorkOrderRequestDeclined.v1
+          bindingVersion: 0.3.0
+      examples:
+        - name: fromTheModel
+          summary: Values from a test of the Kairos model.
+          payload:
+            workRequestId: 4b9edaf9-2322-4a85-b35e-151bf45a2517
+            reasonCode: ASSET-BLOCKED
+            reasonText: Equipment 10023417 is blocked for maintenance orders.
+            declinedAt: 2026-12-03T06:51:00Z
+      x-owner: it-erp-maintenance
+      x-compatibility: FULL
+      x-json-schema: schemas/Erp.WorkOrderRequestDeclined.v1.schema.json
+    erpWorkOrderClosed:
+      name: WorkOrderClosed
+      title: Erp.WorkOrderClosed v1
+      summary: The ERP closed the work order of a work request; the work is done.
+      contentType: application/json
+      payload:
+        $ref: "#/components/schemas/erpWorkOrderClosed"
+      bindings:
+        amqp:
+          messageType: Erp.WorkOrderClosed.v1
+          bindingVersion: 0.3.0
+      examples:
+        - name: fromTheModel
+          summary: Values from a test of the Kairos model.
+          payload:
+            workRequestId: 4b9edaf9-2322-4a85-b35e-151bf45a2517
+            workOrderNumber: "4100023451"
+            closingText: Drive-end bearing replaced; vibration 2.1 mm/s after start.
+            closedAt: 2026-12-09T14:00:00Z
+      x-owner: it-erp-maintenance
+      x-compatibility: FULL
+      x-json-schema: schemas/Erp.WorkOrderClosed.v1.schema.json
+    signalMappingTagMapped:
+      name: TagMapped
+      title: SignalMapping.TagMapped v1
+      summary: A tag is now linked to an asset; a later TagMapped for the same tag moves the link.
+      contentType: application/json
+      payload:
+        $ref: "#/components/schemas/signalMappingTagMapped"
+      bindings:
+        amqp:
+          messageType: SignalMapping.TagMapped.v1
+          bindingVersion: 0.3.0
+      examples:
+        - name: fromTheModel
+          summary: Values from a test of the Kairos model.
+          payload:
+            tagId: e80a7945-b402-4d65-b00a-d059f7b6080d
+            tagName: KV2.P03.VT301
+            assetId: d3820edd-2712-4ac5-ab12-6177aca6d11b
+            assetNumber: "10023417"
+            assetName: DH pump 3 motor
+            functionalLocation: KV2-FJV-P03-M
+            plantCode: KV2
+            areaLocation: KV2-FJV
+            latitude: 55.65118
+            longitude: 12.40203
+            mappedAt: 2026-11-21T09:30:00Z
+      x-owner: dmz-integration
+      x-compatibility: FULL
+      x-json-schema: schemas/SignalMapping.TagMapped.v1.schema.json
+    signalMappingTagMappingRemoved:
+      name: TagMappingRemoved
+      title: SignalMapping.TagMappingRemoved v1
+      summary: A tag is no longer linked to an asset.
+      contentType: application/json
+      payload:
+        $ref: "#/components/schemas/signalMappingTagMappingRemoved"
+      bindings:
+        amqp:
+          messageType: SignalMapping.TagMappingRemoved.v1
+          bindingVersion: 0.3.0
+      examples:
+        - name: fromTheModel
+          summary: Values from a test of the Kairos model.
+          payload:
+            tagId: 28c26d19-3886-453d-88fa-c4658b268ca1
+            tagName: KV2.P03.TT302
+            assetId: 72947711-1268-4f35-9a84-5e8b7fb03e37
+            assetNumber: "10023416"
+            reason: Sensor removed when the bearing housing was replaced.
+            unmappedAt: 2026-12-10T13:15:00Z
+      x-owner: dmz-integration
+      x-compatibility: FULL
+      x-json-schema: schemas/SignalMapping.TagMappingRemoved.v1.schema.json
+    maintenanceWorkOrderRequested:
+      name: WorkOrderRequested
+      title: Maintenance.WorkOrderRequested v1
+      summary: Maintenance asks for a work order for an asset. The same workRequestId may come again with a higher attempt; the ERP treats it as the same request.
+      contentType: application/json
+      payload:
+        $ref: "#/components/schemas/maintenanceWorkOrderRequested"
+      bindings:
+        amqp:
+          messageType: Maintenance.WorkOrderRequested.v1
+          bindingVersion: 0.3.0
+      examples:
+        - name: fromTheModel
+          summary: Values from a test of the Kairos model.
+          payload:
+            workRequestId: 4b9edaf9-2322-4a85-b35e-151bf45a2517
+            assetNumber: "10023417"
+            functionalLocation: KV2-FJV-P03-M
+            tagName: KV2.P03.VT301
+            problemCode: HIHI
+            priority: 1
+            title: DH pump 3 vibration very high
+            signalKind: alarm
+            observedAt: 2026-12-03T06:42:10Z
+            attempt: 1
+            sentAt: 2026-12-03T06:42:12Z
+      x-owner: dmz-integration
+      x-compatibility: FULL
+      x-json-schema: schemas/Maintenance.WorkOrderRequested.v1.schema.json
+  schemas:
+    scadaTagConfigured:
+      title: Scada.TagConfigured v1
+      description: "The historian has a tag configured, with its description, unit and plant, and the alarm limits the SCADA has for it (emf-sf0gb). A tag may have no limit of a kind: that limit is left out."
+      type: object
+      properties:
+        tagName:
+          type: string
+        tagDescription:
+          type: string
+        engineeringUnit:
+          type: string
+        plantCode:
+          type: string
+        configuredAt:
+          type: string
+          format: date-time
+        hiLimit:
+          type: number
+        hiHiLimit:
+          type: number
+        loLimit:
+          type: number
+        loLoLimit:
+          type: number
+      required:
+        - tagName
+        - tagDescription
+        - engineeringUnit
+        - plantCode
+        - configuredAt
+      additionalProperties: true
+    scadaTagValueReported:
+      title: Scada.TagValueReported v1
+      description: "The historian published a sampled value of a tag: the 15-minute average, with the time of the sample (emf-sf0gb). Values only; alarms come from the SCADA alarm system."
+      type: object
+      properties:
+        tagName:
+          type: string
+        value:
+          type: number
+        engineeringUnit:
+          type: string
+        sampledAt:
+          type: string
+          format: date-time
+      required:
+        - tagName
+        - value
+        - engineeringUnit
+        - sampledAt
+      additionalProperties: true
+    scadaAlarmRaised:
+      title: Scada.AlarmRaised v1
+      description: An alarm became active in the SCADA alarm system.
+      type: object
+      properties:
+        otEventId:
+          type: string
+        tagName:
+          type: string
+        condition:
+          type: string
+        priority:
+          type: integer
+          minimum: -2147483648
+          maximum: 2147483647
+        measuredValue:
+          type: number
+        unit:
+          type: string
+        limitValue:
+          type: number
+        alarmText:
+          type: string
+        raisedAt:
+          type: string
+          format: date-time
+      required:
+        - otEventId
+        - tagName
+        - condition
+        - priority
+        - measuredValue
+        - unit
+        - limitValue
+        - alarmText
+        - raisedAt
+      additionalProperties: true
+    scadaAlarmReturnedToNormal:
+      title: Scada.AlarmReturnedToNormal v1
+      description: "An active alarm went back to normal in the SCADA alarm system: the measured value is inside its limits again. The problem behind the alarm may still be there (CJ, card emf-zh56e.22)."
+      type: object
+      properties:
+        otEventId:
+          type: string
+        tagName:
+          type: string
+        condition:
+          type: string
+        measuredValue:
+          type: number
+        unit:
+          type: string
+        returnedAt:
+          type: string
+          format: date-time
+      required:
+        - otEventId
+        - tagName
+        - condition
+        - measuredValue
+        - unit
+        - returnedAt
+      additionalProperties: true
+    conditionMonitoringFindingReported:
+      title: ConditionMonitoring.FindingReported v1
+      description: A vibration analyst reported a finding about the machine behind a tag.
+      type: object
+      properties:
+        cmFindingId:
+          type: string
+        tagName:
+          type: string
+        diagnosisCode:
+          type: string
+        diagnosis:
+          type: string
+        severityZone:
+          type: string
+        recommendation:
+          type: string
+        analyst:
+          type: string
+        reportedAt:
+          type: string
+          format: date-time
+      required:
+        - cmFindingId
+        - tagName
+        - diagnosisCode
+        - diagnosis
+        - severityZone
+        - recommendation
+        - analyst
+        - reportedAt
+      additionalProperties: true
+    erpPlantRegistered:
+      title: Erp.PlantRegistered v1
+      description: The ERP registered a plant, with its name and the coordinates of the plant (emf-sf0gb). The plant is the top of the functional location tree.
+      type: object
+      properties:
+        plantCode:
+          type: string
+        plantName:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+      required:
+        - plantCode
+        - plantName
+        - latitude
+        - longitude
+      additionalProperties: true
+    erpAssetRegistered:
+      title: Erp.AssetRegistered v1
+      description: The ERP registered a piece of equipment in its asset register, with its place in the functional location tree (plant, area, parent functional location) and its coordinates (emf-sf0gb).
+      type: object
+      properties:
+        assetNumber:
+          type: string
+        assetName:
+          type: string
+        functionalLocation:
+          type: string
+        assetClass:
+          type: string
+        plantCode:
+          type: string
+        registeredOn:
+          type: string
+          format: date
+        areaLocation:
+          type: string
+        parentFunctionalLocation:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+      required:
+        - assetNumber
+        - assetName
+        - functionalLocation
+        - assetClass
+        - plantCode
+        - registeredOn
+        - areaLocation
+        - parentFunctionalLocation
+        - latitude
+        - longitude
+      additionalProperties: true
+    erpAssetDecommissioned:
+      title: Erp.AssetDecommissioned v1
+      description: The ERP took a piece of equipment out of service.
+      type: object
+      properties:
+        assetNumber:
+          type: string
+        decommissionedOn:
+          type: string
+          format: date
+      required:
+        - assetNumber
+        - decommissionedOn
+      additionalProperties: true
+    erpWorkOrderCreated:
+      title: Erp.WorkOrderCreated v1
+      description: The ERP made a work order from a work request this service published.
+      type: object
+      properties:
+        workRequestId:
+          type: string
+          format: uuid
+        workOrderNumber:
+          type: string
+        plannerGroup:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - workRequestId
+        - workOrderNumber
+        - plannerGroup
+        - createdAt
+      additionalProperties: true
+    erpWorkOrderRequestDeclined:
+      title: Erp.WorkOrderRequestDeclined v1
+      description: The ERP refused to make a work order from a work request, with a reason code and a text.
+      type: object
+      properties:
+        workRequestId:
+          type: string
+          format: uuid
+        reasonCode:
+          type: string
+        reasonText:
+          type: string
+        declinedAt:
+          type: string
+          format: date-time
+      required:
+        - workRequestId
+        - reasonCode
+        - reasonText
+        - declinedAt
+      additionalProperties: true
+    erpWorkOrderClosed:
+      title: Erp.WorkOrderClosed v1
+      description: The ERP closed the work order of a work request; the work is done.
+      type: object
+      properties:
+        workRequestId:
+          type: string
+          format: uuid
+        workOrderNumber:
+          type: string
+        closingText:
+          type: string
+        closedAt:
+          type: string
+          format: date-time
+      required:
+        - workRequestId
+        - workOrderNumber
+        - closingText
+        - closedAt
+      additionalProperties: true
+    signalMappingTagMapped:
+      title: SignalMapping.TagMapped v1
+      description: A tag is now linked to an asset; a later TagMapped for the same tag moves the link.
+      type: object
+      properties:
+        tagId:
+          type: string
+          format: uuid
+        tagName:
+          type: string
+        assetId:
+          type: string
+          format: uuid
+        assetNumber:
+          type: string
+        assetName:
+          type: string
+        functionalLocation:
+          type: string
+        plantCode:
+          type: string
+          description: The plant of the tag and of the asset (SIG-009).
+        areaLocation:
+          type: string
+          description: The area of the asset, for the KPIs per plant and area (emf-sf0gb).
+        latitude:
+          type: number
+          description: The place of the asset, so Maintenance can put its alarm status on the map (emf-bmh2k.3).
+        longitude:
+          type: number
+          description: The place of the asset (emf-bmh2k.3).
+        mappedAt:
+          type: string
+          format: date-time
+      required:
+        - tagId
+        - tagName
+        - assetId
+        - assetNumber
+        - assetName
+        - functionalLocation
+        - plantCode
+        - areaLocation
+        - latitude
+        - longitude
+        - mappedAt
+      additionalProperties: true
+    signalMappingTagMappingRemoved:
+      title: SignalMapping.TagMappingRemoved v1
+      description: A tag is no longer linked to an asset.
+      type: object
+      properties:
+        tagId:
+          type: string
+          format: uuid
+        tagName:
+          type: string
+        assetId:
+          type: string
+          format: uuid
+          description: The asset of the tag's latest mapping, the one the link is removed from.
+        assetNumber:
+          type: string
+          description: The asset number of the tag's latest mapping.
+        reason:
+          type: string
+        unmappedAt:
+          type: string
+          format: date-time
+      required:
+        - tagId
+        - tagName
+        - assetId
+        - assetNumber
+        - reason
+        - unmappedAt
+      additionalProperties: true
+    maintenanceWorkOrderRequested:
+      title: Maintenance.WorkOrderRequested v1
+      description: Maintenance asks for a work order for an asset. The same workRequestId may come again with a higher attempt; the ERP treats it as the same request.
+      type: object
+      properties:
+        workRequestId:
+          type: string
+          format: uuid
+        assetNumber:
+          type: string
+        functionalLocation:
+          type: string
+        tagName:
+          type: string
+        problemCode:
+          type: string
+        priority:
+          type: integer
+          minimum: -2147483648
+          maximum: 2147483647
+        title:
+          type: string
+        signalKind:
+          type: string
+        observedAt:
+          type: string
+          format: date-time
+        attempt:
+          type: integer
+          minimum: -2147483648
+          maximum: 2147483647
+          description: The send number since the request was opened or last retried by a planner.
+        sentAt:
+          type: string
+          format: date-time
+      required:
+        - workRequestId
+        - assetNumber
+        - functionalLocation
+        - tagName
+        - problemCode
+        - priority
+        - title
+        - signalKind
+        - observedAt
+        - attempt
+        - sentAt
+      additionalProperties: true

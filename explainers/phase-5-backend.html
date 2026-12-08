@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase 5: backend and contracts (Strandvig Energi IT/OT)</title>
+<style>
+  :root { --ink:#1d2433; --soft:#5b6478; --line:#d9dee8; --bg:#f6f7fa; --card:#fff; --event:#ffb04d; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:linear-gradient(135deg,#0f172a,#134e4a); color:#fff; padding:40px 16px 32px; }
+  header .wrap, main { max-width:920px; margin:auto; }
+  header small { letter-spacing:.12em; text-transform:uppercase; opacity:.75; }
+  header h1 { margin:.2em 0 .3em; font-size:2rem; }
+  header a { color:#fff; }
+  main { padding:16px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px; margin:18px 0; overflow-x:auto; }
+  h2 { margin-top:0; font-size:1.3rem; }
+  .tldr { border-left:5px solid var(--event); background:#fff8eb; }
+  table { border-collapse:collapse; width:100%; font-size:.92rem; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#f1f4f9; }
+  code { background:#f1f4f9; padding:1px 5px; border-radius:4px; font-size:.9em; }
+  pre { background:#0f172a; color:#e2e8f0; padding:12px 14px; border-radius:8px; font-size:.85rem; overflow-x:auto; }
+  svg { width:100%; min-width:600px; height:auto; display:block; }
+  footer { text-align:center; color:var(--soft); font-size:.85rem; padding:24px; }
+
+  /* Phase navigation bar (course rule: previous, Phase N of M, next; top and bottom) */
+  nav.phases { background:#fff; border-bottom:1px solid #d9dee8; font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  nav.phases .wrap { max-width:960px; margin:auto; padding:10px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  nav.phases a { color:#1d4ed8; font-weight:600; text-decoration:none; }
+  nav.phases a:hover { text-decoration:underline; }
+  nav.phases .here { font-weight:700; color:#1d2433; }
+  nav.phases .muted { color:#8b93a5; }
+  nav.phases.bottom { border-top:1px solid #d9dee8; border-bottom:none; margin-top:24px; }
+  /* Board pictures: cut from the rendered board by scripts/board-cuts.mjs (explainers/board-cuts.json) */
+  figure.board { margin:14px 0; }
+  figure.board > a { display:block; overflow-x:auto; }
+  figure.board img { max-width:100%; border:1px solid #d9dee8; border-radius:8px; display:block; }
+  figure.board.narrow img { max-width:min(100%, 460px); }
+  figure.board figcaption { color:#5b6478; font-size:.88rem; margin-top:6px; }
+</style>
+</head>
+<body>
+<nav class="phases" aria-label="Course phases"><div class="wrap">
+  <a href="phase-4-fix.html">&larr; Phase 4: fixing the model</a>
+  <span class="here">Phase 5 of 9</span>
+  <a href="phase-6-experience.html">Phase 6: the experience model &rarr;</a>
+</div></nav>
+<header><div class="wrap">
+  <small>Course run emf-zh56e · energy run-000001 · Phase 5 of 9</small>
+  <h1>From model to running backend and contracts, explained for beginners</h1>
+  <p>The factory turns the event model into a C# service on Postgres. It generates almost all of it from templates; an
+  LLM agent writes only the decisions, and the model's tests decide whether they are accepted. Then we make the
+  contracts that a Python team would build against: OpenAPI, AsyncAPI and JSON Schema.</p>
+</div></header>
+<main>
+
+<section class="tldr">
+  <h2>In one sentence</h2>
+  <p>The factory generated the service from the model, an LLM agent wrote <b>28 small decision functions</b> that the
+  model's tests then checked, and <b>all 612 tests pass</b> (265 fast ones, 347 against a real Postgres); one scenario
+  is not yet played over HTTP, a gap in the factory (section 6). After four model changes (phase 5b: fixes, phase 5c: a
+  role per screen, phase 5d: plants, asset tree, timeline, KPIs and trends, phase 5e: alarm status on the map, limit
+  lines on the trend, rich screens for every role) every screen is generated, and the contracts are made from the
+  model by one script.</p>
+</section>
+
+<section>
+  <h2>1. Who writes what</h2>
+  <p>The model says what happens. The code comes from two sources that work in different ways:</p>
+  <ul>
+    <li><b>Generated from templates (deterministic).</b> The factory fills its templates from the model: endpoints,
+    message listeners, the event store, the read models and every test. The same model always gives the same code.</li>
+    <li><b>Written by an LLM agent (stochastic, under control).</b> Only the <b>decider</b> of each slice: given what
+    happened before and a new request, what happens now? An LLM can write it differently each time, so it is never
+    trusted on its own: the model's given/when/then tests run against it, and the decider is accepted only when every
+    test passes.</li>
+  </ul>
+  <svg viewBox="0 0 880 200" role="img" aria-label="The model goes into the factory, which generates the app and the tests from templates; an LLM agent writes the deciders, and the model's tests decide whether they are accepted">
+    <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#475569"/></marker></defs>
+    <g font-family="system-ui" font-size="13" text-anchor="middle">
+      <rect x="10" y="70" width="170" height="60" rx="8" fill="#f1f4f9" stroke="#475569"/>
+      <text x="95" y="96">Kairos model</text><text x="95" y="114" font-size="11">49 slices, 221 tests</text>
+      <rect x="250" y="70" width="150" height="60" rx="8" fill="#e2e8f0" stroke="#475569"/>
+      <text x="325" y="96">factory</text><text x="325" y="114" font-size="11">generate</text>
+      <rect x="480" y="20" width="380" height="60" rx="8" fill="#ccfbf1" stroke="#0f766e"/>
+      <text x="670" y="46">generated from templates (deterministic)</text><text x="670" y="64" font-size="11">HTTP endpoints, RabbitMQ listeners, Postgres events, views, 560 tests</text>
+      <rect x="480" y="120" width="380" height="60" rx="8" fill="#dbeafe" stroke="#1d4ed8"/>
+      <text x="670" y="146">written by an LLM agent, accepted by the tests</text><text x="670" y="164" font-size="11">28 deciders: about 10 to 40 lines each</text>
+      <g stroke="#475569" stroke-width="1.6" fill="none" marker-end="url(#a)">
+        <line x1="180" y1="100" x2="248" y2="100"/><line x1="400" y1="90" x2="478" y2="55"/><line x1="400" y1="110" x2="478" y2="145"/>
+      </g>
+    </g>
+  </svg>
+</section>
+
+<section>
+  <h2>2. One decider, in plain words</h2>
+  <p>A re-delivered alarm must not become a second signal (rule MNT-003). The decider looks at the alarms already
+  taken in for the tag and checks the SCADA event id:</p>
+<pre>state.Knows(command.OtEventId)
+    ? new Ignored()                                  // the same alarm again: record nothing
+    : new Accepted(new AlarmReceived(newSignalId, ...)) // a new activation: a new signal</pre>
+  <p>Every decider has this shape: a small <b>state</b> folded from past events, and a pure <b>decision</b>. Because it
+  is pure, its tests run in milliseconds without a database.</p>
+</section>
+
+<section>
+  <h2>3. Two levels of tests</h2>
+  <svg viewBox="0 0 880 150" role="img" aria-label="255 of 256 decider-level tests pass in 10 seconds; 303 of 304 full-stack tests pass in about 5 minutes">
+    <g font-family="system-ui" font-size="13">
+      <text x="20" y="44">decider level</text>
+      <rect x="190" y="28" width="516" height="24" fill="#0f766e"/><text x="715" y="45">265 of 265 pass, 10 s</text>
+      <text x="20" y="104">full stack</text>
+      <rect x="190" y="88" width="540" height="24" fill="#1d4ed8"/><text x="739" y="105">347 of 347 pass, 12 min</text>
+      <text x="190" y="140" font-size="11" fill="#5b6478">full stack: the real app, a Postgres container (Podman), a message on the queue or an HTTP call in, events and views checked out</text>
+    </g>
+  </svg>
+  <p>The factory's own gate (<code>verify --test --full</code>) finds no refused slice and the generated files match
+  the model; all 230 scenarios of the model pass (phase 5e). One of them is not played over HTTP yet: the factory
+  cannot send an empty optional field in a foreign message (section 6).</p>
+</section>
+
+<section>
+  <h2>4. What the factory refused, and how the model fixed it (phase 5b)</h2>
+  <table>
+    <tr><th>finding</th><th>what it meant at Søholm</th><th>fix</th></tr>
+    <tr><td>The tag list and tag detail (OtTags) were not generated</td><td>Mette had no S1/S2 screen. The list
+      wanted to show "asset decommissioned" on a tag row, but a tag row has no asset until someone maps it, so the
+      factory could not keep that flag right.</td><td>Cartographer: the flag moved to its own view, MappedAssetStatus;
+      the tag list joins it by asset. The factory now generates the slice.</td></tr>
+    <tr><td>Seven deciders could not see an event their rule needs</td><td>For example, a <b>failed</b> work request could
+      not be withdrawn, only a declined one; a parked signal could be dismissed twice.</td><td>Cartographer: new tests
+      give each decision the event; the Rover (an LLM agent) rewrote the seven deciders until the new tests passed.</td></tr>
+  </table>
+  <p>Only the Cartographer changes models; the Rover changed only the deciders. Details:
+  <code>review/FIXES-phase-5.md</code>.</p>
+</section>
+
+<section>
+  <h2>5. A role per screen (phase 5c)</h2>
+  <p>CJ answered the role questions, and the Cartographer changed the model (<code>review/FIXES-roles.md</code>): a
+  new actor, the <b>asset manager</b>; each role gets its own copy of the screens it uses; and an alarm that goes back
+  to normal is noted on its work request. The factory generated the app again: 9 slices more (41), 56 tests more
+  (199). The LLM agent wrote three new deciders and changed seven; the model's tests accepted each one.</p>
+  <figure class="board">
+    <a href="phase-5-board-unmap-decommissioned.png"><img src="phase-5-board-unmap-decommissioned.png" alt="Board cut: the translation TakeInAssetDecommissioning and the command slice UnmapTagOfDecommissionedAsset, with its screen in the asset manager lane, the command, the view TagsForAssetManager and the new event TagUnmappedFromDecommissionedAsset"></a>
+    <figcaption>The asset manager removes the link of a tag to an asset the ERP took out of service
+    (UnmapTagOfDecommissionedAsset, rules SIG-011 and SIG-012). Mapping stays with the control engineer. Cut from the
+    real board (<a href="../model/strandvig.board.html">model/strandvig.board.html</a>): screen white, command blue,
+    view green, event orange, the ERP message yellow.</figcaption>
+  </figure>
+  <figure class="board">
+    <a href="phase-5-board-planner-retry.png"><img src="phase-5-board-planner-retry.png" alt="Board cut: the query slice NeedsAttention with the views FailedWorkRequests and ParkedSignalsForPlanner, and the command slice RetryParkedSignalAsPlanner that records SignalRetriedByPlanner"></a>
+    <figcaption>The planner may retry a parked signal from Needs attention (RetryParkedSignalAsPlanner, rule MNT-020),
+    but not dismiss it. Its own event, SignalRetriedByPlanner, because one slice records each event.</figcaption>
+  </figure>
+  <figure class="board narrow">
+    <a href="phase-5-board-return-to-normal.png"><img src="phase-5-board-return-to-normal.png" alt="Board cut: the translation TakeInAlarmReturnToNormal, which takes in the SCADA message AlarmReturnedToNormal and records AlarmReturnToNormalReceived"></a>
+    <figcaption>The SCADA says an alarm went back to normal (TakeInAlarmReturnToNormal, rule MNT-018). It is noted
+    once, only for an alarm that opened or joined a work request, and it never changes the request (MNT-019).</figcaption>
+  </figure>
+  <table>
+    <tr><th>decider</th><th>what the LLM agent did</th></tr>
+    <tr><td>UnmapTagOfDecommissionedAsset</td><td>new: the tag must be known, linked to this asset now, and the asset out of service</td></tr>
+    <tr><td>RetryParkedSignalAsPlanner</td><td>new: only a parked signal is retried, as for the control engineer</td></tr>
+    <tr><td>TakeInAlarmReturnToNormal</td><td>new: finds the signal by the SCADA event id and its work request; else records nothing</td></tr>
+    <tr><td>MapTagToAsset, UnmapTag</td><td>each change gets an id (<code>changeId</code>), so the asset manager sees every change; UnmapTag also reads the asset manager's removal</td></tr>
+    <tr><td>RetryParkedSignal, DismissParkedSignal, OpenWorkRequest</td><td>a planner's retry ends the parking too</td></tr>
+  </table>
+  <p>Six work request deciders read the new return-to-normal event and do nothing with it: the rule says it never
+  changes a request, and their new tests prove that.</p>
+</section>
+
+<section>
+  <h2>6. Plants, asset tree, timeline, KPIs and trends (phase 5d)</h2>
+  <p>CJ asked for a realistic maintenance app: a map of the plants, the asset hierarchy, an asset timeline, KPIs and
+  24 hour trends. The Cartographer added them to the model (<code>review/FIXES-rich-ui.md</code>): 8 slices more (49),
+  22 tests more (221), and a new context, Measurements, for the values of the tags. The factory generated the app
+  again from templates: 11 new read routes for the planner, the views behind them and their tests. The LLM agent wrote
+  three new deciders (a plant, a tag's series, a tag value) and changed six; the model's tests accepted each one. It
+  also set the two KPI minutes the model marks as computed.</p>
+  <p>One scenario fails: it leaves the low alarm limits of a vibration tag out of the input and expects them empty in
+  the result. A left-out input takes an arbitrary value, so the generated test sends 0. The model must say
+  <code>null</code> there (bead emf-bmh2k.5). The seed of the demo found three more points, each now a bead: a message
+  that two parts of the service take in reached only one of them (emf-g2v0w), a left-out alarm limit arrives as 0
+  (emf-a4ejj), and a day of tag values sent in seconds collides (emf-bmh2k.7).</p>
+  <p><b>Phase 5e.</b> The Cartographer fixed the scenario and the tag value boundary, and added the alarm status of each
+  asset on a map, the alarm limits on the trend, and copies of the rich screens for the control engineer and the asset
+  manager (<code>review/FIXES-rich-ui-2.md</code>, 56 slices, 230 tests). The factory generated the app again: 9 new
+  read routes (53 operations). The LLM agent changed seven deciders, each accepted by the model's tests: six copy the
+  place or the asset of a request onto a new event field, and the tag value decider reads only the series of its tag.
+  It also set the computed fields of three views: the latest value by the newest sample time, and the alarm status of
+  an asset (open alarm, open work request or normal). The fixed scenario now passes at decider level; the factory
+  cannot yet play it over HTTP (emf-825ns), and it says so.</p>
+</section>
+
+<section>
+  <h2>7. Contracts for the Python team</h2>
+  <p>A second version in Python shows the same model in another stack. A Python service can take part without reading any C#, because the
+  contracts are made from the same model:</p>
+  <svg viewBox="0 0 880 230" role="img" aria-label="OT and IT publish events on RabbitMQ; the integration service takes them in and publishes three of its own; HTTP for the screens">
+    <defs><marker id="b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#475569"/></marker></defs>
+    <g font-family="system-ui" font-size="12.5" text-anchor="middle">
+      <rect x="10" y="20" width="200" height="80" rx="8" fill="#fee2e2" stroke="#b91c1c"/>
+      <text x="110" y="48">OT (levels 2-3)</text><text x="110" y="68" font-size="11">SCADA, historian,</text><text x="110" y="84" font-size="11">condition monitoring</text>
+      <rect x="10" y="130" width="200" height="80" rx="8" fill="#dbeafe" stroke="#1d4ed8"/>
+      <text x="110" y="160">IT (level 4)</text><text x="110" y="180" font-size="11">ERP: assets, work orders</text>
+      <rect x="300" y="60" width="200" height="110" rx="8" fill="#f1f4f9" stroke="#475569"/>
+      <text x="400" y="90">RabbitMQ in the DMZ</text><text x="400" y="112" font-size="11">AsyncAPI 3.0: 14 channels</text><text x="400" y="130" font-size="11">JSON Schema: 14 messages</text>
+      <rect x="590" y="60" width="200" height="110" rx="8" fill="#ccfbf1" stroke="#0f766e"/>
+      <text x="690" y="90">integration service</text><text x="690" y="112" font-size="11">receives 11, publishes 3</text><text x="690" y="130" font-size="11">OpenAPI: 53 operations</text>
+      <text x="840" y="120" font-size="11">people</text>
+      <g stroke="#475569" stroke-width="1.6" fill="none" marker-end="url(#b)">
+        <line x1="210" y1="60" x2="298" y2="95"/><line x1="210" y1="170" x2="298" y2="135"/>
+        <line x1="500" y1="100" x2="588" y2="100"/><line x1="588" y1="140" x2="500" y2="140"/>
+        <line x1="818" y1="115" x2="792" y2="115"/>
+      </g>
+    </g>
+  </svg>
+  <table>
+    <tr><th>file</th><th>what a Python developer does with it</th></tr>
+    <tr><td><code>contracts/asyncapi.yaml</code></td><td>sees each exchange, routing key and message; can generate a consumer or producer</td></tr>
+    <tr><td><code>contracts/schemas/*.schema.json</code></td><td>makes Pydantic models (for example with <code>datamodel-code-generator</code>) and checks each message before it is sent</td></tr>
+    <tr><td><code>contracts/openapi.json</code></td><td>calls the screens' API (map a tag, retry a request) from a FastAPI client</td></tr>
+    <tr><td><code>contracts/make-contracts.mjs</code></td><td>makes the files again after a model change; <code>--check</code> fails when they are stale</td></tr>
+  </table>
+  <p>The AsyncAPI document passes the AsyncAPI CLI (6.3.1, 0 errors) and the OpenAPI document passes the Redocly lint
+  (2.65.1, 0 errors). Phase 5c added one message: the SCADA's AlarmReturnedToNormal. One open point: the binding file gives no routing key for the three events the service
+  publishes, so the contract leaves them open instead of guessing.</p>
+</section>
+
+</main>
+<nav class="phases bottom" aria-label="Course phases"><div class="wrap">
+  <a href="phase-4-fix.html">&larr; Phase 4: fixing the model</a>
+  <span class="here">Phase 5 of 9</span>
+  <a href="phase-6-experience.html">Phase 6: the experience model &rarr;</a>
+</div></nav>
+<footer>contracts: contracts/ · model: model/strandvig.kairos.yml</footer>
+</body>
+</html>

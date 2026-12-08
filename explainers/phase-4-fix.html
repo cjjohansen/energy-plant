@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase 4: fix to clean (Strandvig Energi IT/OT)</title>
+<style>
+  :root { --ink:#1d2433; --soft:#5b6478; --line:#d9dee8; --bg:#f6f7fa; --card:#fff; --event:#ffb04d; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:linear-gradient(135deg,#0f172a,#134e4a); color:#fff; padding:40px 16px 32px; }
+  header .wrap, main { max-width:920px; margin:auto; }
+  header small { letter-spacing:.12em; text-transform:uppercase; opacity:.75; }
+  header h1 { margin:.2em 0 .3em; font-size:2rem; }
+  header a { color:#fff; }
+  main { padding:16px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px; margin:18px 0; overflow-x:auto; }
+  h2 { margin-top:0; font-size:1.3rem; }
+  .tldr { border-left:5px solid var(--event); background:#fff8eb; }
+  table { border-collapse:collapse; width:100%; font-size:.92rem; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#f1f4f9; }
+  code { background:#f1f4f9; padding:1px 5px; border-radius:4px; font-size:.9em; }
+  svg { width:100%; min-width:600px; height:auto; display:block; }
+  footer { text-align:center; color:var(--soft); font-size:.85rem; padding:24px; }
+
+  /* Phase navigation bar (course rule: previous, Phase N of M, next; top and bottom) */
+  nav.phases { background:#fff; border-bottom:1px solid #d9dee8; font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  nav.phases .wrap { max-width:960px; margin:auto; padding:10px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  nav.phases a { color:#1d4ed8; font-weight:600; text-decoration:none; }
+  nav.phases a:hover { text-decoration:underline; }
+  nav.phases .here { font-weight:700; color:#1d2433; }
+  nav.phases .muted { color:#8b93a5; }
+  nav.phases.bottom { border-top:1px solid #d9dee8; border-bottom:none; margin-top:24px; }
+  /* Board pictures: cut from the rendered board by scripts/board-cuts.mjs (explainers/board-cuts.json) */
+  figure.board { margin:14px 0; }
+  figure.board > a { display:block; overflow-x:auto; }
+  figure.board img { max-width:100%; border:1px solid #d9dee8; border-radius:8px; display:block; }
+  figure.board.narrow img { max-width:min(100%, 460px); }
+  figure.board figcaption { color:#5b6478; font-size:.88rem; margin-top:6px; }
+</style>
+</head>
+<body>
+<nav class="phases" aria-label="Course phases"><div class="wrap">
+  <a href="phase-3-review.html">&larr; Phase 3: the review</a>
+  <span class="here">Phase 4 of 9</span>
+  <a href="phase-5-backend.html">Phase 5: the backend &rarr;</a>
+</div></nav>
+<header><div class="wrap">
+  <small>Course run emf-zh56e · energy run-000001 · Phase 4 of 9</small>
+  <h1>Fixing the model, explained for beginners</h1>
+  <p>Phase 3 found 14 things. Phase 4 changes the model one finding at a time and checks it again after each change.
+  <a href="../model/strandvig.board.html">Open the board</a>.</p>
+</div></header>
+<main>
+
+<section class="tldr">
+  <h2>In one sentence</h2>
+  <p>The model grew from 31 to <b>32 slices</b> and from 114 to <b>127 tests</b>, the validator is still at
+  <b>0 errors and 0 warnings</b>, and two questions wait for the customer.</p>
+</section>
+
+<section>
+  <h2>1. Before and after</h2>
+  <svg viewBox="0 0 880 210" role="img" aria-label="Bar comparison of slices, tests and events before and after">
+    <g font-family="system-ui" font-size="13">
+      <text x="20" y="40">slices</text><rect x="120" y="26" width="310" height="18" fill="#cbd5e1"/><text x="438" y="40">31</text>
+      <rect x="120" y="48" width="320" height="18" fill="#0f766e"/><text x="448" y="62">32</text>
+      <text x="20" y="104">tests</text><rect x="120" y="90" width="570" height="18" fill="#cbd5e1"/><text x="698" y="104">114</text>
+      <rect x="120" y="112" width="635" height="18" fill="#0f766e"/><text x="763" y="126">127</text>
+      <text x="20" y="168">events</text><rect x="120" y="154" width="210" height="18" fill="#cbd5e1"/><text x="338" y="168">21</text>
+      <rect x="120" y="176" width="220" height="18" fill="#0f766e"/><text x="348" y="190">22</text>
+      <rect x="600" y="160" width="14" height="14" fill="#cbd5e1"/><text x="620" y="172">phase 2</text>
+      <rect x="700" y="160" width="14" height="14" fill="#0f766e"/><text x="720" y="172">phase 4</text>
+    </g>
+  </svg>
+</section>
+
+<section>
+  <h2>2. What changed</h2>
+  <table>
+    <tr><th>change</th><th>why it matters at Søholm</th></tr>
+    <tr><td>New rule: a tag maps only to an asset of its own plant</td><td>a KV1 flow tag can no longer be linked to a KV2 pump motor by a slip of the mouse</td></tr>
+    <tr><td>New slice: dismiss a parked signal</td><td>alarms from spare tags no longer pile up in the control engineer's list</td></tr>
+    <tr><td>A late decline is recorded</td><td>Jonas sees "functional location locked" instead of "no answer"</td></tr>
+    <tr><td>A late "work order created" after "closed" is ignored</td><td>a closed request never jumps back to "work order created"</td></tr>
+    <tr><td>Asset name and number in the lists</td><td>people read "DH pump 3 motor", not only <code>10023417</code></td></tr>
+    <tr><td>Tests for each wake-up time</td><td>every retry step says when it fires: one hour after its send</td></tr>
+  </table>
+  <figure class="board narrow"><a href="board-dismiss-parked-signal.png"><img src="board-dismiss-parked-signal.png" alt="Board, chapter Signals from OT: the new command slice DismissParkedSignal: screen, command DismissParkedSignal and event SignalDismissed"></a>
+    <figcaption>The new slice DismissParkedSignal, cut from the real board: Mette's screen, the list it picks the signal from (green), the command (blue) and the event it records (orange).</figcaption></figure>
+</section>
+
+<section>
+  <h2>3. One finding we did differently</h2>
+  <p>The review decided that a retry should send the asset the tag belongs to <i>now</i>. When we tried, the
+  validator showed why it is not free: the retry knows only the work request, not the tag, so it cannot look up
+  the tag's asset. We chose the simpler path and wrote it down: when the asset was wrong, the planner
+  <b>withdraws</b> the request, and the next alarm opens a new one for the right asset. It can be reversed later.</p>
+  <p>On the board, the path runs from the ERP's decline (yellow, bottom lane) to <code>WorkRequestDeclined</code>, onto
+  Jonas's <b>Needs attention</b> list, and from there to <b>Retry</b> or <b>Withdraw</b>:</p>
+  <figure class="board"><a href="board-withdraw-work-request.png"><img src="board-withdraw-work-request.png" alt="Board, chapter Work requests and the ERP: NoteWorkOrderDeclined turns the ERP's decline into WorkRequestDeclined; NeedsAttention lists FailedWorkRequests; RetryWorkRequest records WorkRequestRetried; WithdrawWorkRequest records WorkRequestWithdrawn"></a>
+    <figcaption>NoteWorkOrderDeclined, NeedsAttention, RetryWorkRequest and WithdrawWorkRequest, cut from the real board
+    (<a href="../model/strandvig.board.html">model/strandvig.board.html</a>). The next alarm then opens a new request through OpenWorkRequest (chapter 2).</figcaption></figure>
+</section>
+
+<section>
+  <h2>4. What waits for the customer</h2>
+  <ul>
+    <li>Does <b>every</b> SCADA alarm become a work request, or only some (by priority, alarm class or tag)?</li>
+    <li>Does the ERP publish "work order created / declined / closed" on the broker, and does it treat a repeated request id as one request?</li>
+  </ul>
+  <p>Phases 5 to 9 (backend, experience model, UX, frontend, end-to-end flows) wait for CJ's choice of stack.</p>
+</section>
+
+</main>
+<nav class="phases bottom" aria-label="Course phases"><div class="wrap">
+  <a href="phase-3-review.html">&larr; Phase 3: the review</a>
+  <span class="here">Phase 4 of 9</span>
+  <a href="phase-5-backend.html">Phase 5: the backend &rarr;</a>
+</div></nav>
+<footer>Changes: review/FIXES-phase-4.md · model: model/strandvig.kairos.yml</footer>
+</body>
+</html>

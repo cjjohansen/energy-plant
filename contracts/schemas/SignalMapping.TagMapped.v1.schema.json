@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:strandvig:contracts:SignalMapping.TagMapped:v1",
+  "title": "SignalMapping.TagMapped v1",
+  "description": "A tag is now linked to an asset; a later TagMapped for the same tag moves the link.",
+  "x-kairos": {
+    "model": "strandvig.kairos.yml",
+    "context": "SignalMapping",
+    "message": "TagMapped",
+    "version": 1,
+    "owner": "dmz-integration",
+    "publishedBy": "SignalMapping (slice PublishTagMapped)",
+    "receivedBy": [
+      "NoteTagMapped"
+    ],
+    "compatibility": "FULL"
+  },
+  "type": "object",
+  "properties": {
+    "tagId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "tagName": {
+      "type": "string"
+    },
+    "assetId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "assetNumber": {
+      "type": "string"
+    },
+    "assetName": {
+      "type": "string"
+    },
+    "functionalLocation": {
+      "type": "string"
+    },
+    "plantCode": {
+      "type": "string",
+      "description": "The plant of the tag and of the asset (SIG-009)."
+    },
+    "areaLocation": {
+      "type": "string",
+      "description": "The area of the asset, for the KPIs per plant and area (emf-sf0gb)."
+    },
+    "latitude": {
+      "type": "number",
+      "description": "The place of the asset, so Maintenance can put its alarm status on the map (emf-bmh2k.3)."
+    },
+    "longitude": {
+      "type": "number",
+      "description": "The place of the asset (emf-bmh2k.3)."
+    },
+    "mappedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "tagId",
+    "tagName",
+    "assetId",
+    "assetNumber",
+    "assetName",
+    "functionalLocation",
+    "plantCode",
+    "areaLocation",
+    "latitude",
+    "longitude",
+    "mappedAt"
+  ],
+  "additionalProperties": true,
+  "examples": [
+    {
+      "tagId": "e80a7945-b402-4d65-b00a-d059f7b6080d",
+      "tagName": "KV2.P03.VT301",
+      "assetId": "d3820edd-2712-4ac5-ab12-6177aca6d11b",
+      "assetNumber": "10023417",
+      "assetName": "DH pump 3 motor",
+      "functionalLocation": "KV2-FJV-P03-M",
+      "plantCode": "KV2",
+      "areaLocation": "KV2-FJV",
+      "latitude": 55.65118,
+      "longitude": 12.40203,
+      "mappedAt": "2026-11-21T09:30:00Z"
+    }
+  ]
+}

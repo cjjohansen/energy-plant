@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:strandvig:contracts:Scada.AlarmRaised:v1",
+  "title": "Scada.AlarmRaised v1",
+  "description": "An alarm became active in the SCADA alarm system.",
+  "x-kairos": {
+    "model": "strandvig.kairos.yml",
+    "context": "Scada",
+    "message": "AlarmRaised",
+    "version": 1,
+    "owner": "ot-control-systems",
+    "publishedBy": "Scada (foreign)",
+    "receivedBy": [
+      "TakeInAlarm"
+    ],
+    "compatibility": "FULL"
+  },
+  "type": "object",
+  "properties": {
+    "otEventId": {
+      "type": "string"
+    },
+    "tagName": {
+      "type": "string"
+    },
+    "condition": {
+      "type": "string"
+    },
+    "priority": {
+      "type": "integer",
+      "minimum": -2147483648,
+      "maximum": 2147483647
+    },
+    "measuredValue": {
+      "type": "number"
+    },
+    "unit": {
+      "type": "string"
+    },
+    "limitValue": {
+      "type": "number"
+    },
+    "alarmText": {
+      "type": "string"
+    },
+    "raisedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "otEventId",
+    "tagName",
+    "condition",
+    "priority",
+    "measuredValue",
+    "unit",
+    "limitValue",
+    "alarmText",
+    "raisedAt"
+  ],
+  "additionalProperties": true,
+  "examples": [
+    {
+      "otEventId": "SCADA-KV2-884213",
+      "tagName": "KV2.P03.VT301",
+      "condition": "HIHI",
+      "priority": 1,
+      "measuredValue": 11.2,
+      "unit": "mm/s",
+      "limitValue": 9,
+      "alarmText": "DH pump 3 vibration very high",
+      "raisedAt": "2026-12-03T06:42:10Z"
+    }
+  ]
+}

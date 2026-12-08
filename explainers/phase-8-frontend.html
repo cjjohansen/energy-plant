@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase 8: the frontend (Strandvig Energi IT/OT)</title>
+<style>
+  :root { --ink:#1d2433; --soft:#5b6478; --line:#d9dee8; --bg:#f6f7fa; --card:#fff;
+          --event:#ffb04d; --event-b:#e8830c; --pub:#fff07a; --pub-b:#cfae00; --cmd:#8fd0f6; --view:#9fe0a6; --proc:#e4e7ee; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:linear-gradient(135deg,#0f172a,#134e4a); color:#fff; padding:40px 16px 32px; }
+  header .wrap, main { max-width:920px; margin:auto; }
+  header small { letter-spacing:.12em; text-transform:uppercase; opacity:.75; }
+  header h1 { margin:.2em 0 .3em; font-size:2rem; }
+  header a { color:#fff; }
+  main { padding:16px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px; margin:18px 0; overflow-x:auto; }
+  h2 { margin-top:0; font-size:1.3rem; }
+  h3 { font-size:1.05rem; margin:18px 0 6px; }
+  .tldr { border-left:5px solid var(--event-b); background:#fff8eb; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; align-items:start; }
+  .card { border:1px solid var(--line); border-radius:10px; padding:14px; background:#fbfcfe; }
+  table { border-collapse:collapse; width:100%; font-size:.92rem; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#f1f4f9; }
+  td.ok { color:#166534; font-weight:600; } td.bad { color:#b91c1c; font-weight:600; }
+  code { background:#f1f4f9; padding:1px 5px; border-radius:4px; font-size:.9em; }
+  pre { background:#0f172a; color:#e2e8f0; padding:12px 14px; border-radius:8px; font-size:.85rem; overflow-x:auto; }
+  figure { margin:12px 0; }
+  figure img { width:100%; border:1px solid var(--line); border-radius:8px; display:block; background:#fff; }
+  figure.phone img { max-width:300px; }
+  figure.tablet img { max-width:420px; }
+  figcaption { color:var(--soft); font-size:.88rem; margin-top:6px; }
+  .chip { display:inline-block; padding:0 8px; border-radius:6px; border:1px solid; font-size:.85rem; }
+  .chip.view { background:var(--view); border-color:#4caf50; }
+  .chip.event { background:var(--event); border-color:var(--event-b); }
+  .chip.pub { background:var(--pub); border-color:var(--pub-b); }
+  .chip.cmd { background:var(--cmd); border-color:#3b9fd8; }
+  .chip.proc { background:var(--proc); border-color:#9aa3b5; }
+  .chip.screen { background:#fff; border-color:#1d2433; }
+  footer { text-align:center; color:var(--soft); font-size:.85rem; padding:24px; }
+
+  /* Phase navigation bar (course rule: previous, Phase N of M, next; top and bottom) */
+  nav.phases { background:#fff; border-bottom:1px solid #d9dee8; font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  nav.phases .wrap { max-width:960px; margin:auto; padding:10px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  nav.phases a { color:#1d4ed8; font-weight:600; text-decoration:none; }
+  nav.phases a:hover { text-decoration:underline; }
+  nav.phases .here { font-weight:700; color:#1d2433; }
+  nav.phases .muted { color:#8b93a5; }
+  nav.phases.bottom { border-top:1px solid #d9dee8; border-bottom:none; margin-top:24px; }
+
+  /* Board pictures: cut from the rendered board by scripts/board-cuts.mjs (explainers/board-cuts.json) */
+  figure.board { margin:14px 0; }
+  figure.board > a { display:block; overflow-x:auto; }
+  figure.board img { max-width:100%; border:1px solid #d9dee8; border-radius:8px; display:block; }
+  figure.board figcaption { color:#5b6478; font-size:.88rem; margin-top:6px; }
+</style>
+</head>
+<body>
+<nav class="phases" aria-label="Course phases"><div class="wrap">
+  <a href="phase-7-ux.html">&larr; Phase 7: UX design</a>
+  <span class="here">Phase 8 of 9</span>
+  <a href="phase-8b-python-read-side.html">Phase 8b: a Python read side &rarr;</a>
+</div></nav>
+
+<header><div class="wrap">
+  <small>Course run emf-zh56e · energy run-000001 · Phase 8 of 9</small>
+  <h1>The frontend, explained for beginners</h1>
+  <p>Phase 5 built the C# app; phase 6 described who uses it and what each screen holds; phase 7 drew wireframes. Phase 8
+  asks the factory for the web front end, fills the app with a believable morning at the plant, and photographs every
+  screen as each person sees it.</p>
+  <p style="margin-top:12px"><a href="../ux/wireframes.html">Open the phase 7 wireframes →</a> &nbsp;
+  <a href="../model/strandvig.board.html">Open the event-model board →</a></p>
+</div></header>
+<main>
+
+<section class="tldr">
+  <h2>In one sentence</h2>
+  <p>One factory command wrote a <b>React web with 13 screens for 3 people</b> from the event model and the experience
+  model; the backend stayed green (<b>199 of 199</b> scenarios), the web passed lint and <b>347 of 349</b> tests, and the
+  pictures show screens with real plant data, but <b>4 things</b> the wireframes promise are not there yet.</p>
+  <p><b>Who made what.</b> There are two kinds of implementation. The factory generated the whole web
+  deterministically from templates: one folder per slice, the screens, the task forms, the API calls and every web test,
+  all from <code>strandvig.kairos.yml</code> and <code>strandvig.tessera.yml</code>. No line of the web was written by an
+  LLM agent, and nobody changed a generated file. The deciders behind the buttons are the second kind: an LLM agent
+  wrote them in phase 5, and the model's given/when/then scenarios, run as the generated tests, decided whether each one
+  was accepted. An LLM agent also wrote the seed script that fills the app with demo data (section 3).</p>
+</section>
+
+<section>
+  <h2>1. From two models to one web</h2>
+  <p>The <b>event model</b> (Kairos) says what the system does: <span class="chip cmd">commands</span>,
+  <span class="chip event">events</span>, <span class="chip view">views</span>, <span class="chip proc">automations</span>,
+  the <span class="chip pub">messages</span> from SCADA, condition monitoring and the ERP, and a
+  <span class="chip screen">screen</span> for each person. The <b>experience model</b> (Tessera) says how each screen
+  feels: for whom, on which device, which fields come first, which button opens a drawer, and what to say when the
+  server says no.</p>
+  <p>The factory reads both and writes a folder per slice (<code>app/web/src/slices/&lt;Slice&gt;/</code>, ADR-0132): a
+  query slice becomes a screen, a command slice becomes a task form, and <code>routes.tsx</code> puts the tasks on the
+  screens where Tessera launches them. Each role gets its own navigation, in the order Tessera gives.</p>
+  <figure class="board"><a href="../model/strandvig.board.html"><img src="board-ch1-tags-and-assets.png" alt="Board, chapter Tags and assets: the screens of the control engineer and the asset manager, the command MapTagToAsset and the views Tags, TagsWithoutAsset and Assets"></a>
+    <figcaption>The real board, chapter "Tags and assets". Each white screen card in the three actor lanes at the top became one generated screen: Tags,
+    Tags to map and Assets for Mette; the role copies for Sofie and Jonas. Click to open the full board.</figcaption></figure>
+  <figure class="board"><a href="../model/strandvig.board.html"><img src="board-ch2-signals-from-ot.png" alt="Board, chapter Signals from OT: the signal screens, the parked signal screen with the Retry and Dismiss tasks"></a>
+    <figcaption>Chapter "Signals from OT": Signals and Parked signals, with the Retry and Dismiss tasks.</figcaption></figure>
+  <figure class="board"><a href="../model/strandvig.board.html"><img src="board-ch3-work-requests.png" alt="Board, chapter Work requests and the ERP: Work requests, Needs attention, the Retry and Withdraw tasks"></a>
+    <figcaption>Chapter "Work requests and the ERP": Work requests and Needs attention, with Retry and Withdraw.</figcaption></figure>
+  <pre>dotnet run --project factory/Galaxitech.Factory -- generate \
+  workspaces/energy-examples/run-000001/model/strandvig.kairos.yml \
+  --out workspaces/energy-examples/run-000001/app --web</pre>
+  <p>The command changed no backend file. It added <code>app/web/</code> (21 slice folders, 223 files) and wrote
+  <code>web</code> into <code>kairos.lock.json</code>, so later runs keep the web without the flag.</p>
+</section>
+
+<section>
+  <h2>2. Three demo people</h2>
+  <p>A generated app has one test user per role. A demo needs names. A small file beside the model,
+  <code>model/strandvig.kairos.seed.yml</code> (ADR-0141), names three people; the web's sign-in picker shows them and
+  each one sees only the screens of their role.</p>
+  <table>
+    <tr><th>person</th><th>role in the model</th><th>device (Tessera persona)</th><th>home screen</th><th>screens</th></tr>
+    <tr><td>Mette Holm</td><td>ControlEngineer</td><td>tablet on the plant floor</td><td>Tags</td><td>Tags, Tags to map, Assets, Signals, Parked signals, Needs attention</td></tr>
+    <tr><td>Jonas Vestergaard</td><td>MaintenancePlanner</td><td>desktop, dense tables</td><td>Assets</td><td>Assets, Signals, Work requests, Needs attention</td></tr>
+    <tr><td>Sofie Lund</td><td>AssetManager</td><td>desktop in the IT office</td><td>Tags</td><td>Tags, Tags to map, Assets</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>3. A morning at Kvarnby 2, the way production fills it</h2>
+  <p>Screens with no data say little. The seed script (<code>app/seed/seed.mjs</code>) fills the app the two ways data
+  arrives in production, so it writes no event directly:</p>
+  <div class="grid">
+    <div class="card"><b>The other systems publish <span class="chip pub">messages</span> on RabbitMQ</b>, on the exchanges of
+    <code>strandvig.kairos.bindings.yml</code>: the ERP registers 8 assets, the historian configures 8 tags, SCADA raises 7
+    alarms (one returns to normal), condition monitoring reports a bearing defect, and the ERP answers: two work orders, one
+    closed, one decline.</div>
+    <div class="card"><b>The people send <span class="chip cmd">commands</span></b>: Mette maps 7 tags, removes one mapping
+    (sensor out for calibration) and dismisses the alarm of a spare input; Sofie removes the link of a tag whose motor the
+    ERP took out of service; Jonas retries a parked alarm after Mette mapped its tag.</div>
+  </div>
+  <p>The app turns these into <span class="chip event">events</span>, and its automations triage each signal: parked
+  (the tag has no asset), joined (a request for the problem is open) or opened (a new work request to the ERP). The
+  result: 5 work requests, 1 parked signal, 1 dismissed, 1 decommissioned asset.</p>
+  <p><b>What the running system taught us.</b> In the first try the script sent two alarms for one tag 100 ms apart. One
+  of them stayed "waiting for triage" for good: the "join" and "open" automations both looked at the same moment, and
+  neither took the signal. The scenarios cannot catch this, because they play one event at a time. It is now a bead of
+  its own (two signals on one tag in the same instant, emf-37gux), and the seed waits for each triage before the next
+  alarm, as alarms in a plant come minutes apart.</p>
+</section>
+
+<section>
+  <h2>4. Mette, control engineer, on a tablet</h2>
+  <p>Tessera says Mette works on a tablet beside the pump. The tablet pictures (820 × 1180) and the phone pictures are
+  real screenshots of the generated app.</p>
+  <div class="grid">
+    <figure class="tablet"><img src="../app/web-shots/ot-engineer/TagList.tablet.png" alt="Tags screen on a tablet: a table of 8 tags with tag name, Mapped badge, description, unit, plant and asset number; below it the Mapped asset status cards">
+      <figcaption>Tags. Each tag with its asset; the "Mapped" badge shows on mapped tags. An unmapped tag keeps its last
+      asset in the row (the model's rule), so only the missing badge tells it apart.</figcaption></figure>
+    <figure class="tablet"><img src="../app/web-shots/interactions/ot-engineer.TagsToMap.map-drawer.tablet.png" alt="Tags to map on a tablet, with the Map tag to asset form open: the tag is filled in, an asset picker, a note, a Map button and Not now">
+      <figcaption>Tags to map, with "Map tag to asset" open from a row. The tag is filled in from the row; Mette picks
+      the asset and may add a note.</figcaption></figure>
+    <figure class="tablet"><img src="../app/web-shots/ot-engineer/ParkedSignals.tablet.png" alt="Parked signals on a tablet: one alarm for KV2.P03.TT302, the Retry and Dismiss buttons are past the right edge">
+      <figcaption>Parked signals: the winding temperature alarm, parked because Mette took its sensor off the asset.
+      Retry and Dismiss are there, but past the right edge of the table.</figcaption></figure>
+    <figure class="phone"><img src="../app/web-shots/ot-engineer/TagsToMap.phone.png" alt="Tags to map on a phone: three cards with a Map button each, navigation at the bottom">
+      <figcaption>The same Tags to map on a phone: cards instead of a table, and the buttons in view.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>5. Jonas, maintenance planner, at his desk</h2>
+  <div class="grid">
+    <figure><img src="../app/web-shots/maintenance-planner/SignalList.desktop.png" alt="Signals on a desktop: 8 rows, seven alarms and one finding, with tag, problem code, priority, title and time">
+      <figcaption>Signals: every alarm and finding of the morning and what became of it (the outcome column is the last one).</figcaption></figure>
+    <figure><img src="../app/web-shots/maintenance-planner/WorkRequestList.desktop.png" alt="Work requests on a desktop: 5 rows with asset, occurrences, attempt, status (waiting for the ERP, work order created, declined by the ERP, closed)">
+      <figcaption>Work requests: the pump 3 vibration request has 2 occurrences (the second alarm joined it); the lube oil
+      request was declined by the ERP.</figcaption></figure>
+    <figure><img src="../app/web-shots/maintenance-planner/NeedsAttention.desktop.png" alt="Needs attention on a desktop: one declined work request with the ERP reason, and one parked signal">
+      <figcaption>Needs attention: the declined request with the ERP's reason, and the parked signal Jonas may retry.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>6. Sofie, asset manager, in the IT office</h2>
+  <div class="grid">
+    <figure><img src="../app/web-shots/asset-manager/AssetManagerAssetList.desktop.png" alt="Assets for the asset manager: 8 assets, the 2011 pump 2 motor has a Decommissioned badge">
+      <figcaption>Assets: the old pump 2 motor carries the "Decommissioned" badge since the ERP took it out of service.</figcaption></figure>
+    <figure><img src="../app/web-shots/asset-manager/AssetManagerTagList.desktop.png" alt="Tags for the asset manager: 8 tags, KV2.P02.TT202 still on the decommissioned motor">
+      <figcaption>Tags: the winding temperature tag of pump 2 still points at the decommissioned motor; Sofie may remove
+      that link. The heading says "Tags for asset manager": the name of the view, not words for Sofie.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>7. Wireframe against generated screen</h2>
+  <p>The phase 7 wireframes were drawn before the role change, so they show the asset manager on borrowed screens (gap G1)
+  and no Signals screen for Mette (gap G2). Both gaps closed in phase 5c: each role now has its own screens.</p>
+  <table>
+    <tr><th>wireframe</th><th>what the generated screen does</th><th>verdict</th></tr>
+    <tr><td>Tags, with the tag opened</td><td>The list is right. Clicking a row opens nothing: the detail panel (who mapped it, when, the note) is generated but never opens.</td><td class="bad">gap: emf-lt2vz</td></tr>
+    <tr><td>Tags to map + Map tag to asset</td><td>Rows with a Map button; the form opens with the tag filled in. The fields read "Tag id" and "Asset id", and the picker lists asset numbers.</td><td class="ok">matches</td></tr>
+    <tr><td>Remove the mapping</td><td>Unmap is a row action on Tags, but at tablet and desktop width it sits in the last column, past the right edge.</td><td class="bad">gap: emf-xb3pi</td></tr>
+    <tr><td>Parked signals</td><td>The list is right; Retry and Dismiss are past the right edge on the tablet, in view on the phone.</td><td class="bad">gap: emf-xb3pi</td></tr>
+    <tr><td>Assets, asset opened</td><td>Sofie has her own Assets screen with the Decommissioned badge (G1 closed). The detail panel does not open.</td><td class="bad">gap: emf-lt2vz</td></tr>
+    <tr><td>Tags, Asset status tab</td><td>No tabs: the Mapped asset status list sits under the tag list on the same page, as cards with the asset number only.</td><td>differs</td></tr>
+    <tr><td>Signals, an alarm opened</td><td>Dense table with every signal and its outcome; the detail does not open.</td><td class="bad">gap: emf-lt2vz</td></tr>
+    <tr><td>Work requests, a declined request opened</td><td>Dense table with status and occurrences; the decline reason is in the detail panel, which does not open. Needs attention shows the reason.</td><td class="bad">gap: emf-lt2vz</td></tr>
+    <tr><td>Needs attention + Withdraw</td><td>Both lists and their tasks are there; Retry and Withdraw sit past the right edge at desktop width.</td><td class="bad">gap: emf-xb3pi</td></tr>
+  </table>
+  <p>Other gaps, each a bead: a type error in <code>routes.tsx</code> stops <code>npm run build</code> (a launch passes an
+  asset id that may be empty, emf-9mhsc); two Tags tests fail because the screen title and the list have the same name
+  (emf-3r6uk); headings show view names and the header shows "MaintenancePlanner" (emf-x4dca); the screenshot tool has
+  no tablet size, so the tablet pictures came from a small extra script (emf-hqxu7). The generated files stay as the
+  factory wrote them: each fix goes into the factory or the model, and the next <code>generate</code> brings it here.</p>
+</section>
+
+<section>
+  <h2>8. The checks</h2>
+  <table>
+    <tr><th>check</th><th>result</th></tr>
+    <tr><td><code>verify --test</code> (backend, Postgres in Podman)</td><td class="ok">199/199 scenarios, 197/197 full stack, exit 0</td></tr>
+    <tr><td><code>npm run lint</code></td><td class="ok">0 problems</td></tr>
+    <tr><td><code>npm run typecheck</code></td><td class="bad">1 error (routes.tsx line 283, emf-9mhsc)</td></tr>
+    <tr><td><code>npm test</code> (vitest)</td><td class="bad">347 passed, 2 failed, 7 todo (emf-3r6uk)</td></tr>
+    <tr><td><code>npm run build</code></td><td class="bad">stops at the same type error</td></tr>
+    <tr><td><code>scripts/web-shots.mjs</code>, empty and seeded</td><td class="ok">26 of 26 captured each time (13 screens × phone and desktop) + 6 tablet + 6 interactions</td></tr>
+  </table>
+  <p>The dev server (vite) does not type-check, so the app runs and every screen loads in spite of the type error.</p>
+</section>
+
+<section>
+  <h2>Words</h2>
+  <table>
+    <tr><th>word</th><th>meaning</th></tr>
+    <tr><td>Tessera</td><td>the experience model: personas, screens, tasks and words, on top of the event model</td></tr>
+    <tr><td>slice folder</td><td>one folder per slice of the event model in the web: its screen or form, API calls, words and tests</td></tr>
+    <tr><td>row action</td><td>a button on a row of a list that starts a task for that row (Map, Retry)</td></tr>
+    <tr><td>drawer</td><td>a short form that opens over the list, so the list stays in view</td></tr>
+    <tr><td>seed sidecar</td><td>a file beside the model that names the demo people (ADR-0141)</td></tr>
+    <tr><td>triage</td><td>the automations that decide what a new signal becomes: parked, joined or a new work request</td></tr>
+  </table>
+</section>
+
+</main>
+<nav class="phases bottom" aria-label="Course phases"><div class="wrap">
+  <a href="phase-7-ux.html">&larr; Phase 7: UX design</a>
+  <span class="here">Phase 8 of 9</span>
+  <a href="phase-8b-python-read-side.html">Phase 8b: a Python read side &rarr;</a>
+</div></nav>
+<footer>Strandvig Energi IT/OT course run · phase 8 · bead emf-zh56e.11</footer>
+</body>
+</html>

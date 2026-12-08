@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:strandvig:contracts:Erp.PlantRegistered:v1",
+  "title": "Erp.PlantRegistered v1",
+  "description": "The ERP registered a plant, with its name and the coordinates of the plant (emf-sf0gb). The plant is the top of the functional location tree.",
+  "x-kairos": {
+    "model": "strandvig.kairos.yml",
+    "context": "Erp",
+    "message": "PlantRegistered",
+    "version": 1,
+    "owner": "it-erp-maintenance",
+    "publishedBy": "Erp (foreign)",
+    "receivedBy": [
+      "TakeInPlant"
+    ],
+    "compatibility": "FULL"
+  },
+  "type": "object",
+  "properties": {
+    "plantCode": {
+      "type": "string"
+    },
+    "plantName": {
+      "type": "string"
+    },
+    "latitude": {
+      "type": "number"
+    },
+    "longitude": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "plantCode",
+    "plantName",
+    "latitude",
+    "longitude"
+  ],
+  "additionalProperties": true,
+  "examples": [
+    {
+      "plantCode": "KV2",
+      "plantName": "Søholm Kraftvarmeværk",
+      "latitude": 55.65102,
+      "longitude": 12.40011
+    }
+  ]
+}

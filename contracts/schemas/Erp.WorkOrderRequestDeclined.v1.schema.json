@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:strandvig:contracts:Erp.WorkOrderRequestDeclined:v1",
+  "title": "Erp.WorkOrderRequestDeclined v1",
+  "description": "The ERP refused to make a work order from a work request, with a reason code and a text.",
+  "x-kairos": {
+    "model": "strandvig.kairos.yml",
+    "context": "Erp",
+    "message": "WorkOrderRequestDeclined",
+    "version": 1,
+    "owner": "it-erp-maintenance",
+    "publishedBy": "Erp (foreign)",
+    "receivedBy": [
+      "NoteWorkOrderDeclined"
+    ],
+    "compatibility": "FULL"
+  },
+  "type": "object",
+  "properties": {
+    "workRequestId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reasonCode": {
+      "type": "string"
+    },
+    "reasonText": {
+      "type": "string"
+    },
+    "declinedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "workRequestId",
+    "reasonCode",
+    "reasonText",
+    "declinedAt"
+  ],
+  "additionalProperties": true,
+  "examples": [
+    {
+      "workRequestId": "4b9edaf9-2322-4a85-b35e-151bf45a2517",
+      "reasonCode": "ASSET-BLOCKED",
+      "reasonText": "Equipment 10023417 is blocked for maintenance orders.",
+      "declinedAt": "2026-12-03T06:51:00Z"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:strandvig:contracts:Scada.AlarmReturnedToNormal:v1",
+  "title": "Scada.AlarmReturnedToNormal v1",
+  "description": "An active alarm went back to normal in the SCADA alarm system: the measured value is inside its limits again. The problem behind the alarm may still be there (CJ, card emf-zh56e.22).",
+  "x-kairos": {
+    "model": "strandvig.kairos.yml",
+    "context": "Scada",
+    "message": "AlarmReturnedToNormal",
+    "version": 1,
+    "owner": "ot-control-systems",
+    "publishedBy": "Scada (foreign)",
+    "receivedBy": [
+      "TakeInAlarmReturnToNormal"
+    ],
+    "compatibility": "FULL"
+  },
+  "type": "object",
+  "properties": {
+    "otEventId": {
+      "type": "string"
+    },
+    "tagName": {
+      "type": "string"
+    },
+    "condition": {
+      "type": "string"
+    },
+    "measuredValue": {
+      "type": "number"
+    },
+    "unit": {
+      "type": "string"
+    },
+    "returnedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "otEventId",
+    "tagName",
+    "condition",
+    "measuredValue",
+    "unit",
+    "returnedAt"
+  ],
+  "additionalProperties": true,
+  "examples": [
+    {
+      "otEventId": "SCADA-KV2-884213",
+      "tagName": "KV2.P03.VT301",
+      "condition": "HIHI",
+      "measuredValue": 6.4,
+      "unit": "mm/s",
+      "returnedAt": "2026-12-03T07:55:00Z"
+    }
+  ]
+}

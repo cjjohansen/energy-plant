@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:strandvig:contracts:Erp.WorkOrderClosed:v1",
+  "title": "Erp.WorkOrderClosed v1",
+  "description": "The ERP closed the work order of a work request; the work is done.",
+  "x-kairos": {
+    "model": "strandvig.kairos.yml",
+    "context": "Erp",
+    "message": "WorkOrderClosed",
+    "version": 1,
+    "owner": "it-erp-maintenance",
+    "publishedBy": "Erp (foreign)",
+    "receivedBy": [
+      "NoteWorkOrderClosed"
+    ],
+    "compatibility": "FULL"
+  },
+  "type": "object",
+  "properties": {
+    "workRequestId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "workOrderNumber": {
+      "type": "string"
+    },
+    "closingText": {
+      "type": "string"
+    },
+    "closedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "workRequestId",
+    "workOrderNumber",
+    "closingText",
+    "closedAt"
+  ],
+  "additionalProperties": true,
+  "examples": [
+    {
+      "workRequestId": "4b9edaf9-2322-4a85-b35e-151bf45a2517",
+      "workOrderNumber": "4100023451",
+      "closingText": "Drive-end bearing replaced; vibration 2.1 mm/s after start.",
+      "closedAt": "2026-12-09T14:00:00Z"
+    }
+  ]
+}

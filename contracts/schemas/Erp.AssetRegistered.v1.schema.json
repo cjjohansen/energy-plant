@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:strandvig:contracts:Erp.AssetRegistered:v1",
+  "title": "Erp.AssetRegistered v1",
+  "description": "The ERP registered a piece of equipment in its asset register, with its place in the functional location tree (plant, area, parent functional location) and its coordinates (emf-sf0gb).",
+  "x-kairos": {
+    "model": "strandvig.kairos.yml",
+    "context": "Erp",
+    "message": "AssetRegistered",
+    "version": 1,
+    "owner": "it-erp-maintenance",
+    "publishedBy": "Erp (foreign)",
+    "receivedBy": [
+      "TakeInItAsset"
+    ],
+    "compatibility": "FULL"
+  },
+  "type": "object",
+  "properties": {
+    "assetNumber": {
+      "type": "string"
+    },
+    "assetName": {
+      "type": "string"
+    },
+    "functionalLocation": {
+      "type": "string"
+    },
+    "assetClass": {
+      "type": "string"
+    },
+    "plantCode": {
+      "type": "string"
+    },
+    "registeredOn": {
+      "type": "string",
+      "format": "date"
+    },
+    "areaLocation": {
+      "type": "string"
+    },
+    "parentFunctionalLocation": {
+      "type": "string"
+    },
+    "latitude": {
+      "type": "number"
+    },
+    "longitude": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "assetNumber",
+    "assetName",
+    "functionalLocation",
+    "assetClass",
+    "plantCode",
+    "registeredOn",
+    "areaLocation",
+    "parentFunctionalLocation",
+    "latitude",
+    "longitude"
+  ],
+  "additionalProperties": true,
+  "examples": [
+    {
+      "assetNumber": "10023417",
+      "assetName": "DH pump 3 motor",
+      "functionalLocation": "KV2-FJV-P03-M",
+      "assetClass": "MOTOR",
+      "plantCode": "KV2",
+      "registeredOn": "2019-04-02",
+      "areaLocation": "KV2-FJV",
+      "parentFunctionalLocation": "KV2-FJV-P03",
+      "latitude": 55.65118,
+      "longitude": 12.40203
+    }
+  ]
+}

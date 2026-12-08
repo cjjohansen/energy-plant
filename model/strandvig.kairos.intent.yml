@@ -1,0 +1,7 @@
+# Intention sidecar for the Strandvig Energi IT/OT model (spec-v0 §2). Course run emf-zh56e, energy run-000001.
+# prototype: later phases (5-9) build an app from this model; CJ picks the stack on card emf-zh56e.6.
+intention: to-be
+validationTarget: prototype
+purpose: The integration service in the DMZ of a district heating company. OT tags are mapped to IT assets by people, and OT alarms and condition monitoring findings become work requests to the ERP, all as published events across the IT/OT boundary. Modelled events first from the clean-room brief in ../brief/.
+minLanguageVersion: "0.3.29"   # string enums (ADR-0166, K83; emf-bzu.27.14)
+glossary: strandvig.glossary.yml
