@@ -26,7 +26,7 @@ also need it, because they load `yaml` (and `ajv`) from a factory checkout (`$FA
 | `model/` | the Kairos model (`strandvig.kairos.yml`) and its sidecars (bindings, intent, seed, assets), the Tessera file (`strandvig.tessera.yml`), the glossary, the theme and the board (`strandvig.board.html`) |
 | `app/` | the C# app the factory generated from the model, with its web front end in `app/web` (lock key `web` in `app/kairos.lock.json`); deciders and `present.ts` files are hand-written inside the generated frame |
 | `app/seed/` | the seed script for a running app (hand-written) |
-| `app/deploy/` | the Railway image (hand-written Dockerfile, start and seed-once scripts) |
+| `app/deploy/` | the Railway image (hand-written Dockerfile, start and seed-once scripts) and the plant simulator page of the demo |
 | `app/web-shots/` | screenshots of every screen, phone and desktop |
 | `contracts/` | the AsyncAPI document and JSON Schemas of the published messages (`make-contracts.mjs`), and the app's OpenAPI document |
 | `python-read-side/` | a FastAPI read side over the same Postgres views as the C# app |
@@ -142,6 +142,26 @@ podman run -d --name energy-demo --network energy-demo -p 8080:8080 -e PORT=8080
 ```
 
 Then open http://localhost:8080.
+
+### The plant simulator
+
+On the demo, http://localhost:8080/simulator (on Railway: `$URL/simulator`) is a page where a visitor plays the
+foreign systems: SCADA raises an alarm or reports it back to normal, condition monitoring reports a finding, the
+historian configures a tag, the ERP registers or decommissions an asset, creates a work order or declines a work
+request. Each button publishes one real message on RabbitMQ, the same way the seed does, in the shapes of
+`contracts/asyncapi.yaml`. A log on the page shows the last 50 messages on the `ot.*`, `it.erp.*` and `dmz.*`
+exchanges, read from a tap queue of its own (`demo.simulator.tap`). After an action, a link opens the screen where
+the effect shows (Alarms and findings, Sensors without equipment, Equipment, Work requests) as the demo user who sees it.
+
+- `deploy/simulator.mjs` (hand-written, no dependencies) runs only with `KAIROS_DEMO=1` and `KAIROS_SEED_RABBIT`. It
+  takes the public port and passes every other request to the API, which `start.sh` then starts on
+  `KAIROS_API_PORT` (default 8081) inside the container. The browser never sees the broker or its password.
+- A visitor picks fixed choices only; no visitor text reaches the broker. The actions have a rate limit (10 a minute
+  per client, 60 a minute in total, one at a time). The simulator decommissions only the assets it registered itself.
+- The Railway setup above needs no new variable. To turn the simulator off, set `KAIROS_SIMULATOR=0` on `energy`:
+  then the API takes the public port again. Check a deploy with `curl -s -o /dev/null -w '%{http_code}
+' "$URL/simulator"` (200).
+- Tests of the messages: `node --test app/deploy/simulator-messages.test.mjs`.
 
 ## Paths that name the factory
 

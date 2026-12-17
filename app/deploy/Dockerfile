@@ -28,6 +28,8 @@ WORKDIR /app
 COPY --from=api /out .
 COPY --from=web /app/web/dist ./web
 COPY seed/*.mjs deploy/seed-once.mjs deploy/wait-broker.mjs deploy/start.sh ./deploy/
+# The plant simulator page (ep-5w0): start.sh runs it in front of the API on the demo.
+COPY deploy/simulator.mjs deploy/simulator-messages.mjs deploy/simulator.html ./deploy/
 # A Windows checkout may give start.sh CRLF line endings; sh needs LF.
 RUN sed -i 's/\r$//' /app/deploy/start.sh
 ENV Kairos__WebRoot=/app/web
