@@ -1,0 +1,261 @@
+<!doctype html>
+<!-- The plant simulator page of the energy demo (ep-5w0). Hand-written, demo only; deploy/simulator.mjs serves it at
+     /simulator. The colours are the dark theme of the app (web/src/shared/theme.css). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Plant simulator · Strandvig integration demo</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --radius: 0.375rem;
+    --background: oklch(0.17 0.012 250);
+    --foreground: oklch(0.93 0.008 240);
+    --card: oklch(0.21 0.014 250);
+    --primary: oklch(0.8 0.15 75);
+    --primary-foreground: oklch(0.18 0.02 250);
+    --secondary: oklch(0.26 0.016 250);
+    --muted-foreground: oklch(0.68 0.02 245);
+    --border: oklch(0.3 0.016 250);
+    --input: oklch(0.32 0.016 250);
+    --destructive: oklch(0.64 0.21 25);
+    --status-alarm: oklch(0.66 0.21 25);
+    --status-advisory: oklch(0.72 0.11 235);
+    --status-ok: oklch(0.74 0.12 170);
+    --status-warning: oklch(0.8 0.15 75);
+    --sidebar: oklch(0.145 0.012 250);
+    --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--background); color: var(--foreground); font: 14px/1.5 var(--font-sans); -webkit-font-smoothing: antialiased; }
+  header { background: var(--sidebar); border-bottom: 1px solid var(--border); padding: 0.9rem 1.5rem; display: flex; gap: 1rem; align-items: baseline; flex-wrap: wrap; }
+  header h1 { font-size: 1.15rem; margin: 0; font-weight: 600; letter-spacing: -0.01em; }
+  header a { color: var(--primary); text-decoration: none; margin-left: auto; font-size: 0.8125rem; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 1.25rem; padding: 1.25rem 1.5rem; max-width: 1500px; margin: 0 auto; }
+  @media (max-width: 960px) { main { grid-template-columns: 1fr; } }
+  .intro { grid-column: 1 / -1; color: var(--muted-foreground); margin: 0; max-width: 70rem; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: calc(var(--radius) * 2); padding: 1rem 1.1rem; }
+  .card h2 { font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted-foreground); margin: 0 0 0.75rem; font-weight: 600; font-family: var(--font-mono); }
+  .actions { display: flex; flex-direction: column; gap: 1rem; }
+  .row { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; align-items: center; margin-bottom: 0.6rem; }
+  .row.two { grid-template-columns: 1fr 1fr auto; }
+  @media (max-width: 560px) { .row, .row.two { grid-template-columns: 1fr; } }
+  select { width: 100%; min-width: 0; background: var(--background); color: var(--foreground); border: 1px solid var(--input); border-radius: var(--radius); padding: 0.45rem 0.5rem; font: inherit; font-size: 0.8125rem; }
+  button { background: var(--primary); color: var(--primary-foreground); border: 0; border-radius: var(--radius); padding: 0.5rem 0.85rem; font: inherit; font-weight: 600; font-size: 0.8125rem; cursor: pointer; white-space: nowrap; }
+  button.secondary { background: var(--secondary); color: var(--foreground); border: 1px solid var(--border); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .result { border-radius: var(--radius); padding: 0.7rem 0.85rem; border: 1px solid var(--border); background: var(--secondary); font-size: 0.8125rem; }
+  .result.ok { border-color: color-mix(in oklab, var(--status-ok) 45%, var(--background)); }
+  .result.err { border-color: color-mix(in oklab, var(--destructive) 45%, var(--background)); }
+  .result a { color: var(--primary); font-weight: 600; }
+  .hint { color: var(--muted-foreground); font-size: 0.75rem; margin: 0.25rem 0 0; }
+  .log-head { display: flex; align-items: baseline; gap: 0.75rem; }
+  .log-head .state { margin-left: auto; font-size: 0.75rem; color: var(--muted-foreground); }
+  .dot { display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--muted-foreground); margin-right: 0.35rem; }
+  .dot.live { background: var(--status-ok); }
+  #log { list-style: none; margin: 0; padding: 0; max-height: calc(100vh - 210px); min-height: 300px; overflow-y: auto; }
+  #log li { border-top: 1px solid var(--border); padding: 0.55rem 0; }
+  #log li.new { animation: flash 1.6s ease-out; }
+  @keyframes flash { from { background: color-mix(in oklab, var(--primary) 18%, transparent); } to { background: transparent; } }
+  .meta { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: baseline; font-family: var(--font-mono); font-size: 0.75rem; }
+  .ex { font-weight: 600; }
+  .ex.ot { color: var(--status-warning); }
+  .ex.it { color: var(--status-advisory); }
+  .ex.dmz { color: var(--status-ok); }
+  .rk { color: var(--foreground); }
+  .time { color: var(--muted-foreground); margin-left: auto; }
+  pre { margin: 0.35rem 0 0; font: 0.72rem/1.45 var(--font-mono); color: var(--muted-foreground); white-space: pre-wrap; word-break: break-word; max-height: 11rem; overflow: auto; }
+  .empty { color: var(--muted-foreground); font-size: 0.8125rem; padding: 0.75rem 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Plant simulator</h1>
+  <span class="hint">Strandvig integration demo: you play the foreign systems</span>
+  <a href="/">Open the app</a>
+</header>
+<main>
+  <p class="intro">Each button publishes one real message on the RabbitMQ broker in the DMZ, as the SCADA, the condition
+    monitoring system, the historian or the ERP would. The integration service takes it in. The log on the right shows
+    the messages on the OT, ERP and DMZ exchanges as they pass, including the messages the service publishes itself.
+    After an action, follow the link to the screen where its effect shows.</p>
+
+  <section class="actions">
+    <div id="result" class="result" hidden></div>
+
+    <div class="card">
+      <h2>SCADA alarm system</h2>
+      <div class="row"><select id="alarm" aria-label="Alarm"></select><button data-action="alarm-raised" data-choice="alarm">Raise alarm</button></div>
+      <div class="row"><select id="active" aria-label="Active alarm"></select><button class="secondary" data-action="alarm-returned" data-choice="active">Return to normal</button></div>
+      <p class="hint">An alarm on a linked sensor opens or joins a work request. The winding temperature sensor is not linked, so its alarm goes on hold.</p>
+    </div>
+
+    <div class="card">
+      <h2>Condition monitoring</h2>
+      <div class="row"><select id="finding" aria-label="Finding"></select><button data-action="finding" data-choice="finding">Report finding</button></div>
+    </div>
+
+    <div class="card">
+      <h2>Historian</h2>
+      <div class="row"><select id="tag" aria-label="New tag"></select><button data-action="tag-configured" data-choice="tag">Configure tag</button></div>
+      <p class="hint">A new tag has no equipment yet: it shows under Sensors without equipment.</p>
+    </div>
+
+    <div class="card">
+      <h2>ERP (assets)</h2>
+      <div class="row"><select id="assetTemplate" aria-label="New asset"></select><button data-action="asset-registered" data-choice="assetTemplate">Register asset</button></div>
+      <div class="row"><select id="ownAsset" aria-label="Asset to decommission"></select><button class="secondary" data-action="asset-decommissioned" data-choice="ownAsset">Decommission</button></div>
+      <p class="hint">The simulator decommissions only assets that it registered itself.</p>
+    </div>
+
+    <div class="card">
+      <h2>ERP (work orders)</h2>
+      <div class="row"><select id="request" aria-label="Work request waiting for the ERP"></select><button data-action="workorder-created" data-choice="request">Create work order</button></div>
+      <div class="row two"><select id="request2" aria-label="Work request to decline"></select><select id="reason" aria-label="Reason"></select><button class="secondary" data-action="request-declined" data-choice="request2" data-option="reason">Decline</button></div>
+      <p class="hint">Only work requests that wait for the ERP are in the lists.</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="log-head"><h2>Message log</h2><span class="hint">the last 50 messages on ot.*, it.erp.* and dmz.*</span><span class="state" id="state"><span class="dot"></span>connecting</span></div>
+    <ul id="log"><li class="empty" id="empty">No message yet. Press a button.</li></ul>
+  </section>
+</main>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const USER_KEY = "strandvig-integration.user"; // the app's demo picker keeps the signed-in user here (web/src/app/session.tsx)
+
+function fill(select, items, emptyText) {
+  const keep = select.value;
+  select.replaceChildren();
+  if (items.length === 0) {
+    const o = new Option(emptyText, "");
+    o.disabled = true;
+    select.add(o);
+    select.value = "";
+  }
+  for (const item of items) {
+    const o = new Option(item.label, item.id);
+    o.disabled = !!item.disabled;
+    select.add(o);
+  }
+  if (items.some((i) => i.id === keep)) select.value = keep;
+  const button = document.querySelector(`button[data-choice="${select.id}"]`);
+  if (button) button.disabled = items.length === 0 || !select.value;
+}
+
+async function refresh() {
+  try {
+    const res = await fetch("/simulator/api/options", { cache: "no-store" });
+    const o = await res.json();
+    if (!res.ok) throw new Error(o.error || res.status);
+    fill($("alarm"), o.alarms, "");
+    fill($("active"), o.activeAlarms, "No active alarm from this simulator");
+    fill($("finding"), o.findings, "");
+    fill($("tag"), o.tagTemplates, "");
+    fill($("assetTemplate"), o.assetTemplates, "");
+    fill($("ownAsset"), o.ownAssets, "Register an asset first");
+    fill($("request"), o.workRequests, "No work request waits for the ERP");
+    fill($("request2"), o.workRequests, "No work request waits for the ERP");
+    fill($("reason"), o.declineReasons, "");
+    if (!o.ready) show("err", "The demo data is still being seeded. Try again in a few minutes.");
+  } catch {
+    show("err", "The app does not answer yet. Try again in a moment.");
+  }
+}
+
+function show(kind, text, screen) {
+  const box = $("result");
+  box.className = `result ${kind}`;
+  box.replaceChildren(document.createTextNode(text));
+  if (screen) {
+    box.append(document.createElement("br"), "See the effect in ");
+    const a = document.createElement("a");
+    a.href = screen.path;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = screen.label;
+    // Sign the app in as the person who sees that screen (the demo picker's choice; no real accounts).
+    a.addEventListener("click", () => {
+      try { localStorage.setItem(USER_KEY, JSON.stringify({ id: screen.person.id, roles: [screen.person.role] })); } catch {}
+    });
+    box.append(a, ` as ${screen.person.name} (opens a new tab).`);
+  }
+  box.hidden = false;
+}
+
+for (const button of document.querySelectorAll("button[data-action]")) {
+  button.addEventListener("click", async () => {
+    const body = { action: button.dataset.action, choice: $(button.dataset.choice).value };
+    if (button.dataset.option) body.option = $(button.dataset.option).value;
+    button.disabled = true;
+    try {
+      const res = await fetch("/simulator/api/act", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const out = await res.json().catch(() => ({}));
+      if (res.ok) show("ok", out.text, out.screen);
+      else show("err", out.error || `The action failed (${res.status}).`);
+    } catch {
+      show("err", "The simulator does not answer. Try again in a moment.");
+    } finally {
+      button.disabled = false;
+      setTimeout(refresh, 1500);
+    }
+  });
+}
+
+function exchangeClass(name) {
+  return name.startsWith("ot.") ? "ot" : name.startsWith("dmz.") ? "dmz" : "it";
+}
+
+function pretty(body) {
+  try { return JSON.stringify(JSON.parse(body), null, 2); } catch { return body; }
+}
+
+let lastSeq = 0;
+function add(entry, fresh) {
+  if (entry.seq <= lastSeq) return;
+  lastSeq = entry.seq;
+  $("empty")?.remove();
+  const li = document.createElement("li");
+  if (fresh) li.className = "new";
+  const meta = document.createElement("div");
+  meta.className = "meta";
+  const ex = document.createElement("span");
+  ex.className = `ex ${exchangeClass(entry.exchange)}`;
+  ex.textContent = entry.exchange;
+  const rk = document.createElement("span");
+  rk.className = "rk";
+  rk.textContent = entry.routingKey || "(no routing key)";
+  const time = document.createElement("time");
+  time.className = "time";
+  time.dateTime = entry.at;
+  time.textContent = new Date(entry.at).toLocaleTimeString();
+  meta.append(ex, rk, time);
+  const pre = document.createElement("pre");
+  pre.textContent = pretty(entry.body);
+  li.append(meta, pre);
+  const log = $("log");
+  log.prepend(li);
+  while (log.children.length > 50) log.lastElementChild.remove();
+}
+
+function connect() {
+  const state = $("state");
+  const source = new EventSource("/simulator/api/log");
+  let backlog = true;
+  setTimeout(() => { backlog = false; }, 800);
+  source.onopen = () => { state.innerHTML = '<span class="dot live"></span>live'; };
+  source.onmessage = (e) => add(JSON.parse(e.data), !backlog);
+  source.onerror = () => { state.innerHTML = '<span class="dot"></span>reconnecting'; };
+}
+
+refresh();
+setInterval(refresh, 15000);
+connect();
+</script>
+</body>
+</html>
