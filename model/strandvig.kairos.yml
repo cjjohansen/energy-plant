@@ -704,6 +704,136 @@ events:
       sampledAt: { type: datetime, source: system, example: 2026-12-03T06:30:00Z }
       receivedAt: { type: datetime, source: generated, example: 2026-12-03T06:30:04Z }
 
+# The sentence table (spec-v0 §8.7, ADR-0188; bead ep-rni): one plain-language line per event type, in the
+# words of strandvig.glossary.yml, for the event logs of the slice EventLog. Rows drafted by the Cartographer
+# for CJ to read (by: proposed is left out, so the board shows them as accepted; CJ may change any line).
+# Decided: English only, and the plant's time zone Europe/Copenhagen for a reader whose zone is unknown;
+# reverse by adding `languages: [en, da]` with Danish lines, or another timeZone.
+# Decided: `who` of a step a person takes is the role in words ("A control engineer"), not the actor field,
+# because the actor field holds the sign-in id (sub), not a name; reverse by a `names` entry once the model
+# holds people's names.
+sentences:
+  timeZone: Europe/Copenhagen
+  names:
+    requestTitle: { key: workRequestId, on: { WorkRequestOpened: event.title } }
+    noticedAssetNumber: { key: assetId, on: { AssetForTagNoted: event.assetNumber } }
+  events:
+    # --- SignalMapping ---
+    OtTagKnown:
+      at: knownAt
+      who: { en: The historian }
+      line: '{who} published tag {tagName} ({tagDescription}, in {engineeringUnit}) of plant {plantCode}'
+    ItAssetKnown:
+      at: knownAt
+      who: { en: The ERP }
+      line: '{who} registered asset {assetNumber} {assetName} at {functionalLocation}'
+    PlantKnown:
+      at: knownAt
+      who: { en: The ERP }
+      line: '{who} registered plant {plantName} ({plantCode})'
+    ItAssetDecommissioned:
+      at: notedAt
+      who: { en: The ERP }
+      line: '{who} decommissioned asset {assetNumber} on {decommissionedOn | date}'
+    TagMappedToAsset:
+      at: mappedAt
+      who: { en: A control engineer }
+      line: '{who} mapped tag {tagName} to asset {assetNumber} {assetName} at {functionalLocation}'
+    TagUnmapped:
+      at: unmappedAt
+      who: { en: A control engineer }
+      line: '{who} unmapped tag {tagName} from asset {assetNumber}: {reason}'
+    TagUnmappedFromDecommissionedAsset:
+      at: unmappedAt
+      who: { en: An asset manager }
+      line: '{who} unmapped tag {tagName} from the decommissioned asset {assetNumber}: {reason}'
+    # --- Maintenance ---
+    AssetForTagNoted:
+      at: notedAt
+      who: { en: Maintenance }
+      line: '{who} noted that tag {tagName} now belongs to asset {assetNumber} {assetName}'
+    AssetForTagWithdrawn:
+      at: withdrawnAt
+      who: { en: Maintenance }
+      line: '{who} noted that tag {tagName} no longer belongs to asset {noticedAssetNumber or "of its last mapping"}'
+    AlarmReceived:
+      at: receivedAt
+      who: { en: The SCADA }
+      line: '{who} raised alarm {problemCode} on tag {tagName}: {alarmText}, {measuredValue} {unit} against a limit of {limitValue} (priority {priority})'
+    FindingReceived:
+      at: receivedAt
+      who: analyst
+      line: '{who} reported finding {problemCode} on tag {tagName}: {diagnosis}, severity zone {severityZone} (priority {priority})'
+    AlarmReturnToNormalReceived:
+      at: receivedAt
+      who: { en: The SCADA }
+      line: '{who} reported that alarm {problemCode} on tag {tagName} returned to normal at {measuredValue} {unit}; work request {requestTitle or "of the alarm"} stays as it is'
+    SignalJoinedWorkRequest:
+      at: joinedAt
+      who: { en: Triage }
+      line: '{who} added the {problemCode} signal on tag {tagName} to the open work request {requestTitle or "for the same tag and problem code"}'
+    SignalParked:
+      at: parkedAt
+      who: { en: Triage }
+      line: '{who} parked the {signalKind} {problemCode} on tag {tagName}: the tag has no asset'
+    SignalRetried:
+      at: retriedAt
+      who: { en: A control engineer }
+      line: '{who} sent the parked {signalKind} {problemCode} on tag {tagName} back to triage'
+    SignalRetriedByPlanner:
+      at: retriedAt
+      who: { en: A maintenance planner }
+      line: '{who} sent the parked {signalKind} {problemCode} on tag {tagName} back to triage'
+    SignalDismissed:
+      at: dismissedAt
+      who: { en: A control engineer }
+      line: '{who} dismissed the parked signal on tag {tagName}: {reason}'
+    WorkRequestOpened:
+      at: openedAt
+      who: { en: Triage }
+      line: '{who} opened work request {title} for asset {assetNumber} at {functionalLocation} (priority {priority}) and sent it to the ERP'
+    WorkOrderLinked:
+      at: erpCreatedAt
+      who: { en: The ERP }
+      line: '{who} made work order {workOrderNumber} for work request {requestTitle or "of this service"} (planner group {plannerGroup})'
+    WorkRequestSentAgain:
+      at: sentAgainAt
+      who: { en: Maintenance }
+      line: '{who} sent work request {requestTitle or "without a title"} to the ERP a second time: no answer within one hour'
+    WorkRequestSentAThirdTime:
+      at: sentThirdTimeAt
+      who: { en: Maintenance }
+      line: '{who} sent work request {requestTitle or "without a title"} to the ERP a third time: no answer within one hour'
+    WorkRequestFailed:
+      at: failedAt
+      who: { en: Maintenance }
+      line: '{who} stopped sending work request {requestTitle or "without a title"} for asset {assetNumber}: the ERP answered none of the three sends'
+    WorkRequestDeclined:
+      at: erpDeclinedAt
+      who: { en: The ERP }
+      line: '{who} declined work request {requestTitle or "without a title"} for asset {assetNumber}: {reasonText} ({reasonCode})'
+    WorkRequestRetried:
+      at: retriedAt
+      who: { en: A maintenance planner }
+      line: '{who} sent work request {requestTitle or "without a title"} for tag {tagName} to the ERP again'
+    WorkRequestWithdrawn:
+      at: withdrawnAt
+      who: { en: A maintenance planner }
+      line: '{who} withdrew work request {requestTitle or "without a title"}: {reason}'
+    WorkRequestClosed:
+      at: erpClosedAt
+      who: { en: The ERP }
+      line: '{who} closed work order {workOrderNumber} of work request {requestTitle or "without a title"}: {closingText}'
+    # --- Measurements ---
+    TagSeriesStarted:
+      at: startedAt
+      who: { en: Measurements }
+      line: '{who} started a series for tag {tagName} ({tagDescription}, in {engineeringUnit})'
+    TagValueReceived:
+      at: sampledAt
+      who: { en: The historian }
+      line: '{who} sampled {value} {engineeringUnit} on tag {tagName}'
+
 slices:
 
   # ============================================================================================
@@ -7307,3 +7437,140 @@ slices:
               rows:
                 - { signalId: $firstAlarm, assetId: $pump3Motor, workRequestId: $pump3Request, tagName: KV2.P03.VT301, problemCode: HIHI, outcome: opened the work request, triagedAt: 2026-12-03T06:42:12Z, title: DH pump 3 vibration very high, observedAt: 2026-12-03T06:42:10Z, returnedToNormalAt: 2026-12-03T07:55:00Z }
                 - { signalId: $secondAlarm, assetId: $pump3Motor, workRequestId: $pump3Request, tagName: KV2.P03.VT301, problemCode: HIHI, outcome: joined the work request, triagedAt: 2026-12-03T07:10:02Z, title: null, observedAt: null, returnedToNormalAt: null }
+
+  # ============================================================================================
+  # Chapter: Event log (bead ep-rni, ADR-0188): every stored event as one readable line, newest first.
+  # ============================================================================================
+
+  EventLog:
+    pattern: query
+    chapter: Event log
+    description: >-
+      A planner reads what happened in Maintenance, newest first, one plain sentence per event: an alarm
+      from the SCADA, what triage made of it (a new work request sent to the ERP, a join to an open one,
+      or a parked signal), and each answer of the ERP. A log view reads one context and the factory
+      builds one log view per slice (spec-v0 §8.6, F62), so MappingEventLog and MeasurementsEventLog
+      show the other two contexts. The lines are in the sentence table (sentences).
+    screen:
+      name: MaintenanceLogPage
+      actor: MaintenancePlanner
+      description: "What happened to the alarms and findings and the work requests, newest first, with the answers of the ERP."
+    views:
+      - log-view:
+          name: MaintenanceLog
+          context: Maintenance
+          description: Every event of Maintenance, newest first. Decided (ep-rni) - no event is skipped; reverse with a skip entry.
+    projection:
+      title: What happened to the signals and work requests, newest first?
+      description: Each stored event is one line, in the words of the glossary; a later change never rewrites an older line.
+      examples:
+        ShowsAnAlarmThatOpenedAWorkRequestOneThatJoinedItAndOneThatWasParked:
+          description: >-
+            The simulated SCADA run of the showcase. The first pump 3 alarm opens a work request that is
+            sent to the ERP, the ERP makes the work order, the second pump 3 alarm joins the open request,
+            and the boiler alarm is parked because its tag has no asset.
+          given:
+            - event: AlarmReceived
+              values: { signalId: $firstAlarm, otEventId: SCADA-KV2-884213, tagName: KV2.P03.VT301, problemCode: HIHI, priority: 1, measuredValue: 11.2, unit: mm/s, limitValue: 9.5, alarmText: DH pump 3 vibration very high, raisedAt: 2026-12-03T06:42:10Z, receivedAt: 2026-12-03T06:42:11Z }
+            - event: WorkRequestOpened
+              values: { workRequestId: $pump3Request, signalId: $firstAlarm, tagName: KV2.P03.VT301, problemCode: HIHI, priority: 1, title: DH pump 3 vibration very high, assetNumber: '10023417', functionalLocation: KV2-FJV-P03-M, openedAt: 2026-12-03T06:42:12Z }
+            - event: WorkOrderLinked
+              values: { workRequestId: $pump3Request, workOrderNumber: '4100023451', plannerGroup: KV2-MEK, erpCreatedAt: 2026-12-03T06:50:00Z, linkedAt: 2026-12-03T06:50:02Z }
+            - event: AlarmReceived
+              values: { signalId: $secondAlarm, otEventId: SCADA-KV2-884377, tagName: KV2.P03.VT301, problemCode: HIHI, priority: 1, measuredValue: 11.6, unit: mm/s, limitValue: 9.5, alarmText: DH pump 3 vibration very high, raisedAt: 2026-12-03T07:10:00Z, receivedAt: 2026-12-03T07:10:01Z }
+            - event: SignalJoinedWorkRequest
+              values: { signalId: $secondAlarm, workRequestId: $pump3Request, tagName: KV2.P03.VT301, problemCode: HIHI, joinedAt: 2026-12-03T07:10:02Z }
+            - event: AlarmReceived
+              values: { signalId: $flueGasAlarm, otEventId: SCADA-KV2-884590, tagName: KV2.K01.TT205, problemCode: HI, priority: 3, measuredValue: 212.4, unit: °C, limitValue: 200.5, alarmText: Boiler 1 flue gas temperature high, raisedAt: 2026-12-04T22:15:00Z, receivedAt: 2026-12-04T22:15:01Z }
+            - event: SignalParked
+              values: { signalId: $flueGasAlarm, tagName: KV2.K01.TT205, problemCode: HI, priority: 3, title: Boiler 1 flue gas temperature high, signalKind: alarm, observedAt: 2026-12-04T22:15:00Z, parkedAt: 2026-12-04T22:15:02Z }
+          then:
+            - view: MaintenanceLog
+              rows:
+                - at: 2026-12-04T22:15:02Z
+                  kind: SignalParked
+                  who: Triage
+                  line: 'Triage parked the alarm HI on tag KV2.K01.TT205: the tag has no asset'
+                - at: 2026-12-04T22:15:01Z
+                  kind: AlarmReceived
+                  who: The SCADA
+                  line: 'The SCADA raised alarm HI on tag KV2.K01.TT205: Boiler 1 flue gas temperature high, 212.4 °C against a limit of 200.5 (priority 3)'
+                - at: 2026-12-03T07:10:02Z
+                  kind: SignalJoinedWorkRequest
+                  who: Triage
+                  line: 'Triage added the HIHI signal on tag KV2.P03.VT301 to the open work request DH pump 3 vibration very high'
+                - at: 2026-12-03T07:10:01Z
+                  kind: AlarmReceived
+                  who: The SCADA
+                  line: 'The SCADA raised alarm HIHI on tag KV2.P03.VT301: DH pump 3 vibration very high, 11.6 mm/s against a limit of 9.5 (priority 1)'
+                - at: 2026-12-03T06:50:00Z
+                  kind: WorkOrderLinked
+                  who: The ERP
+                  line: 'The ERP made work order 4100023451 for work request DH pump 3 vibration very high (planner group KV2-MEK)'
+                - at: 2026-12-03T06:42:12Z
+                  kind: WorkRequestOpened
+                  who: Triage
+                  line: 'Triage opened work request DH pump 3 vibration very high for asset 10023417 at KV2-FJV-P03-M (priority 1) and sent it to the ERP'
+                - at: 2026-12-03T06:42:11Z
+                  kind: AlarmReceived
+                  who: The SCADA
+                  line: 'The SCADA raised alarm HIHI on tag KV2.P03.VT301: DH pump 3 vibration very high, 11.2 mm/s against a limit of 9.5 (priority 1)'
+
+  MappingEventLog:
+    pattern: query
+    chapter: Event log
+    description: The log of SignalMapping, one plain sentence per event (see EventLog).
+    screen:
+      name: MappingLogPage
+      actor: MaintenancePlanner
+      description: "The tags and assets the service learned of, and each link between a sensor and its equipment, newest first."
+    views:
+      - log-view:
+          name: MappingLog
+          context: SignalMapping
+          description: Every event of SignalMapping, newest first.
+    projection:
+      title: What happened to the tags, assets and their mappings, newest first?
+      examples:
+        ShowsATagMappedToItsAsset:
+          given:
+            - event: OtTagKnown
+              values: { tagId: $pump3Vibration, tagName: KV2.P03.VT301, tagDescription: DH pump 3 motor vibration, engineeringUnit: mm/s, plantCode: KV2, knownAt: 2026-12-01T08:00:00Z }
+            - event: ItAssetKnown
+              values: { assetId: $pump3Motor, assetNumber: '10023417', assetName: DH pump 3 motor, functionalLocation: KV2-FJV-P03-M, plantCode: KV2, knownAt: 2026-12-01T08:05:00Z }
+            - event: TagMappedToAsset
+              values: { tagId: $pump3Vibration, tagName: KV2.P03.VT301, assetId: $pump3Motor, assetNumber: '10023417', assetName: DH pump 3 motor, functionalLocation: KV2-FJV-P03-M, plantCode: KV2, mappedAt: 2026-12-01T09:00:00Z }
+          then:
+            - view: MappingLog
+              rows:
+                - { at: 2026-12-01T09:00:00Z, kind: TagMappedToAsset, who: A control engineer, line: A control engineer mapped tag KV2.P03.VT301 to asset 10023417 DH pump 3 motor at KV2-FJV-P03-M }
+                - { at: 2026-12-01T08:05:00Z, kind: ItAssetKnown, who: The ERP, line: The ERP registered asset 10023417 DH pump 3 motor at KV2-FJV-P03-M }
+                - { at: 2026-12-01T08:00:00Z, kind: OtTagKnown, who: The historian, line: 'The historian published tag KV2.P03.VT301 (DH pump 3 motor vibration, in mm/s) of plant KV2' }
+
+  MeasurementsEventLog:
+    pattern: query
+    chapter: Event log
+    description: The log of Measurements, one plain sentence per event (see EventLog).
+    screen:
+      name: MeasurementsLogPage
+      actor: MaintenancePlanner
+      description: "The series of each tag and its sampled values, newest first."
+    views:
+      - log-view:
+          name: MeasurementsLog
+          context: Measurements
+          description: 'Every event of Measurements, newest first. Decided (ep-rni): the sampled tag values are in the log too, as the bead asks for every stored event; reverse with a skip entry for TagValueReceived if they bury the other lines.'
+    projection:
+      title: What happened to the series and sampled values, newest first?
+      examples:
+        ShowsASeriesAndASampledValue:
+          given:
+            - event: TagSeriesStarted
+              values: { seriesId: $pump3VibrationSeries, tagName: KV2.P03.VT301, tagDescription: DH pump 3 motor vibration, engineeringUnit: mm/s, startedAt: 2026-12-01T08:00:01Z }
+            - event: TagValueReceived
+              values: { sampleId: $firstSample, seriesId: $pump3VibrationSeries, tagName: KV2.P03.VT301, value: 4.6, engineeringUnit: mm/s, sampledAt: 2026-12-03T06:30:00Z }
+          then:
+            - view: MeasurementsLog
+              rows:
+                - { at: 2026-12-03T06:30:00Z, kind: TagValueReceived, who: The historian, line: The historian sampled 4.6 mm/s on tag KV2.P03.VT301 }
+                - { at: 2026-12-01T08:00:01Z, kind: TagSeriesStarted, who: Measurements, line: 'Measurements started a series for tag KV2.P03.VT301 (DH pump 3 motor vibration, in mm/s)' }
