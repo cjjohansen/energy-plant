@@ -72,9 +72,13 @@ contexts:
     messages:
       TagMapped:
         exchange: dmz.signal-mapping.events
+        exchangeType: topic
+        routingKey: tag.mapped
         compatibility: FULL
       TagMappingRemoved:
         exchange: dmz.signal-mapping.events
+        exchangeType: topic
+        routingKey: tag.unmapped
         compatibility: FULL
   Maintenance:
     owner: dmz-integration
@@ -83,4 +87,6 @@ contexts:
       # so a consumer built before it rejects the new value; FULL means it needs a new message version first.
       WorkOrderRequested:
         exchange: dmz.maintenance.requests
+        exchangeType: topic
+        routingKey: workorder.requested
         compatibility: FULL
